@@ -6,7 +6,13 @@ export type RoadmapSkillId = (typeof tokenSkills)[number]["id"]
 
 export const ROADMAP_TIER_NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"] as const
 export const SKILL_LEVEL_STEP = 5
-export const TIER_UNLOCK_RATIO = 0.7
+/**
+ * Доля очков ранга (в процентах), которую нужно набрать, чтобы открыть следующий ранг, по рангам 0..7.
+ * Первые ранги проходятся быстро, старшие дольше: при одном роботе в неделю и примерно 20 роботах на ранг
+ * путь до Прайма занимает около двух лет. Те же числа лежат в SQL-функции
+ * tlc_learning.compute_kit_rank, тест следит за совпадением. Доля Прайма не используется: за ним ранга нет.
+ */
+export const RANK_UNLOCK_PERCENT = [30, 45, 60, 70, 75, 80, 85, 85] as const
 
 export interface RoadmapCard {
   id: string
@@ -87,9 +93,10 @@ export function cardTotalPoints(
   return Math.max(1, m + l + t)
 }
 
-export function tierStepCost(tierTotal: number): number {
+export function tierStepCost(tierTotal: number, rankIndex = 0): number {
   if (!Number.isFinite(tierTotal) || tierTotal <= 0) return 0
-  return Math.ceil(tierTotal * TIER_UNLOCK_RATIO)
+  const percent = RANK_UNLOCK_PERCENT[clampRankIndex(rankIndex)]
+  return Math.ceil((tierTotal * percent) / 100)
 }
 
 export function computeSkillLevel(
@@ -191,7 +198,7 @@ export function computeKitRoadmapState(
   for (let r = 0; r < rankNames.length; r++) {
     const tierCards = grouped[r]
     const tierTotal = tierCards.reduce((sum, card) => sum + cardTotalPoints(card), 0)
-    const stepCost = tierStepCost(tierTotal)
+    const stepCost = tierStepCost(tierTotal, r)
     const prev = r > 0 ? tiers[r - 1] : null
     const canReach =
       r === 0

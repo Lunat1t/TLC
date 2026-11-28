@@ -22,6 +22,7 @@ import {
   getRoadmapCardCoverUrl,
   isMissingRoadmapMigrationError,
   isRoadmapKit,
+  RANK_UNLOCK_PERCENT,
   ROADMAP_TIER_NUMERALS,
   type RoadmapCard,
   type RoadmapCardProgress,
@@ -464,7 +465,7 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
                       <h2>{tier.rankName}</h2>
                     </div>
                     <div className="rm-tier-meta">
-                      Авторасчёт · Наград: {tier.tierTotal} очк. · Переход (70%): {tier.stepCost} очк.
+                      Авторасчёт · Наград: {tier.tierTotal} очк. · Переход ({RANK_UNLOCK_PERCENT[tier.rankIndex]}%): {tier.stepCost} очк.
                       {tier.rankIndex > 0 ? ` · Открывается с ${tier.threshold} очк.` : " · Старт"}
                     </div>
                   </div>

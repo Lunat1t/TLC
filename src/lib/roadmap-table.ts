@@ -1,4 +1,4 @@
-import type { RoadmapCard } from "./roadmap.ts"
+import type { RoadmapCard, RoadmapKitId } from "./roadmap.ts"
 import { rankNames } from "./student-level.ts"
 
 export const MAX_POINTS = 20
@@ -232,4 +232,29 @@ export function parsePlacementText(
     result.applied += 1
   }
   return result
+}
+
+/** Карточки для расчёта сводки по рангам из черновика: те же пороги, что видит ученик (computeKitRoadmapState). */
+export function placementCards(rows: TableRow[], draft: Record<string, Placement>, kit: RoadmapKitId): RoadmapCard[] {
+  const cards: RoadmapCard[] = []
+  for (const row of rows) {
+    const p = placementOf(draft, row.id)
+    if (p.rankIndex === null) continue
+    cards.push({
+      id: row.id,
+      kit,
+      rankIndex: p.rankIndex,
+      position: 0,
+      instructionId: row.id,
+      instructionSlug: row.slug,
+      title: row.title,
+      summary: "",
+      coverAssetId: null,
+      hasPdf: true,
+      mechanicsPoints: p.mechanics,
+      logicPoints: p.logic,
+      creativityPoints: p.creativity,
+    })
+  }
+  return cards
 }

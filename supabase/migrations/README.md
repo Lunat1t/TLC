@@ -6,6 +6,7 @@ Migrations extend the base profile schema and define the instruction library, ac
 
 ## Interface
 
+- [Доли рангов](./20261128180000_roadmap_rank_shares.sql) заменяет единые 70% на свою долю очков для каждого ранга (30, 45, 60, 70, 75, 80, 85, 85%) в `tlc_learning.compute_kit_rank`. Те же числа лежат в `RANK_UNLOCK_PERCENT` в `src/lib/roadmap.ts`, тест следит за совпадением. Сохранённые ранги не снижаются.
 - [Таблица роботов](./20261128160000_roadmap_table.sql) добавляет `instruction_assets.page_count`, поле `pages` в `tlc_roadmap_admin_catalog()` и функцию `tlc_roadmap_bulk_set(kit, items)` для массовой расстановки карточек. Функция атомарна, не удаляет карточки с зачётами учеников и требует права редактора роадмапа.
 - [Восьмой ранг](./20261128120000_roadmap_eighth_rank.sql) расширяет номера рангов роадмапа до 0–7. Без этой миграции в ранг «Прайм» нельзя добавить роботов.
 
