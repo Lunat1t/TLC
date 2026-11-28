@@ -15,6 +15,7 @@ export interface RoadmapInstructionOption {
   kit: string
   coverAssetId: string | null
   hasPdf: boolean
+  pages: number | null
 }
 
 export interface SoloCardCheckSpec {
@@ -67,6 +68,7 @@ export function mapRpcInstruction(row: unknown): RoadmapInstructionOption | null
     kit: typeof r.kit === "string" ? r.kit : "ev3",
     coverAssetId: typeof r.cover_asset_id === "string" ? r.cover_asset_id : null,
     hasPdf: r.has_pdf === true,
+    pages: typeof r.pages === "number" && r.pages > 0 ? Math.trunc(r.pages) : null,
   }
 }
 

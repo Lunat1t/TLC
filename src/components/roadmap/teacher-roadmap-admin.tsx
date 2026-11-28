@@ -34,6 +34,7 @@ import {
   mapRpcSavedRanks,
   type RoadmapInstructionOption,
 } from "@/lib/roadmap-client"
+import { RoadmapTable } from "./roadmap-table"
 import { rankNames } from "@/lib/student-level"
 import { createClient } from "@/utils/supabase/client"
 import "./roadmap.css"
@@ -49,7 +50,7 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
   const [kit, setKit] = useState<RoadmapKitId>(() =>
     isRoadmapKit(initialKit) ? initialKit : mapKits[0].id
   )
-  const [tab, setTab] = useState<"builder" | "progress">("builder")
+  const [tab, setTab] = useState<"builder" | "table" | "progress">("builder")
   const [cards, setCards] = useState<RoadmapCard[]>([])
   const [instructions, setInstructions] = useState<RoadmapInstructionOption[]>([])
   const [drafts, setDrafts] = useState<Record<string, CardDraft>>({})
@@ -408,6 +409,13 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
               </button>
               <button
                 type="button"
+                className={tab === "table" ? "rm-btn-primary" : "rm-btn-secondary"}
+                onClick={() => setTab("table")}
+              >
+                Таблица роботов
+              </button>
+              <button
+                type="button"
                 className={tab === "progress" ? "rm-btn-primary" : "rm-btn-secondary"}
                 onClick={() => setTab("progress")}
               >
@@ -437,6 +445,14 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
 
         {loading ? (
           <div className="rm-empty" style={{ marginTop: 20 }} role="status">Загружаем конструктор…</div>
+        ) : tab === "table" ? (
+          <RoadmapTable
+            kit={kit}
+            cards={cards}
+            instructions={instructions}
+            onSaved={loadCatalog}
+            onMessage={(kind, text) => setBanner({ kind, text })}
+          />
         ) : tab === "builder" ? (
           <div className="rm-admin-grid">
             <div className="rm-admin-tiers">
