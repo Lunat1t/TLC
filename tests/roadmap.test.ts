@@ -202,3 +202,19 @@ test("the rank path is full behind the student, grows on the current step and em
   assert.equal(pathProgress({ ...state, totalPoints: 2 }, 2), 0)
   assert.equal(pathProgress({ ...state, nextThreshold: null }, 2), 0)
 })
+
+test("only the owner can edit the roadmap map: write RPCs use require_roadmap_map_editor", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261128200000_roadmap_map_editor_owner_only.sql", import.meta.url), "utf8")
+  assert.match(sql, /create or replace function tlc_learning\.require_roadmap_map_editor\(\)[\s\S]*?public\.is_instruction_admin\(\)/)
+  for (const name of ["tlc_roadmap_upsert_card", "tlc_roadmap_reorder_rank", "tlc_roadmap_delete_card", "tlc_roadmap_bulk_set"]) {
+    const start = sql.indexOf(`create or replace function public.${name}(`)
+    assert.ok(start >= 0, `${name} не найдена`)
+    const body = sql.slice(start, sql.indexOf("\n$$;", start))
+    assert.ok(body.includes("perform tlc_learning.require_roadmap_map_editor();"), `${name} должна проверять владельца`)
+    assert.ok(!body.includes("require_roadmap_editor()"), `${name} не должна пускать преподавателей школ`)
+  }
+  // чтение каталога и зачёты ученикам остаются у преподавателей школ и этой миграцией не меняются
+  for (const name of ["search_students", "student_progress", "set_student_skill", "admin_catalog"]) {
+    assert.ok(!sql.includes(name), `${name} не должна меняться`)
+  }
+})
