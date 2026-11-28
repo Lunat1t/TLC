@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useState } from "react"
 import { ArrowDown, ArrowUp, ClipboardPaste, Copy, Save, Sparkles, Undo2, X } from "lucide-react"
 import { suggestPlacements } from "@/lib/roadmap-suggest"
+import { computeKitRoadmapState } from "@/lib/roadmap"
 import {
   MAX_POINTS,
   changedRows,
   instructionCode,
   parsePlacementText,
+  placementCards,
   placementOf,
   placementProblem,
   placementsFromCards,
@@ -97,6 +99,7 @@ export function RoadmapTable({ kit, cards, instructions, onSaved, onMessage }: R
     })
   }, [rows, draft, rankFilter, onlyChanged, changedIds, search, sortKey, sortDesc])
 
+  const tiers = useMemo(() => computeKitRoadmapState(kit, placementCards(rows, draft, kit)).tiers, [kit, rows, draft])
   const placedCount = rows.filter((row) => placementOf(draft, row.id).rankIndex !== null).length
   const lockedCount = rows.filter((row) => (placementOf(draft, row.id).rankIndex ?? 0) > 0).length
   const withoutPages = rows.filter((row) => row.pages === null).length
@@ -225,6 +228,33 @@ export function RoadmapTable({ kit, cards, instructions, onSaved, onMessage }: R
 
   return (
     <section className="rt-wrap" aria-label="Таблица роботов">
+      <ol className="rt-ranks" aria-label="Роботов на каждом ранге">
+        {tiers.map((tier) => (
+          <li key={tier.rankIndex}>
+            <button
+              type="button"
+              className={tier.cards.length === 0 ? "is-empty" : undefined}
+              aria-pressed={rankFilter === tier.rankIndex}
+              onClick={() => setRankFilter(rankFilter === tier.rankIndex ? "all" : tier.rankIndex)}
+            >
+              <strong>{tier.rankName}</strong>
+              <span>{tier.cards.length} роб. · {tier.tierTotal} очк.</span>
+              <small>{tier.rankIndex === 0 ? "старт" : tier.tierConfigured ? `открыт с ${tier.threshold} очк.` : "недоступен"}</small>
+              {tier.rankIndex < rankNames.length - 1 && tier.cards.length > 0 && (
+                <small>до следующего ~{Math.max(1, Math.ceil(tier.stepCost / (tier.tierTotal / tier.cards.length)))} роб.</small>
+              )}
+            </button>
+          </li>
+        ))}
+        <li>
+          <button type="button" aria-pressed={rankFilter === "none"} onClick={() => setRankFilter(rankFilter === "none" ? "all" : "none")}>
+            <strong>Без ранга</strong>
+            <span>{rows.length - placedCount} роб.</span>
+            <small>открыты всем</small>
+          </button>
+        </li>
+      </ol>
+
       <div className="rt-toolbar">
         <label className="rt-field">
           <span>Поиск</span>

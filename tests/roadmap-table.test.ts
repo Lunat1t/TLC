@@ -6,6 +6,7 @@ import {
   instructionCode,
   parsePlacementText,
   parseRank,
+  placementCards,
   placementOf,
   placementProblem,
   placementsFromCards,
@@ -14,7 +15,7 @@ import {
   type Placement,
   type TableRow,
 } from "../src/lib/roadmap-table.ts"
-import type { RoadmapCard } from "../src/lib/roadmap.ts"
+import { computeKitRoadmapState, type RoadmapCard } from "../src/lib/roadmap.ts"
 
 function row(code: string, pages: number | null): TableRow {
   return { id: `id-${code}`, slug: `spike-prime-${code}`, title: `Робот (${code})`, code, pages }
@@ -45,13 +46,16 @@ test("suggestPlacements: равные страницы дают один ран�
   assert.deepEqual(suggestPlacements([]), [])
 })
 
-test("suggestedPoints растут с рангом и всегда дают хотя бы одно очко", () => {
+test("suggestedPoints растут со сложностью: 2, 3, 4, 6, 8, 10, 13 и 16 очков на робота", () => {
   assert.deepEqual(suggestedPoints(0), { mechanicsPoints: 1, logicPoints: 1, creativityPoints: 0 })
-  assert.deepEqual(suggestedPoints(7), { mechanicsPoints: 4, logicPoints: 3, creativityPoints: 0 })
-  for (let rank = 0; rank < 8; rank += 1) {
+  assert.deepEqual(suggestedPoints(7), { mechanicsPoints: 10, logicPoints: 6, creativityPoints: 0 })
+  const totals = [0, 1, 2, 3, 4, 5, 6, 7].map((rank) => {
     const p = suggestedPoints(rank)
-    assert.ok(p.mechanicsPoints + p.logicPoints + p.creativityPoints >= 1)
-  }
+    return p.mechanicsPoints + p.logicPoints + p.creativityPoints
+  })
+  assert.deepEqual(totals, [2, 3, 4, 6, 8, 10, 13, 16])
+  assert.deepEqual(suggestedPoints(99), suggestedPoints(7))   // номер вне диапазона не ломает расчёт
+  for (let rank = 0; rank < 8; rank += 1) assert.ok(suggestedPoints(rank).mechanicsPoints <= 20)
 })
 
 test("instructionCode берёт номер из названия или слага", () => {
@@ -135,4 +139,21 @@ test("parsePlacementText: ранг без очков не должен дава�
   const parsed = parsePlacementText("0001\tx\t\tРубин\t0\t0\t0", rows, {})
   assert.equal(parsed.applied, 0)
   assert.equal(parsed.problems.length, 1)
+})
+
+test("placementCards: сводка по рангам считает роботов, очки и порог открытия по черновику", () => {
+  const rows = [row("0001", 10), row("0002", 20), row("0003", 30), row("0004", 40)]
+  const draft: Record<string, Placement> = {
+    "id-0001": { rankIndex: 0, mechanics: 1, logic: 1, creativity: 0 },
+    "id-0002": { rankIndex: 0, mechanics: 2, logic: 0, creativity: 0 },
+    "id-0003": { rankIndex: 1, mechanics: 3, logic: 1, creativity: 0 },
+  }
+  const cards = placementCards(rows, draft, "spike")
+  assert.equal(cards.length, 3)
+  const tiers = computeKitRoadmapState("spike", cards).tiers
+  // Железо: 4 очка, доля 30 % -> 2 очка до Бронзы; Бронза: 4 очка, открывается с 2 очков.
+  assert.deepEqual([tiers[0].cards.length, tiers[0].tierTotal, tiers[0].stepCost], [2, 4, 2])
+  assert.deepEqual([tiers[1].cards.length, tiers[1].tierTotal, tiers[1].threshold, tiers[1].tierConfigured], [1, 4, 2, true])
+  assert.equal(tiers[2].cards.length, 0)
+  assert.equal(tiers[2].tierConfigured, false)
 })

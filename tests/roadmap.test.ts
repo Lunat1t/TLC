@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { rankNames } from "../src/lib/student-level.ts"
 import test from "node:test"
 import {
+  RANK_UNLOCK_PERCENT,
   ROADMAP_TIER_NUMERALS,
   cardTotalPoints,
   computeKitRoadmapState,
@@ -40,14 +42,27 @@ function makeCard(
   }
 }
 
-test("tier step cost uses 70% ceil of tier reward points", () => {
+// Доли по рангам (30, 45, 60 … 85 %) заменили единые 70 %: первые ранги проходятся быстро, старшие дольше.
+test("tier step cost is the per-rank percent of tier points rounded up", () => {
+  assert.deepEqual([...RANK_UNLOCK_PERCENT], [30, 45, 60, 70, 75, 80, 85, 85])
   assert.equal(tierStepCost(0), 0)
+  assert.equal(tierStepCost(0, 3), 0)
   assert.equal(tierStepCost(1), 1)
-  assert.equal(tierStepCost(2), 2)
-  assert.equal(tierStepCost(5), 4)
-  assert.equal(tierStepCost(7), 5)
-  assert.equal(tierStepCost(10), 7)
+  assert.equal(tierStepCost(5), 2)          // ранг 0: 30 % -> ceil(1.5)
+  assert.equal(tierStepCost(10), 3)
+  assert.equal(tierStepCost(11), 4)
+  assert.equal(tierStepCost(10, 1), 5)      // ранг 1: 45 % -> ceil(4.5)
+  assert.equal(tierStepCost(20, 3), 14)     // ранг 3: 70 %
+  assert.equal(tierStepCost(7, 7), 6)       // ранг 7: 85 % -> ceil(5.95)
+  assert.equal(tierStepCost(100, 99), 85)   // номер вне диапазона берёт последнюю долю
   assert.equal(cardTotalPoints({ mechanicsPoints: 4, logicPoints: 2, creativityPoints: 1 }), 7)
+})
+
+test("rank shares in TypeScript match the SQL function compute_kit_rank", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261128180000_roadmap_rank_shares.sql", import.meta.url), "utf8")
+  const match = sql.match(/v_percents integer\[\] := array\[([\d,\s]+)\]/)
+  assert.ok(match, "в миграции не найден массив v_percents")
+  assert.deepEqual(match[1].split(",").map((value) => Number(value.trim())), [...RANK_UNLOCK_PERCENT])
 })
 
 test("skill levels advance every 5 points independently of rank", () => {
@@ -61,11 +76,11 @@ test("skill levels advance every 5 points independently of rank", () => {
   assert.equal(computeSkillLevel(mech, 12).currentInLevel, 2)
 })
 
-test("rank progression is per-kit, uses any skill points, and unlocks next tier at cumulative 70% thresholds", () => {
+test("rank progression is per-kit, uses any skill points, and unlocks next tier at cumulative per-rank thresholds", () => {
   const cards = [
-    // Rank 0 (Железо): total 7 -> stepCost = ceil(7 * 0.7) = 5 -> unlocks Rank 1 at 5 pts
+    // Rank 0 (Железо): total 7 -> stepCost = ceil(7 * 30%) = 3 -> unlocks Rank 1 at 3 pts
     makeCard("c0", "ev3", 0, 0, 4, 2, 1),
-    // Rank 1 (Бронза): total 10 -> stepCost = 7 -> unlocks Rank 2 at 5 + 7 = 12 pts
+    // Rank 1 (Бронза): total 10 -> stepCost = ceil(10 * 45%) = 5 -> unlocks Rank 2 at 3 + 5 = 8 pts
     makeCard("c1", "ev3", 1, 0, 5, 3, 2),
     // Rank 2 (Серебро): total 5
     makeCard("c2", "ev3", 2, 0, 2, 2, 1),
@@ -74,23 +89,23 @@ test("rank progression is per-kit, uses any skill points, and unlocks next tier 
     makeCard("s1", "spike", 1, 0, 3, 2, 0),
   ]
 
-  // Only 4 mechanics points on EV3 -> still Железо (needs 5)
+  // Only 1 creativity point on EV3 -> still Железо (needs 3)
   let state = computeKitRoadmapState("ev3", cards, {
-    c0: { mechanicsDone: true },
+    c0: { creativityDone: true },
   })
-  assert.equal(state.totalPoints, 4)
+  assert.equal(state.totalPoints, 1)
   assert.equal(state.unlockedRank, 0)
-  assert.equal(state.nextThreshold, 5)
-  assert.equal(state.pointsToNext, 1)
+  assert.equal(state.nextThreshold, 3)
+  assert.equal(state.pointsToNext, 2)
 
-  // Add 1 creativity point -> total 5 -> unlocks Бронза (Rank 1) regardless of which skills
+  // Add 2 logic points -> total 3 -> unlocks Бронза (Rank 1) regardless of which skills
   state = computeKitRoadmapState("ev3", cards, {
-    c0: { mechanicsDone: true, creativityDone: true },
+    c0: { logicDone: true, creativityDone: true },
   })
-  assert.equal(state.totalPoints, 5)
+  assert.equal(state.totalPoints, 3)
   assert.equal(state.unlockedRank, 1)
-  assert.equal(state.nextThreshold, 12)
-  assert.equal(state.pointsToNext, 7)
+  assert.equal(state.nextThreshold, 8)
+  assert.equal(state.pointsToNext, 5)
 
   // Spike kit remains at Железо (0 pts) independently of EV3
   const spikeState = computeKitRoadmapState("spike", cards, {
@@ -99,7 +114,7 @@ test("rank progression is per-kit, uses any skill points, and unlocks next tier 
   })
   assert.equal(spikeState.totalPoints, 0)
   assert.equal(spikeState.unlockedRank, 0)
-  assert.equal(spikeState.nextThreshold, 4)
+  assert.equal(spikeState.nextThreshold, 2)
 })
 
 test("empty rank blocks jumping straight to higher ranks", () => {
@@ -122,12 +137,12 @@ test("empty rank blocks jumping straight to higher ranks", () => {
 test("ratchet rule prevents rank rollback when new cards are added to already passed tiers", () => {
   const cardsAfterAddition = [
     makeCard("c0a", "ev3", 0, 0, 4, 1, 0), // 5
-    makeCard("c0b", "ev3", 0, 1, 5, 5, 0), // +10 added later -> tier 0 total 15 -> step 11
-    makeCard("c1", "ev3", 1, 0, 5, 0, 0),  // tier 1 step 4 -> threshold(2) = 15
+    makeCard("c0b", "ev3", 0, 1, 10, 0, 0), // +10 added later -> tier 0 total 15 -> step ceil(4.5) = 5
+    makeCard("c1", "ev3", 1, 0, 5, 0, 0),  // tier 1 step ceil(2.25) = 3 -> threshold(2) = 8
     makeCard("c2", "ev3", 2, 0, 5, 0, 0),
   ]
 
-  // Student previously unlocked Rank 1 with 4 pts; now threshold(1) jumped to 11
+  // Student previously unlocked Rank 1 with 4 pts; now threshold(1) jumped to 5
   const state = computeKitRoadmapState(
     "ev3",
     cardsAfterAddition,
@@ -138,14 +153,14 @@ test("ratchet rule prevents rank rollback when new cards are added to already pa
   assert.equal(state.unlockedRank, 1)
   assert.equal(state.tiers[1].unlocked, true)
   assert.equal(state.tiers[2].unlocked, false)
-  assert.equal(state.nextThreshold, 15)
-  assert.equal(state.pointsToNext, 11)
+  assert.equal(state.nextThreshold, 8)
+  assert.equal(state.pointsToNext, 4)
 })
 
 test("1-2 card tiers unlock cleanly without fractional deadlocks and completion helper checks positive rewards", () => {
   const oneCard = makeCard("single", "vex", 0, 0, 1, 0, 0)
   const twoCardsA = makeCard("a", "vex", 1, 0, 1, 1, 0) // 2
-  const twoCardsB = makeCard("b", "vex", 1, 1, 1, 0, 0) // 1 -> tier 1 total = 3, step = ceil(2.1) = 3
+  const twoCardsB = makeCard("b", "vex", 1, 1, 1, 0, 0) // 1 -> tier 1 total = 3, step = ceil(1.35) = 2
   const r2 = makeCard("r2", "vex", 2, 0, 2, 0, 0)
 
   const cards = [oneCard, twoCardsA, twoCardsB, r2]
