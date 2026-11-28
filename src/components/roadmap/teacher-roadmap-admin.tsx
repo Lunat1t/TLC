@@ -52,6 +52,9 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
     isRoadmapKit(initialKit) ? initialKit : mapKits[0].id
   )
   const [tab, setTab] = useState<"builder" | "table" | "progress">("builder")
+  // Карту правит только владелец; преподаватели школ ставят зачёты ученикам. Сервер проверяет то же самое.
+  const canEditMap = isAdmin
+  const activeTab = canEditMap ? tab : "progress"
   const [cards, setCards] = useState<RoadmapCard[]>([])
   const [instructions, setInstructions] = useState<RoadmapInstructionOption[]>([])
   const [drafts, setDrafts] = useState<Record<string, CardDraft>>({})
@@ -401,23 +404,27 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
             </div>
 
             <div className="rm-actions">
+              {canEditMap && (
+                <>
+                  <button
+                    type="button"
+                    className={activeTab === "builder" ? "rm-btn-primary" : "rm-btn-secondary"}
+                    onClick={() => setTab("builder")}
+                  >
+                    Карта и порядок
+                  </button>
+                  <button
+                    type="button"
+                    className={activeTab === "table" ? "rm-btn-primary" : "rm-btn-secondary"}
+                    onClick={() => setTab("table")}
+                  >
+                    Таблица роботов
+                  </button>
+                </>
+              )}
               <button
                 type="button"
-                className={tab === "builder" ? "rm-btn-primary" : "rm-btn-secondary"}
-                onClick={() => setTab("builder")}
-              >
-                Карта и порядок
-              </button>
-              <button
-                type="button"
-                className={tab === "table" ? "rm-btn-primary" : "rm-btn-secondary"}
-                onClick={() => setTab("table")}
-              >
-                Таблица роботов
-              </button>
-              <button
-                type="button"
-                className={tab === "progress" ? "rm-btn-primary" : "rm-btn-secondary"}
+                className={activeTab === "progress" ? "rm-btn-primary" : "rm-btn-secondary"}
                 onClick={() => setTab("progress")}
               >
                 Зачёт ученику
@@ -438,6 +445,12 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
           </div>
         )}
 
+        {!canEditMap && (
+          <div className="rm-banner" role="status">
+            Карту роадмапа сейчас ведёт владелец Brick Studio. Своя карта школы появится на высшем тарифе. Зачёты ученикам доступны на вашем тарифе.
+          </div>
+        )}
+
         {banner && (
           <div className={`rm-banner ${banner.kind === "error" ? "is-error" : "is-ok"}`} role="status">
             {banner.text}
@@ -446,7 +459,7 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
 
         {loading ? (
           <div className="rm-empty" style={{ marginTop: 20 }} role="status">Загружаем конструктор…</div>
-        ) : tab === "table" ? (
+        ) : activeTab === "table" ? (
           <RoadmapTable
             kit={kit}
             cards={cards}
@@ -454,7 +467,7 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
             onSaved={loadCatalog}
             onMessage={(kind, text) => setBanner({ kind, text })}
           />
-        ) : tab === "builder" ? (
+        ) : activeTab === "builder" ? (
           <div className="rm-admin-grid">
             <div className="rm-admin-tiers">
               {roadmapState.tiers.map((tier) => (
