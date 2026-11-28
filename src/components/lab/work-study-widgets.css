@@ -35,13 +35,14 @@
   padding: 12px;
   background: #ffffff;
 }
-.study-summary[data-rank="0"] { --accent: #4a2e10; }
-.study-summary[data-rank="1"] { --accent: #2f2c2b; }
-.study-summary[data-rank="2"] { --accent: #a8211a; }
-.study-summary[data-rank="3"] { --accent: #c73123; }
-.study-summary[data-rank="4"] { --accent: #ac4721; }
-.study-summary[data-rank="5"] { --accent: #ad3062; }
-.study-summary[data-rank="6"] { --accent: #821e17; }
+.study-summary[data-rank="0"] { --accent: var(--rank-0-ink); }
+.study-summary[data-rank="1"] { --accent: var(--rank-1-ink); }
+.study-summary[data-rank="2"] { --accent: var(--rank-2-ink); }
+.study-summary[data-rank="3"] { --accent: var(--rank-3-ink); }
+.study-summary[data-rank="4"] { --accent: var(--rank-4-ink); }
+.study-summary[data-rank="5"] { --accent: var(--rank-5-ink); }
+.study-summary[data-rank="6"] { --accent: var(--rank-6-ink); }
+.study-summary[data-rank="7"] { --accent: var(--rank-7-ink); }
 .study-series { display: grid; align-content: center; justify-items: center; border-radius: 6px; background: #ffffffad; text-align: center; }
 .study-series strong { font-size: 15px; }
 .study-series small { font-size: 11px; }

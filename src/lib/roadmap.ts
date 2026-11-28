@@ -4,7 +4,7 @@ import { rankNames } from "./student-level.ts"
 export type RoadmapKitId = (typeof mapKits)[number]["id"]
 export type RoadmapSkillId = (typeof tokenSkills)[number]["id"]
 
-export const ROADMAP_TIER_NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII"] as const
+export const ROADMAP_TIER_NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"] as const
 export const SKILL_LEVEL_STEP = 5
 export const TIER_UNLOCK_RATIO = 0.7
 

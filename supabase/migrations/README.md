@@ -6,6 +6,8 @@ Migrations extend the base profile schema and define the instruction library, ac
 
 ## Interface
 
+- [Восьмой ранг](./20261128120000_roadmap_eighth_rank.sql) расширяет номера рангов роадмапа до 0–7. Без этой миграции в ранг «Прайм» нельзя добавить роботов.
+
 - [`instructions`, `instruction_assets`, and `instruction_steps`](./20261030_instruction_catalog.sql) store published cards and their assets. [`search_instruction_cards()` and `published_instruction_drive_file()`](./20261107120000_admin_instruction_card_edit.sql) query published cards and their current Drive documents.
 - [`complete_tlc_onboarding()`](./20261106115152_onboarding_multi_directions.sql) records account setup. [`link_student_by_qr()` and `my_family_links()`](./20261105_parent_student_links.sql) manage and read parent and student relationships.
 - [`award_mix_match_achievement()` and `set_my_mix_match_accessory()`](./20261106130000_mix_match_student_achievements.sql) record competition awards and accessory equipment.

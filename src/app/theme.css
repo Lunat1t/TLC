@@ -2,6 +2,18 @@
    Бумага, коричневые чернила, обложка цвета кожи, оранжевая главная кнопка,
    мягкие скругления и «губка» вместо тени. Палитра меняется здесь;
    перенос старых цветов и скругления — scripts/postcss-brick.cjs. */
+/* Ранги: основной цвет значка, светлая грань и тёмный контур (он же цвет текста). */
+:root {
+  --rank-0: #9aa0a8; --rank-0-light: #d5d9de; --rank-0-ink: #4a505a;
+  --rank-1: #cd7f45; --rank-1-light: #f0b98a; --rank-1-ink: #7a3f14;
+  --rank-2: #bcc7d3; --rank-2-light: #eef3f8; --rank-2-ink: #526173;
+  --rank-3: #f2b72c; --rank-3-light: #ffe28a; --rank-3-ink: #805500;
+  --rank-4: #52c7e8; --rank-4-light: #c2f1ff; --rank-4-ink: #0f6280;
+  --rank-5: #35bb77; --rank-5-light: #a9efc9; --rank-5-ink: #11643c;
+  --rank-6: #e0475f; --rank-6-light: #ffabb8; --rank-6-ink: #8c1229;
+  --rank-7: #8f5cf0; --rank-7-light: #d3bbff; --rank-7-ink: #43218c;
+}
+
 :root {
   --bs-bg: #fbf5e8;          /* страница блокнота */
   --bs-card: #fffdf7;        /* карточка, лист поверх страницы */
@@ -253,8 +265,6 @@ html body .rm-card-mark { position: absolute; top: 10px; right: 10px; z-index: 1
 html body .rm-card.is-completed .rm-card-mark { background: #5aa84a; color: #fff; }
 html body .rm-card-chips { justify-content: center; gap: 12px; }
 html body .rm-chip { display: inline-flex; align-items: center; gap: 4px; padding: 0; background: transparent; color: var(--bs-text); font-size: 14px; font-weight: 700; }
-html body .rm-skill-levels { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
-html body .rm-skill-levels li { display: grid; grid-template-columns: 20px 1fr auto 64px; align-items: center; gap: 8px; font-size: 13px; }
 html body .rm-card.is-completed:hover, html body .rm-card.is-completed:focus-visible { border-color: #5aa84a; }
 @media (max-width: 640px) {
   html body .rm-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

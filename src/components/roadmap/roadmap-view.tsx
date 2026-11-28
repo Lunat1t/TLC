@@ -7,12 +7,8 @@ import {
   Check,
   Code2,
   Cog,
-  Crown,
-  Leaf,
   Lock,
-  Rocket,
   SlidersHorizontal,
-  Sprout,
   Star,
   Wrench,
   X,
@@ -32,39 +28,11 @@ import {
 } from "@/lib/roadmap"
 import { parseRoadmapStatePayload, type RoadmapStatePayload } from "@/lib/roadmap-client"
 import { rankNames } from "@/lib/student-level"
+import { RankIcon } from "./rank-icon"
+import { RankPathDialog } from "./rank-path"
+import { SKILL_MARKS, SkillMark } from "./skill-mark"
 import { createClient } from "@/utils/supabase/client"
 import "./roadmap.css"
-
-const RANK_BADGES = [
-  { icon: Sprout, color: "#4a2e10", bg: "#f1e5cf" },
-  { icon: Leaf, color: "#2f2c2b", bg: "#efe2ca" },
-  { icon: Wrench, color: "#a8211a", bg: "#f6eee0" },
-  { icon: Cog, color: "#c73123", bg: "#f6eee1" },
-  { icon: Rocket, color: "#ac4721", bg: "#fbefd8" },
-  { icon: Star, color: "#ad3062", bg: "#ffe2ed" },
-  { icon: Crown, color: "#821e17", bg: "#f5daa5" },
-] as const
-
-function RankIcon({ index }: { index: number }) {
-  const badge = RANK_BADGES[index] ?? RANK_BADGES[0]
-  const Icon = badge.icon
-  return (
-    <span className="rm-rank-icon" style={{ color: badge.color, background: badge.bg }}>
-      <Icon size={20} strokeWidth={2.5} aria-hidden="true" />
-    </span>
-  )
-}
-
-const SKILL_MARKS = {
-  mechanics: { icon: Cog, color: "#b35300" },
-  logic: { icon: Code2, color: "#1c6c8c" },
-  creativity: { icon: Star, color: "#c92a6d" },
-} as const
-
-function SkillMark({ id, size = 16 }: { id: keyof typeof SKILL_MARKS; size?: number }) {
-  const { icon: Icon, color } = SKILL_MARKS[id]
-  return <Icon size={size} strokeWidth={2.5} style={{ color }} aria-hidden="true" />
-}
 
 // Номер набора вида «(0132)» нужен только в деталях карточки.
 function shortCardTitle(title: string): string {
@@ -323,7 +291,7 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
               aria-label={`Ранг ${rankNames[state.unlockedRank]}. Все ранги`}
               onClick={() => ranksDialog.current?.showModal()}
             >
-              <RankIcon index={state.unlockedRank} />
+              <RankIcon index={state.unlockedRank} size={40} />
               <strong>{rankNames[state.unlockedRank]}</strong>
             </button>
 
@@ -398,7 +366,7 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
                 <h2 style={{ margin: 0, fontSize: 20, fontWeight: 900 }}>Для набора {kitLabel} пока нет карточек</h2>
                 <p style={{ margin: 0, opacity: 0.8 }}>
                   {canPublish
-                    ? "Добавьте инструкции роботов в ранги Junior–King в панели учителя."
+                    ? `Добавьте инструкции роботов в ранги ${rankNames[0]}–${rankNames[rankNames.length - 1]} в панели учителя.`
                     : "Скоро здесь появятся роботы и награды навыков."}
                 </p>
                 {canPublish && (
@@ -699,57 +667,7 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
         </div>
       </div>
 
-      <dialog ref={ranksDialog} className="rm-dialog" aria-label="Все ранги набора">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
-          <strong style={{ fontSize: 18 }}>Ранги · {kitLabel}</strong>
-          <button
-            type="button"
-            className="rm-inspector-close"
-            aria-label="Закрыть список рангов"
-            onClick={() => ranksDialog.current?.close()}
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <ul className="rm-skill-levels" aria-label="Уровни навыков">
-          {state.skillLevels.map((skill) => (
-            <li key={skill.id}>
-              <SkillMark id={skill.id} />
-              <span>{skill.label}</span>
-              <strong>Ур. {skill.level}</strong>
-              <span>{skill.points} очк.</span>
-            </li>
-          ))}
-        </ul>
-        <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
-          {state.tiers.map((tier) => (
-            <li
-              key={tier.rankIndex}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                padding: "8px 10px",
-                borderRadius: 12,
-                border: tier.current ? "1.5px solid #d12f20" : "1px solid #f3e8d4",
-              }}
-            >
-              <RankIcon index={tier.rankIndex} />
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <strong>{tier.numeral} · {tier.rankName}</strong>
-                <div style={{ fontSize: 12, opacity: 0.75 }}>
-                  {tier.cards.length === 0
-                    ? "Карточки пока не добавлены"
-                    : `Карточек: ${tier.cards.length} · Порог: ${tier.threshold} очк.`}
-                </div>
-              </div>
-              <span style={{ fontSize: 12, fontWeight: 800 }}>
-                {tier.current ? "Текущий" : tier.unlocked ? "Открыт" : "Закрыт"}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </dialog>
+      <RankPathDialog ref={ranksDialog} state={state} kitLabel={kitLabel} />
     </main>
   )
 }

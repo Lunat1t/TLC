@@ -170,15 +170,6 @@
   min-width: 0;
 }
 
-.rm-rank-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 6px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
 .rm-rank-title {
   display: grid;
   line-height: 1.15;
@@ -630,25 +621,6 @@
 [data-theme="dark"] .rm-step-row.is-done {
   background: #252221;
   color: #f4b04c;
-}
-
-.rm-dialog {
-  width: min(500px, calc(100vw - 24px));
-  margin: auto;
-  border: 1.5px solid #1d1b1a;
-  border-radius: 6px;
-  padding: 18px;
-  background: #ffffff;
-  color: #22201f;;box-shadow:3px 3px 0 #1d1b1a;}
-
-.rm-dialog::backdrop {
-  background: rgba(20,19,18, 0.55);
-}
-
-[data-theme="dark"] .rm-dialog {
-  background: #2a2726;
-  border-color: #534e46;
-  color: #ecdcc1;
 }
 
 .rm-admin-grid {

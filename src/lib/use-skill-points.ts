@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { createClient } from "@/utils/supabase/client"
 import { mapKits, tokenSkills } from "./map-kits"
+import { rankNames } from "./student-level"
 import { computeKitRoadmapState, isMissingRoadmapMigrationError } from "./roadmap"
 import { parseRoadmapStatePayload, type RoadmapStatePayload } from "./roadmap-client"
 
@@ -129,7 +130,7 @@ export function useSkillPoints(userId: string | null) {
     total,
     target,
     nextThreshold: fallbackRank === 0 ? target : null,
-    tierThresholds: [0, target, null, null, null, null, null] as (number | null)[],
+    tierThresholds: rankNames.map((_, rank) => (rank === 0 ? 0 : rank === 1 ? target : null)),
     pointsScale: Math.max(target, total),
     rank: fallbackRank,
     skillLevels: tokenSkills.map((skill, idx) => ({
