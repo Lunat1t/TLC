@@ -14,6 +14,7 @@ import {
   writeUserRamBytes,
 } from '../../public/pybricks-protocol.js'
 import {soundSteps} from './sound/presets.ts'
+import {roundVariable} from './block-registry.ts'
 import {subscribeNotifications} from '../../public/notifications.js'
 
 type Target = {controlId:string;input:string}
@@ -50,6 +51,8 @@ export type SessionState={
   sensorTypes:Record<string,string>
   sensorTelemetry:Record<string,SensorTelemetry>
   protocol:2|3|null
+  /** Значения переменных запущенной программы. */
+  variables:Record<string,number>
   uploadProgress:number|null
   hubName:string|null
   needsManualHubProgram?:boolean
@@ -66,8 +69,8 @@ type SessionOptions={
 type Clock={now:()=>number;setTimeout:(fn:()=>void,ms:number)=>ReturnType<typeof setTimeout>;clearTimeout:(id:ReturnType<typeof setTimeout>)=>void;setInterval:(fn:()=>void,ms:number)=>ReturnType<typeof setInterval>;clearInterval:(id:ReturnType<typeof setInterval>)=>void}
 const systemClock:Clock={now:()=>Date.now(),setTimeout:(fn,ms)=>setTimeout(fn,ms),clearTimeout:id=>clearTimeout(id),setInterval:(fn,ms)=>setInterval(fn,ms),clearInterval:id=>clearInterval(id)}
 const LOOP_TICK_MS=10
-/** Есть ли в списке то, что зависит от датчиков: тогда программа идёт и в пробном режиме. */
-const hasSensorFlow=(list:ControllerAction[]):boolean=>list.some(a=>a.kind==='branch'||a.kind==='waitSensor'||(a.kind==='loop'&&(Boolean(a.condition)||hasSensorFlow(a.bodyActions))))
+/** Есть ли в списке датчики, паузы или переменные: тогда программа идёт и в пробном режиме. */
+const hasSensorFlow=(list:ControllerAction[]):boolean=>list.some(a=>a.kind==='branch'||a.kind==='waitSensor'||a.kind==='pause'||a.kind==='var'||a.kind==='waitVar'||(a.kind==='loop'&&(Boolean(a.condition)||hasSensorFlow(a.bodyActions))))
 const sleep=(ms:number,signal?:AbortSignal,clock:Clock=systemClock)=>new Promise<void>((resolve,reject)=>{
   if(signal?.aborted)return reject(abortError('Отменено'))
   const timer=clock.setTimeout(()=>{signal?.removeEventListener('abort',abort);resolve()},ms)
@@ -156,6 +159,7 @@ export function createControllerSession(transport:Transport,clock:Clock=systemCl
     sensorTypes:{},
     sensorTelemetry:{},
     protocol:null,
+    variables:{},
     uploadProgress:null,
     hubName:null,
     needsManualHubProgram:false,
@@ -199,6 +203,10 @@ export function createControllerSession(transport:Transport,clock:Clock=systemCl
     }
   }
   const evalCondition=(cond:SensorCondition|{port:string;op?:'lt'|'gt';cm?:number;checks?:SensorCheck[]})=>{
+    if('variable' in cond){
+      const current=state.variables[cond.variable]??0
+      return cond.op==='gt'?current>cond.value:cond.op==='lt'?current<cond.value:current===cond.value
+    }
     if('checks' in cond && Array.isArray(cond.checks) && cond.checks.length>0){
       return cond.checks.every(evalCheck)
     }
@@ -444,8 +452,18 @@ export function createControllerSession(transport:Transport,clock:Clock=systemCl
           continue
         }
         if(action.kind==='wait'){if(sendWrites)await sleep(action.ms,runner.signal,clock);continue}
-        if(action.kind==='waitSensor'){
-          while(!runner.signal.aborted&&epoch===generation&&!evalCondition(action)){
+        // Пауза из блока «Ждать» идёт и без робота.
+        if(action.kind==='pause'){await sleep(action.ms,runner.signal,clock);continue}
+        if(action.kind==='var'){
+          const base=action.op==='change'?state.variables[action.name]??0:0
+          publish({variables:{...state.variables,[action.name]:roundVariable(base+action.value)}})
+          log(`${describeAction(action)} → ${state.variables[action.name]}`)
+          notifySensorWaiters()
+          continue
+        }
+        if(action.kind==='waitSensor'||action.kind==='waitVar'){
+          const awaited=action.kind==='waitVar'?action.condition:action
+          while(!runner.signal.aborted&&epoch===generation&&!evalCondition(awaited)){
             await new Promise<void>(resolve=>{
               let done=false
               let timer:ReturnType<typeof setTimeout>|undefined
@@ -706,7 +724,7 @@ export function createControllerSession(transport:Transport,clock:Clock=systemCl
         if(errors.length){publish({message:errors[0].message});return}
       }
       clear();snapshot=structuredClone(program);const generation=epoch
-      publish({program:live?'live-running':'trial-running',uploadProgress:null,message:live?'Программа запущена':'Пробный режим: команды роботу не отправляются'})
+      publish({variables:{},program:live?'live-running':'trial-running',uploadProgress:null,message:live?'Программа запущена':'Пробный режим: команды роботу не отправляются'})
       if(program.startup.length){log('Запуск → '+program.startup.map(describeAction).filter(Boolean).join(' · '));if(live||hasSensorFlow(program.startup))void runActions('startup',program.startup,generation,live)}
       if(live)beginHeartbeat()
     },

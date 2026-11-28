@@ -18,6 +18,12 @@ import {
   getStopPorts,
   compileSensorBlock,
   expandActionBlock,
+  VARIABLE_OP_LABELS,
+  cleanVariableName,
+  cleanVariableValue,
+  cleanWaitSeconds,
+  isConditionType,
+  variableCondition,
 } from './block-registry.js';
 import { DEFAULT_LOOP_TIMES, MAX_LOOP_TIMES } from './block-modules.js';
 import { DEFAULT_SOUND_ID, DEFAULT_SOUND_VOLUME, findSoundPreset } from './sound-presets.js';
@@ -85,8 +91,13 @@ function compileDriveControls(layout, result, usedPorts, projectChassis, directW
   return maxProtocol;
 }
 
+function describeVariable(c) {
+  return `${c.variable} ${VARIABLE_OP_LABELS[c.op]} ${c.value}`;
+}
+
 function describeChecksOrDistance(condition) {
   const c = condition || {};
+  if (c.variable) return describeVariable(c);
   if (Array.isArray(c.checks) && c.checks.length > 0) return `${c.port || 'IMU'}: ${describeChecks(c.checks)}`;
   return `${c.port || 'C'} ${c.op === 'gt' ? '>' : '<'} ${c.cm ?? 20} см`;
 }
@@ -150,6 +161,14 @@ export function describeAction(action) {
     case 'imuReset': {
       return 'Сброс гироскопа 0°';
     }
+    case 'pause':
+      return `Ждать ${action.ms / 1000} сек`;
+    case 'var':
+      return action.op === 'change'
+        ? `Изменить ${action.name} на ${action.value}`
+        : `Задать ${action.name} = ${action.value}`;
+    case 'waitVar':
+      return `Ждать, пока ${describeVariable(action.condition)}`;
     case 'sound': {
       const name = (findSoundPreset(action.soundId) || findSoundPreset(DEFAULT_SOUND_ID)).name;
       const times = action.times > 1 ? ` ×${action.times}` : '';
@@ -163,6 +182,7 @@ export function describeAction(action) {
     }
     case 'branch': {
       const c = action.condition || {};
+      if (c.variable) return `Если ${describeVariable(c)}`;
       if (Array.isArray(c.checks) && c.checks.length > 0) {
         return `Если ${c.port || 'IMU'}: ${describeChecks(c.checks)}`;
       }
@@ -491,13 +511,16 @@ export function compileControllerProgram(project) {
         if (child.type === 'if') {
           const condBlock = blocks.find(b => b.parentId === child.id && b.branch === 'condition');
           let condition = null;
-          if (!condBlock || condBlock.type !== 'sensor') {
+          if (!condBlock || !isConditionType(condBlock.type)) {
             result.errors.push({
               button: btn,
               blockId: child.id,
               code: 'missing-sensor',
-              message: 'Вставьте датчик',
+              message: 'Вставьте датчик или переменную',
             });
+          } else if (condBlock.type === 'var-check') {
+            visited.add(condBlock.id);
+            condition = variableCondition(condBlock);
           } else {
             visited.add(condBlock.id);
             const compiled = compileSensorBlock(condBlock, { button: btn, inCondition: true });
@@ -521,13 +544,16 @@ export function compileControllerProgram(project) {
           let condition = null;
           if (modules.includes('while')) {
             const condBlock = blocks.find(b => b.parentId === child.id && b.branch === 'condition');
-            if (!condBlock || condBlock.type !== 'sensor') {
+            if (!condBlock || !isConditionType(condBlock.type)) {
               result.errors.push({
                 button: btn,
                 blockId: child.id,
                 code: 'missing-sensor',
-                message: 'Вставьте датчик',
+                message: 'Вставьте датчик или переменную',
               });
+            } else if (condBlock.type === 'var-check') {
+              visited.add(condBlock.id);
+              condition = variableCondition(condBlock);
             } else {
               visited.add(condBlock.id);
               const compiled = compileSensorBlock(condBlock, { button: btn, inCondition: true });
@@ -551,6 +577,26 @@ export function compileControllerProgram(project) {
               bodyActions,
             });
           }
+          continue;
+        }
+
+        if (child.type === 'wait') {
+          out.push({ kind: 'pause', ms: Math.round(cleanWaitSeconds(child.seconds) * 1000) });
+          continue;
+        }
+
+        if (child.type === 'var-set') {
+          out.push({
+            kind: 'var',
+            name: cleanVariableName(child.variable),
+            op: Array.isArray(child.modules) && child.modules.includes('change') ? 'change' : 'set',
+            value: cleanVariableValue(child.amount),
+          });
+          continue;
+        }
+
+        if (child.type === 'var-check') {
+          out.push({ kind: 'waitVar', condition: variableCondition(child) });
           continue;
         }
 

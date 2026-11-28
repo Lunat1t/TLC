@@ -5,6 +5,9 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import {
   Volume2,
+  Variable,
+  Scale,
+  Hourglass,
   AlertTriangle,
   ArrowDownUp,
   ArrowRight,
@@ -80,6 +83,8 @@ import { ModuleBar } from "@/components/editor/module-bar"
 import { ConditionSlot } from "@/components/editor/condition-slot"
 import { LoopBlock } from "@/components/editor/loop-block"
 import { SoundBlock } from "@/components/editor/sound-block"
+import { VariableCheckBlock, VariableSetBlock, WaitBlock } from "@/components/editor/variable-blocks"
+import { isConditionType } from "@/lib/block-registry"
 import {
   DEFAULT_DRIVE_SETTINGS,
   compileControllerProgram,
@@ -165,11 +170,22 @@ const BLOCK_CATEGORIES = [
     ],
   },
   {
+    id: "variables",
+    label: "Переменные",
+    icon: Variable,
+    color: "#9c2f5c",
+    blocks: [
+      { type: "var-set", label: "Задать переменную", icon: Variable },
+      { type: "var-check", label: "Сравнить переменную", icon: Scale },
+    ],
+  },
+  {
     id: "logic",
     label: "Логика",
     icon: Workflow,
     color: "#b4570a",
     blocks: [
+      { type: "wait", label: "Ждать", icon: Hourglass },
       { type: "loop", label: "Повторять", icon: Repeat },
       { type: "if", label: "Если / иначе", icon: Workflow },
     ],
@@ -720,6 +736,9 @@ function EditorWorkspace() {
       await runSessionProgram(session)
     } finally { setStarting(false) }
   }
+
+  const variableNames = [...new Set(blocks.flatMap((item) => (item.variable ? [item.variable] : [])))]
+  const variableValues = checking ? robotState.variables : undefined
 
   async function previewSound(soundId: string, volume: number) {
     const session = sessionRef.current
@@ -2148,7 +2167,7 @@ function EditorWorkspace() {
                   ? Math.max(panelArea.y + 44, Math.min(panelArea.y + panelArea.height - panelHeight, rawDisplayY))
                   : rawDisplayY
                 const paired = isPairedBlock(block)
-                if (block.type === "sensor" && block.branch === "condition" && !isMoving) {
+                if (isConditionType(block.type) && block.branch === "condition" && !isMoving) {
                   return null
                 }
                 const isIfBlock = block.type === "if"
@@ -2160,6 +2179,12 @@ function EditorWorkspace() {
                 const isButtonBlock = block.type === "button"
                 const isStopBlock = block.type === "stop"
                 const isSoundBlock = block.type === "sound"
+                const isWaitBlock = block.type === "wait"
+                const isVarSetBlock = block.type === "var-set"
+                const isVarCheckBlock = block.type === "var-check"
+                const isVariableBlock = isVarSetBlock || isVarCheckBlock
+                // Простые действия без портов: общий вид, цвет задаёт категория.
+                const isPlainBlock = isSoundBlock || isWaitBlock || isVariableBlock
                 const isMotorButtons = block.type === "motor-buttons"
                 const blockError = controllerErrorsByBlockId.get(block.id)
                 const isSelected = block.id === selectedId
@@ -2185,7 +2210,7 @@ function EditorWorkspace() {
                     ? `rounded-t-md ${
                         hasChild ? "rounded-b-[5px]" : "rounded-b-md"
                       }`
-                    : motorBlock || isStopBlock || isChassisBlock || isSensorBlock || isSoundBlock
+                    : motorBlock || isStopBlock || isChassisBlock || isSensorBlock || isPlainBlock
                       ? `${isConnected ? "rounded-t-[5px]" : "rounded-t-md"} ${
                           hasChild ? "rounded-b-[5px]" : "rounded-b-md"
                         }`
@@ -2200,7 +2225,7 @@ function EditorWorkspace() {
                     data-block-id={block.id}
                     inert={checking && !isMotorButtons ? true : undefined}
                     tabIndex={checking && isMotorButtons ? -1 : 0}
-                    role={motorBlock || isChassisBlock || isContainerBlock || isStopBlock || isSensorBlock || isSoundBlock || isMotorButtons ? "group" : "button"}
+                    role={motorBlock || isChassisBlock || isContainerBlock || isStopBlock || isSensorBlock || isPlainBlock || isMotorButtons ? "group" : "button"}
                     aria-label={
                       isLoopBlock
                         ? "Блок цикла Повторять. Перетащите за заголовок"
@@ -2214,6 +2239,10 @@ function EditorWorkspace() {
                             ? "Блок датчика. Перетащите за заголовок"
                           : isSoundBlock
                             ? "Блок звука. Перетащите за заголовок"
+                          : isWaitBlock
+                            ? "Блок Ждать. Перетащите за заголовок"
+                          : isVariableBlock
+                            ? "Блок переменной. Перетащите за фон"
                           : isStopBlock
                             ? "Стоп мотора. Перетащите за заголовок"
                             : isChassisBlock
@@ -2281,7 +2310,7 @@ function EditorWorkspace() {
                       setSelectedId(block.id)
                       finishBlockMove(block.id, block.x + dx, block.y + dy)
                     }}
-                    data-block-cat={isMotorButtons ? undefined : isContainerBlock ? "logic" : isSensorBlock ? "sensors" : isSoundBlock ? "sound" : isStopBlock || isChassisBlock || motorBlock ? "motion" : "events"}
+                    data-block-cat={isMotorButtons ? undefined : isContainerBlock ? "logic" : isSensorBlock ? "sensors" : isSoundBlock ? "sound" : isVariableBlock ? "variables" : isWaitBlock ? "logic-action" : isStopBlock || isChassisBlock || motorBlock ? "motion" : "events"}
                     className={`absolute touch-none select-none ${checking && isMotorButtons ? "cursor-default" : "cursor-grab"} ${
                       isMoving
                         ? "z-30 cursor-grabbing scale-[1.02] shadow-2xl"
@@ -2297,8 +2326,8 @@ function EditorWorkspace() {
                           ? "w-max min-h-[58px] bg-[#f8f2e7] text-[#252221] border-l-4 border-[#e85d2a]"
                           : isSensorBlock
                             ? "w-max min-h-[64px] bg-[#f8f2e7] text-[#252221] border-l-4 border-[#d12f20]"
-                          : isSoundBlock
-                            ? "w-max min-h-[64px] bg-[#f8f2e7] text-[#252221] border-l-4 border-[#7a3e8c]"
+                          : isPlainBlock
+                            ? "w-max min-h-[64px] bg-[#f8f2e7] text-[#252221] border-l-4"
                           : isStopBlock
                             ? "w-max min-h-[64px] bg-[#f8f2e7] text-[#252221] border-l-4 border-[#b1372c]"
                             : isChassisBlock
@@ -2327,7 +2356,7 @@ function EditorWorkspace() {
                     }`}
                   >
                     {/* Top LEGO connector stud for motor, chassis, if, and stop blocks */}
-                    {(motorBlock || isChassisBlock || isContainerBlock || isStopBlock || isSensorBlock || isSoundBlock) && (
+                    {(motorBlock || isChassisBlock || isContainerBlock || isStopBlock || isSensorBlock || isPlainBlock) && (
                       <span
                         aria-hidden="true"
                         className={`block-fill absolute -top-[8px] left-[32px] w-[44px] h-[11px] rounded-t-[6px] pointer-events-auto ${
@@ -2335,7 +2364,7 @@ function EditorWorkspace() {
                             ? "bg-[#f8f2e7]"
                             : isSensorBlock
                               ? "bg-[#d12f20]"
-                            : isSoundBlock
+                            : isPlainBlock
                               ? "bg-[#7a3e8c]"
                             : isStopBlock
                               ? "bg-[#b1372c]"
@@ -2553,6 +2582,8 @@ function EditorWorkspace() {
                           : undefined
                         const conditionSlot = (
                           <ConditionSlot
+                            variableNames={variableNames}
+                            variableValues={variableValues}
                             conditionBlock={conditionBlock}
                             dragging={Boolean(isDraggingCondition)}
                             snapping={isConditionSnap}
@@ -2725,6 +2756,37 @@ function EditorWorkspace() {
                               b.id === block.id ? { ...b, ...changes } : b
                             )
                           )
+                        }}
+                      />
+                    ) : isWaitBlock ? (
+                      <WaitBlock
+                        block={block}
+                        errorMessage={blockError}
+                        onChange={(changes) => {
+                          if (!project) return
+                          saveBlocks(updateDrive(blocks, block.id, changes, project.hub))
+                        }}
+                      />
+                    ) : isVarSetBlock ? (
+                      <VariableSetBlock
+                        block={block}
+                        names={variableNames}
+                        current={variableValues?.[block.variable ?? ""]}
+                        errorMessage={blockError}
+                        onChange={(changes) => {
+                          if (!project) return
+                          saveBlocks(updateDrive(blocks, block.id, changes, project.hub))
+                        }}
+                      />
+                    ) : isVarCheckBlock ? (
+                      <VariableCheckBlock
+                        block={block}
+                        names={variableNames}
+                        current={variableValues?.[block.variable ?? ""]}
+                        errorMessage={blockError}
+                        onChange={(changes) => {
+                          if (!project) return
+                          saveBlocks(updateDrive(blocks, block.id, changes, project.hub))
                         }}
                       />
                     ) : isSoundBlock ? (
@@ -2932,13 +2994,13 @@ function EditorWorkspace() {
             left: `${gesture.clientX}px`,
             top: `${gesture.clientY}px`,
           }}
-          data-block-cat={gesture.type === "if" || gesture.type === "loop" ? "logic" : gesture.type === "sensor" ? "sensors" : gesture.type === "sound" ? "sound" : gesture.type === "button" || gesture.type === "start" ? "events" : gesture.type === "motor-buttons" ? undefined : "motion"}
+          data-block-cat={gesture.type === "if" || gesture.type === "loop" ? "logic" : gesture.type === "sensor" ? "sensors" : gesture.type === "sound" ? "sound" : gesture.type === "var-set" || gesture.type === "var-check" ? "variables" : gesture.type === "wait" ? "logic-action" : gesture.type === "button" || gesture.type === "start" ? "events" : gesture.type === "motor-buttons" ? undefined : "motion"}
           className={`fixed z-50 pointer-events-none opacity-85 -translate-x-1/2 -translate-y-1/2 scale-90 px-4 flex items-center text-white font-bold text-xs ${
             gesture.type === "start"
               ? "w-[240px] h-[52px] rounded-t-md rounded-b-md bg-[#f59e0b] shadow-[0_3px_0_rgba(29,27,26,0.16)]"
               : gesture.type === "if" || gesture.type === "loop"
                 ? "w-[220px] h-[56px] rounded-md bg-[#f8f2e7] shadow-[0_3px_0_rgba(29,27,26,0.16)]"
-              : gesture.type === "sound"
+              : gesture.type === "sound" || gesture.type === "wait" || gesture.type === "var-set" || gesture.type === "var-check"
                 ? "w-[220px] h-[56px] rounded-md shadow-[0_3px_0_rgba(29,27,26,0.16)]"
               : gesture.type === "sensor"
                 ? "w-[200px] h-[48px] rounded-full bg-[#d12f20] shadow-[0_3px_0_rgba(29,27,26,0.16)]"
@@ -2961,6 +3023,12 @@ function EditorWorkspace() {
               ? "↻  Повторять всегда"
             : gesture.type === "if"
               ? "Если … то (Что если)"
+            : gesture.type === "wait"
+              ? "Ждать"
+            : gesture.type === "var-set"
+              ? "Задать переменную"
+            : gesture.type === "var-check"
+              ? "Сравнить переменную"
             : gesture.type === "sound"
               ? "🔊 Играть звук"
             : gesture.type === "sensor"

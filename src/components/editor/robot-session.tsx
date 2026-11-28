@@ -15,6 +15,7 @@ const initial:SessionState={
   sensorTypes:{},
   sensorTelemetry:{},
   protocol:null,
+  variables:{},
   uploadProgress:null,
   hubName:null,
   needsManualHubProgram:false,

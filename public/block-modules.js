@@ -94,6 +94,15 @@ export const MODULE_DEFS = Object.freeze({
     description: 'Повторять, пока условие верно. Датчик вставляется в овал после слова «Пока».',
     conflicts: Object.freeze(['times']),
   }),
+  change: Object.freeze({
+    id: 'change',
+    label: 'Прибавить',
+    placement: 'base',
+    icon: null,
+    title: 'Прибавить',
+    description: 'Не задавать число заново, а прибавить к тому, что уже есть. Чтобы отнять, впишите число с минусом.',
+    conflicts: Object.freeze([]),
+  }),
   volume: Object.freeze({
     id: 'volume',
     label: 'Громкость %',
@@ -148,6 +157,12 @@ export const BLOCK_MODULES = Object.freeze({
   }),
   loop: Object.freeze({
     menu: Object.freeze(['times', 'while']),
+    legacy: Object.freeze([]),
+    required: Object.freeze([]),
+    fallback: Object.freeze([]),
+  }),
+  'var-set': Object.freeze({
+    menu: Object.freeze(['change']),
     legacy: Object.freeze([]),
     required: Object.freeze([]),
     fallback: Object.freeze([]),
@@ -224,6 +239,8 @@ export function moduleAddPatch(blockType, id, block = {}) {
       return { unit: 'seconds' };
     case 'times':
       return { times: DEFAULT_LOOP_TIMES };
+    case 'change':
+      return { amount: 1 };
     case 'volume':
       return { volume: DEFAULT_SOUND_VOLUME };
     default:

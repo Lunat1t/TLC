@@ -3,6 +3,14 @@ import { DEFAULT_SOUND_ID, DEFAULT_SOUND_VOLUME, findSoundPreset, soundSteps } f
 import { HUB_PROGRAM_SOURCE } from "./hub-program-source.ts"
 import type { HubType } from "./projects"
 import {
+  DEFAULT_VARIABLE,
+  DEFAULT_WAIT_SECONDS,
+  cleanVariableName,
+  cleanVariableValue,
+  cleanWaitSeconds,
+  isConditionType,
+  variableCondition,
+  type VariableOp,
   ACTION_BLOCK_TYPES,
   BLOCK_TYPES,
   CHASSIS_DIRECTIONS,
@@ -58,11 +66,11 @@ export type ControllerEvent = "hold" | "pressed" | "released"
 export { isPairedBlock }
 export type { ChassisDirection, ImuAxis, SensorColor, SensorModule, SensorOp, SensorType }
 
-export type BlockType = "start" | "drive" | "pair" | "chassis" | "if" | "loop" | "button" | "stop" | "motor-buttons" | "sensor" | "sound"
+export type BlockType = "start" | "drive" | "pair" | "chassis" | "if" | "loop" | "button" | "stop" | "motor-buttons" | "sensor" | "sound" | "wait" | "var-set" | "var-check"
 const LIBRARY_BLOCK_TYPES = new Set<BlockType>(BLOCK_TYPES as readonly BlockType[])
 export type MotorDirection = "forward" | "backward"
 export type TravelUnit = "rotations" | "degrees" | "seconds"
-export type MotorModule = "pair" | "speed" | "power" | "travel" | "times" | "while" | "volume" | "wait"
+export type MotorModule = "pair" | "speed" | "power" | "travel" | "times" | "while" | "volume" | "wait" | "change"
 export type MotorButtonModule = "red" | "green" | "yellow"
 export type MotorPanelButton = "blue" | MotorButtonModule
 export type BranchSlot = "body" | "else" | "condition"
@@ -100,7 +108,7 @@ export function acceptsBranch(
   if (!parent || !branch) return false
   if (branch === "body") return isContainerType(parent.type)
   if (branch === "else") return parent.type === "if"
-  if (childType !== "sensor") return false
+  if (!isConditionType(childType)) return false
   return parent.type === "if" || (parent.type === "loop" && Boolean(parent.modules?.includes("while")))
 }
 
@@ -127,6 +135,14 @@ export interface WorkspaceBlock {
   speed?: number
   power?: number
   value?: number
+  /** Пауза блока «Ждать», секунды. */
+  seconds?: number
+  /** Имя переменной. */
+  variable?: string
+  /** Число, которое задают, прибавляют или с которым сравнивают. */
+  amount?: number
+  /** Знак сравнения в условии по переменной. */
+  compare?: VariableOp
   /** Звук из библиотеки (блок «Звук»). */
   soundId?: string
   /** Громкость 0–100 % (модуль «Громкость»). */
@@ -202,7 +218,7 @@ export function blockHeight(block: Pick<WorkspaceBlock, "type" | "height">): num
       IF_FOOT_HEIGHT
     )
   if (block.type === "button") return 58
-  if (block.type === "stop" || block.type === "sensor" || block.type === "sound") return 64
+  if (["stop", "sensor", "sound", "wait", "var-set", "var-check"].includes(block.type)) return 64
   if (block.type === "motor-buttons") return block.height ?? 132
   return block.type === "pair" || block.type === "drive" || block.type === "chassis" ? 64 : 58
 }
@@ -468,6 +484,20 @@ export function readBlocks(
               ? Math.min(MAX_LOOP_TIMES, Math.round(times))
               : DEFAULT_LOOP_TIMES,
         }
+      }
+
+      if (type === "wait") return { ...base, seconds: cleanWaitSeconds(block.seconds) }
+      if (type === "var-set") {
+        return {
+          ...base,
+          modules: normalizeModules("var-set", block.modules) as MotorModule[],
+          variable: cleanVariableName(block.variable),
+          amount: cleanVariableValue(block.amount),
+        }
+      }
+      if (type === "var-check") {
+        const condition = variableCondition(block)
+        return { ...base, variable: condition.variable, compare: condition.op, amount: condition.value }
       }
 
       if (type === "sound") {
@@ -758,6 +788,15 @@ export function addBlock(
   if (type === "loop") {
     Object.assign(block, { modules: [], times: DEFAULT_LOOP_TIMES })
   }
+  if (type === "wait") {
+    Object.assign(block, { seconds: DEFAULT_WAIT_SECONDS })
+  }
+  if (type === "var-set") {
+    Object.assign(block, { modules: [], variable: DEFAULT_VARIABLE, amount: 0 })
+  }
+  if (type === "var-check") {
+    Object.assign(block, { variable: DEFAULT_VARIABLE, compare: "gt", amount: 0 })
+  }
   if (type === "sound") {
     Object.assign(block, { modules: [], soundId: DEFAULT_SOUND_ID, volume: DEFAULT_SOUND_VOLUME, times: DEFAULT_LOOP_TIMES })
   }
@@ -846,7 +885,7 @@ export function updateDrive(
   return readBlocks(
     {
       blocks: source.map((block) => {
-        if (block.id !== id || !["drive", "pair", "chassis", "if", "loop", "button", "stop", "sensor", "sound"].includes(block.type)) return block
+        if (block.id !== id || !["drive", "pair", "chassis", "if", "loop", "button", "stop", "sensor", "sound", "wait", "var-set", "var-check"].includes(block.type)) return block
         const merged: WorkspaceBlock = { ...block, ...changes }
         if (block.type === "pair" && changes.type === "drive") {
           merged.type = "drive"
@@ -1034,7 +1073,7 @@ export function snapTargetInfo(
     }
 
     if (isContainerType(b.type)) {
-      if (resolvedType === "sensor" && acceptsBranch(b, "condition", "sensor")) {
+      if (isConditionType(resolvedType) && acceptsBranch(b, "condition", resolvedType)) {
         const condThreshold = Math.max(threshold, 56)
         const condDx = Math.abs(b.x + conditionSlotX(b.type) - x)
         const condDy = Math.abs(b.y + 11 - y)
@@ -1138,7 +1177,9 @@ export function generatePybricks(
   let hasStopAll = false
   let usesSound = false
   for (const block of driveBlocks) {
-    if (block.type === "sound") {
+    if (block.type === "wait" || block.type === "var-set" || block.type === "var-check") {
+      // Паузы и переменные не занимают портов.
+    } else if (block.type === "sound") {
       // Динамик хаба не занимает портов.
       usesSound = true
     } else if (block.type === "sensor") {
@@ -1209,8 +1250,41 @@ export function generatePybricks(
       : []),
   ]
 
+  // Имена переменных пишутся по-русски, а в Python получают номера по порядку.
+  const variables = new Map<string, string>()
+  for (const b of clean) {
+    if (b.type !== "var-set" && b.type !== "var-check") continue
+    const name = cleanVariableName(b.variable)
+    if (!variables.has(name)) variables.set(name, `var_${variables.size + 1}`)
+  }
+  for (const [name, id] of variables) lines.push(`${id} = 0  # ${name}`)
+  if (variables.size) lines.push("")
+  const variableExpr = (b: WorkspaceBlock) => {
+    const { variable, op, value } = variableCondition(b)
+    return `${variables.get(variable)} ${op === "gt" ? ">" : op === "lt" ? "<" : "=="} ${value}`
+  }
+
   function emitBlock(block: WorkspaceBlock, indent: string) {
     if (block.type === "start" || block.type === "button") return
+    if (block.type === "wait") {
+      lines.push(`${indent}wait(${Math.round(cleanWaitSeconds(block.seconds) * 1000)})`)
+      return
+    }
+    if (block.type === "var-set") {
+      const id = variables.get(cleanVariableName(block.variable))
+      const value = cleanVariableValue(block.amount)
+      // Округление то же, что и в пульте.
+      lines.push(
+        block.modules?.includes("change")
+          ? `${indent}${id} = round(${id} + ${value}, 2)`
+          : `${indent}${id} = ${value}`
+      )
+      return
+    }
+    if (block.type === "var-check") {
+      lines.push(`${indent}while not (${variableExpr(block)}):`, `${indent}    wait(10)`)
+      return
+    }
     if (block.type === "sound") {
       if (hub !== "spike") {
         lines.push(`${indent}pass  # Звук пока играет только на SPIKE Prime`)
@@ -1360,9 +1434,9 @@ export function generatePybricks(
       let endless = true
       if (mods.includes("while")) {
         const cond = clean.find((b) => b.parentId === block.id && b.branch === "condition")
-        const condExprs = cond && cond.type === "sensor" ? sensorExprs(cond) : []
+        const condExprs = cond?.type === "sensor" ? sensorExprs(cond) : cond?.type === "var-check" ? [variableExpr(cond)] : []
         if (!cond || condExprs.length === 0)
-          throw new Error("Вставьте датчик в цикл «Пока».")
+          throw new Error("Вставьте датчик или переменную в цикл «Пока».")
         const st: SensorType = cond.sensorType || "ultrasonic"
         const p = (cond.sensorPort || "C").toLowerCase()
         const condMods = cond.sensorModules || [DEFAULT_SENSOR_MODULE[st]]
@@ -1388,9 +1462,9 @@ export function generatePybricks(
       const cond = clean.find(
         (b) => b.parentId === block.id && b.branch === "condition"
       )
-      const condExprs = cond && cond.type === "sensor" ? sensorExprs(cond) : []
+      const condExprs = cond?.type === "sensor" ? sensorExprs(cond) : cond?.type === "var-check" ? [variableExpr(cond)] : []
       if (options?.comments) lines.push(`${indent}# Проверка условия датчика`)
-      if (cond && cond.type === "sensor" && condExprs.length > 0) {
+      if (cond && condExprs.length > 0) {
         const st: SensorType = cond.sensorType || "ultrasonic"
         const p = (cond.sensorPort || "C").toLowerCase()
         const condMods = cond.sensorModules || [DEFAULT_SENSOR_MODULE[st]]

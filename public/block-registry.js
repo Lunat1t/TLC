@@ -54,6 +54,9 @@ export const BLOCK_TYPES = Object.freeze([
   'motor-buttons',
   'sensor',
   'sound',
+  'wait',
+  'var-set',
+  'var-check',
 ]);
 
 export const ACTION_BLOCK_TYPES = Object.freeze([
@@ -63,7 +66,51 @@ export const ACTION_BLOCK_TYPES = Object.freeze([
   'stop',
   'sensor',
   'sound',
+  'wait',
+  'var-set',
+  'var-check',
 ]);
+
+export const DEFAULT_WAIT_SECONDS = 1;
+export const DEFAULT_VARIABLE = 'счёт';
+export const MAX_VARIABLE_NAME = 16;
+export const MAX_VARIABLE_VALUE = 1000000;
+export const VARIABLE_OPS = Object.freeze(['gt', 'lt', 'eq']);
+export const VARIABLE_OP_LABELS = Object.freeze({ gt: '>', lt: '<', eq: '=' });
+
+export function cleanVariableName(name) {
+  const text = typeof name === 'string' ? name.replace(/\s+/g, ' ').trim().slice(0, MAX_VARIABLE_NAME).trim() : '';
+  return text || DEFAULT_VARIABLE;
+}
+
+/** Число с двумя знаками после запятой: так 0.1 + 0.2 равно 0.3. */
+export function roundVariable(value) {
+  return Math.max(-MAX_VARIABLE_VALUE, Math.min(MAX_VARIABLE_VALUE, Math.round(value * 100) / 100));
+}
+
+export function cleanVariableValue(raw, fallback = 0) {
+  if (raw === '' || raw === null || raw === undefined || !Number.isFinite(Number(raw))) return fallback;
+  return roundVariable(Number(raw));
+}
+
+export function cleanWaitSeconds(raw, fallback = DEFAULT_WAIT_SECONDS) {
+  const value = Number(raw);
+  if (raw === '' || raw === null || !Number.isFinite(value) || value <= 0) return fallback;
+  return Math.max(0.1, Math.min(600, Math.round(value * 100) / 100));
+}
+
+/** Блоки, которые вставляются в овал условия. */
+export function isConditionType(type) {
+  return type === 'sensor' || type === 'var-check';
+}
+
+export function variableCondition(block) {
+  return {
+    variable: cleanVariableName(block?.variable),
+    op: VARIABLE_OPS.includes(block?.compare) ? block.compare : 'gt',
+    value: cleanVariableValue(block?.amount),
+  };
+}
 
 export const CONTROLLER_BUTTONS = Object.freeze([
   'up', 'down', 'left', 'right', 'a', 'b', 'x', 'y', 'l', 'r',

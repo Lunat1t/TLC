@@ -1,11 +1,12 @@
 import React from "react"
 import type { WorkspaceBlock } from "@/lib/workspace"
 import { SensorBlock } from "@/components/editor/controller-blocks"
+import { VariableCheckBlock } from "@/components/editor/variable-blocks"
 
 type SensorBlockProps = React.ComponentProps<typeof SensorBlock>
 
 /**
- * Овал для датчика в шапке блока с условием («Если» и цикл «Пока»).
+ * Овал для условия (датчик или переменная) в шапке блока («Если» и цикл «Пока»).
  * Пока датчика нет, показывает пустой слот; во время перетаскивания датчика
  * прячет его, а слот подсвечивает при наведении.
  */
@@ -20,6 +21,8 @@ export function ConditionSlot({
   onChange,
   onRemove,
   onStartDrag,
+  variableNames,
+  variableValues,
 }: {
   conditionBlock?: WorkspaceBlock
   dragging: boolean
@@ -31,7 +34,24 @@ export function ConditionSlot({
   onChange: (changes: Partial<WorkspaceBlock>) => void
   onRemove: () => void
   onStartDrag: NonNullable<SensorBlockProps["onStartDrag"]>
+  variableNames: readonly string[]
+  variableValues?: Record<string, number>
 }) {
+  if (conditionBlock?.type === "var-check" && !dragging) {
+    return (
+      <div className="relative flex items-center shrink-0">
+        <VariableCheckBlock
+          block={conditionBlock}
+          slotted
+          names={variableNames}
+          current={variableValues?.[conditionBlock.variable ?? ""]}
+          onChange={onChange}
+          onRemove={onRemove}
+          onStartDrag={onStartDrag}
+        />
+      </div>
+    )
+  }
   if (conditionBlock && !dragging) {
     return (
       <div className="relative flex items-center shrink-0">
@@ -52,7 +72,7 @@ export function ConditionSlot({
   return (
     <span
       role="region"
-      aria-label="Слот для датчика"
+      aria-label="Слот для условия"
       className={`w-[88px] h-[32px] shrink-0 rounded-full border shadow-inner transition-colors ${
         snapping
           ? "border-2 border-dashed border-[#fbbf24] bg-[#fef3c7]/45"

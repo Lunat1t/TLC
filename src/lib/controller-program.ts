@@ -45,7 +45,11 @@ export type SensorCheck =
   | { kind: "heading"; port: string; op: "lt" | "gt"; value: number }
   | { kind: "tilt"; port: string; axis: "pitch" | "roll"; op: "lt" | "gt"; value: number }
 
+export type VariableCondition = { variable: string; op: "gt" | "lt" | "eq"; value: number }
+
+/** Условие «Если» и «Пока»: по датчику или по переменной. */
 export type SensorCondition =
+  | VariableCondition
   | { port: string; op: "lt" | "gt"; cm: number }
   | { sensorType: "color" | "force" | "imu"; port: string; checks: SensorCheck[] }
 
@@ -61,6 +65,9 @@ export type ControllerAction =
   | { kind: "waitSensor"; port: string; op?: "lt" | "gt"; cm?: number; sensorType?: "color" | "force" | "imu"; checks?: SensorCheck[] }
   | { kind: "sensorLights"; port: string; brightness: number }
   | { kind: "imuReset" }
+  | { kind: "pause"; ms: number }
+  | { kind: "var"; name: string; op: "set" | "change"; value: number }
+  | { kind: "waitVar"; condition: VariableCondition }
   | { kind: "sound"; soundId: string; volume: number; times: number; wait: boolean }
   | { kind: "branch"; condition: SensorCondition; thenActions: ControllerAction[]; elseActions: ControllerAction[] }
   | { kind: "loop"; times?: number; condition?: SensorCondition; bodyActions: ControllerAction[] }

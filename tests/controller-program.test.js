@@ -392,7 +392,7 @@ test('if/else compiles with slotted sensor, reports missing-sensor when empty, a
       ],
     },
   });
-  assert.ok(emptyIf.errors.some(e => e.code === 'missing-sensor' && e.blockId === 'if1' && e.message === 'Вставьте датчик'));
+  assert.ok(emptyIf.errors.some(e => e.code === 'missing-sensor' && e.blockId === 'if1' && e.message === 'Вставьте датчик или переменную'));
 
   const valid = compileControllerProgram({
     id: 'p-valid-if',

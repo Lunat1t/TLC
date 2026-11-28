@@ -115,7 +115,7 @@ test('export: an empty loop still yields so it cannot hog the hub, and a bad "wh
     motor({id: 'after', parentId: 'l', x: 0, y: 200, modules: ['travel']}),
   ]}, 'spike');
   assert.match(generatePybricks(emptyLoop, 'spike'), /while True:\n\s+wait\(10\)/);
-  assert.throws(() => generatePybricks(loopProgram({modules: ['while']}, {withSensor: false, motorModules: ['travel']}), 'spike'), /датчик в цикл/);
+  assert.throws(() => generatePybricks(loopProgram({modules: ['while']}, {withSensor: false, motorModules: ['travel']}), 'spike'), /датчик или переменную в цикл/);
 });
 
 test('export: loops nest and can sit inside "if"', () => {

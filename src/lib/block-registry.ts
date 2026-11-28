@@ -48,6 +48,18 @@ export const DEFAULT_SENSOR_AXIS = RawRegistry.DEFAULT_SENSOR_AXIS as ImuAxis
 export const DEFAULT_SPEED = RawRegistry.DEFAULT_SPEED as number
 export const DEFAULT_POWER = RawRegistry.DEFAULT_POWER as number
 export const DEFAULT_DRIVE_SETTINGS = RawRegistry.DEFAULT_DRIVE_SETTINGS as Readonly<DriveSettings>
+export type VariableOp = "gt" | "lt" | "eq"
+export const DEFAULT_WAIT_SECONDS = RawRegistry.DEFAULT_WAIT_SECONDS as number
+export const DEFAULT_VARIABLE = RawRegistry.DEFAULT_VARIABLE as string
+export const MAX_VARIABLE_NAME = RawRegistry.MAX_VARIABLE_NAME as number
+export const VARIABLE_OPS = RawRegistry.VARIABLE_OPS as readonly VariableOp[]
+export const VARIABLE_OP_LABELS = RawRegistry.VARIABLE_OP_LABELS as Readonly<Record<VariableOp, string>>
+export const cleanVariableName = RawRegistry.cleanVariableName as (name: unknown) => string
+export const roundVariable = RawRegistry.roundVariable as (value: number) => number
+export const cleanVariableValue = RawRegistry.cleanVariableValue as (raw: unknown, fallback?: number) => number
+export const cleanWaitSeconds = RawRegistry.cleanWaitSeconds as (raw: unknown, fallback?: number) => number
+export const isConditionType = RawRegistry.isConditionType as (type: unknown) => boolean
+export const variableCondition = RawRegistry.variableCondition as (block: unknown) => { variable: string; op: VariableOp; value: number }
 export const BLOCK_TYPES = RawRegistry.BLOCK_TYPES as readonly string[]
 export const ACTION_BLOCK_TYPES = RawRegistry.ACTION_BLOCK_TYPES as readonly string[]
 export const CONTROLLER_BUTTONS = RawRegistry.CONTROLLER_BUTTONS as readonly string[]
