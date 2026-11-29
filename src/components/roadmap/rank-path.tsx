@@ -3,19 +3,14 @@
 import * as React from "react"
 import { Check, Lock, X } from "lucide-react"
 import type { KitRoadmapState } from "@/lib/roadmap"
-import { rankGoal, roadSteps, type RoadStep } from "@/lib/rank-path"
+import { tokenSkills } from "@/lib/map-kits"
+import { rankXp } from "@/lib/rank-path"
 import { RankIcon } from "./rank-icon"
-import { SkillMark } from "./skill-mark"
+import { SKILL_MARKS } from "./skill-mark"
 import "./rank-path.css"
 
-function stepStatus(step: RoadStep, totalPoints: number): string {
-  if (step.status === "current") return "Сейчас"
-  if (step.status === "passed") return "Получена"
-  return step.points !== null ? `Ещё ${Math.max(0, step.points - totalPoints)}` : "Скоро"
-}
-
 /**
- * Окно на весь экран, как уровень в игре: сверху все ранги, крупно — три ступени одного ранга.
+ * Окно на весь экран, как уровень в игре: сверху все ранги, крупно — значок выбранного и полоска опыта до следующего.
  * Открывается на ранге ученика, другие ранги выбираются нажатием сверху.
  */
 export function RankPathDialog({
@@ -32,9 +27,8 @@ export function RankPathDialog({
   const mine = viewed === state.unlockedRank
   const tier = state.tiers[viewed]
   const nextTier = state.tiers[viewed + 1]
-  const allSteps = roadSteps(state)
-  const steps = allSteps.filter(step => step.rankIndex === viewed)
-  const current = allSteps.find(step => step.status === "current")
+  const xp = rankXp(state, viewed)
+  const status = mine ? "current" : viewed < state.unlockedRank ? "passed" : "locked"
 
   // При каждом открытии показывается ранг ученика.
   React.useEffect(() => {
@@ -52,7 +46,7 @@ export function RankPathDialog({
       <header className="rank-path-head">
         <div>
           <h2>Путь по рангам</h2>
-          <p>{kitLabel} · очков: <strong>{state.totalPoints}</strong></p>
+          <p>{kitLabel} · опыт: <strong>{state.totalPoints}</strong></p>
         </div>
         <button type="button" aria-label="Закрыть путь по рангам" className="rank-path-close" onClick={() => ref.current?.close()}>
           <X size={22} aria-hidden="true" />
@@ -78,32 +72,34 @@ export function RankPathDialog({
 
       <section className="rank-path-stage">
         <h3>
-          {mine ? `Ты здесь: ${state.rankLabel}` : tier.rankName}
+          {mine ? `Ты здесь: ${tier.rankName}` : tier.rankName}
           <small>{mine ? `Ранг ${viewed + 1} из ${state.tiers.length}` : viewed < state.unlockedRank ? "Ранг пройден" : "Пока закрыт"}</small>
         </h3>
         <div className="rank-path-road">
-          <ol>
-            {steps.map(step => (
-              <li
-                key={step.label}
-                data-state={step.status}
-                aria-current={step.status === "current" ? "step" : undefined}
-                style={{ "--filled": `${step.filled * 100}%` } as React.CSSProperties}
-              >
-                <span className="rank-path-here">{step.status === "current" ? "Ты здесь" : ""}</span>
-                <span className="rank-path-medal">
-                  <RankIcon index={step.rankIndex} size={step.status === "current" ? 80 : 56} />
-                  {step.status !== "current" && (
-                    <span className="rank-path-mark" aria-hidden="true">
-                      {step.status === "locked" ? <Lock size={14} /> : <Check size={16} strokeWidth={3} />}
-                    </span>
-                  )}
+          <div className="rank-path-spot" data-state={status}>
+            <span className="rank-path-here">{mine ? "Ты здесь" : ""}</span>
+            <span className="rank-path-medal">
+              <RankIcon index={viewed} size={mine ? 132 : 112} />
+              {!mine && (
+                <span className="rank-path-mark" aria-hidden="true">
+                  {status === "locked" ? <Lock size={18} /> : <Check size={20} strokeWidth={3} />}
                 </span>
-                <strong>Ступень {step.division}</strong>
-                <span className="rank-path-status">{stepStatus(step, state.totalPoints)}</span>
-              </li>
+              )}
+            </span>
+            <strong>{tier.rankName}</strong>
+          </div>
+          <div
+            className="rank-path-progress"
+            role="img"
+            aria-label={xp.passed ? "Ранг пройден" : `Опыт ${state.totalPoints}${xp.target === null ? "" : ` из ${xp.target}`}`}
+          >
+            {xp.scale !== null && tokenSkills.map(skill => (
+              <span
+                key={skill.id}
+                style={{ width: `${(state.skillPoints[skill.id] / xp.scale!) * 100}%`, background: SKILL_MARKS[skill.id].color }}
+              />
             ))}
-          </ol>
+          </div>
           {nextTier && (
             <button
               type="button"
@@ -115,35 +111,11 @@ export function RankPathDialog({
               <span>Дальше <strong>{nextTier.rankName}</strong></span>
             </button>
           )}
+          <p className="rank-path-xp" aria-hidden="true">
+            {xp.passed ? "" : <><strong>{state.totalPoints}</strong>{xp.target !== null && ` / ${xp.target}`} опыта</>}
+          </p>
         </div>
       </section>
-
-      <footer className="rank-path-foot">
-        <div className="rank-path-goal">
-          <p aria-live="polite">{rankGoal(state, viewed)}</p>
-          {mine && state.nextStep && current && (
-            <span
-              className="rank-path-progress"
-              role="progressbar"
-              aria-label={`Путь до ступени «${state.nextStep.label}»`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(current.filled * 100)}
-            >
-              <span style={{ width: `${current.filled * 100}%` }} />
-            </span>
-          )}
-        </div>
-        <ul aria-label="Уровни навыков">
-          {state.skillLevels.map(skill => (
-            <li key={skill.id}>
-              <SkillMark id={skill.id} size={18} />
-              <span>{skill.label}</span>
-              <strong>ур. {skill.level}</strong>
-            </li>
-          ))}
-        </ul>
-      </footer>
     </dialog>
   )
 }

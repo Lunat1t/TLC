@@ -287,11 +287,11 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
               type="button"
               className="rm-rank-button"
               title="Все ранги"
-              aria-label={`Ранг ${state.rankLabel}. Все ранги`}
+              aria-label={`Ранг ${rankNames[state.unlockedRank]}. Все ранги`}
               onClick={() => ranksDialog.current?.showModal()}
             >
               <RankIcon index={state.unlockedRank} size={40} />
-              <strong>{state.rankLabel}</strong>
+              <strong>{rankNames[state.unlockedRank]}</strong>
             </button>
 
             <div
@@ -299,8 +299,8 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
               role="img"
               aria-label={
                 state.nextThreshold !== null && state.nextRankIndex !== null
-                  ? `${state.totalPoints} из ${state.nextThreshold} очков до ранга ${rankNames[state.nextRankIndex]}`
-                  : `Очков: ${state.totalPoints}`
+                  ? `Опыт ${state.totalPoints} из ${state.nextThreshold} до ранга ${rankNames[state.nextRankIndex]}`
+                  : `Опыт: ${state.totalPoints}`
               }
             >
               {tokenSkills.map((skill) => (
@@ -315,11 +315,9 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
               ))}
             </div>
 
-            {state.nextThreshold !== null && state.nextRankIndex !== null && (
-              <span className="rm-rank-score" aria-hidden="true">
-                {state.totalPoints} / {state.nextThreshold}
-              </span>
-            )}
+            <span className="rm-rank-score" aria-hidden="true">
+              {state.totalPoints}{state.nextThreshold !== null && ` / ${state.nextThreshold}`} опыта
+            </span>
 
             <div className="rm-skills-row">
               {state.skillLevels.map((skill) => (

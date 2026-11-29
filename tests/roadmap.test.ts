@@ -13,10 +13,9 @@ import {
   isRoadmapCardCompleted,
   tierStepCost,
   type RoadmapCard,
-  rankDivision,
 } from "../src/lib/roadmap.ts"
 import { tokenSkills } from "../src/lib/map-kits.ts"
-import { rankGoal, roadSteps } from "../src/lib/rank-path.ts"
+import { rankXp } from "../src/lib/rank-path.ts"
 
 function makeCard(
   id: string,
@@ -198,31 +197,14 @@ test("the eighth rank unlocks after all earlier tiers", () => {
   assert.equal(state.nextRankIndex, null)
 })
 
-test("дорога по ступеням: пройденные, текущая с долей отрезка и закрытые", () => {
-  const tiers = ["Железо", "Бронза", "Серебро"].map((rankName, rankIndex) => ({
-    rankIndex, rankName, numeral: "", cards: [], tierTotal: 0,
-    threshold: [0, 12, 39][rankIndex], stepCost: [12, 27, 0][rankIndex],
-    tierConfigured: rankIndex < 2, unlocked: false, current: false, pointsNeeded: null,
-  }))
-  const steps = roadSteps({ tiers, unlockedRank: 0, division: 2, totalPoints: 6 })
-  assert.deepEqual(steps.slice(0, 4).map((s) => s.label), ["Железо 1", "Железо 2", "Железо 3", "Бронза 1"])
-  assert.deepEqual(steps.slice(0, 4).map((s) => s.status), ["passed", "current", "locked", "locked"])
-  assert.deepEqual(steps.slice(0, 4).map((s) => s.points), [0, 4, 8, 12])
-  assert.deepEqual(steps.slice(0, 3).map((s) => s.filled), [1, 0.5, 0])
-  assert.deepEqual(steps.slice(6).map((s) => s.points), [null, null, null])
-  // Сохранённый ранг выше очков и пустая карта не ломают дорогу.
-  assert.equal(roadSteps({ tiers, unlockedRank: 1, division: 1, totalPoints: 0 })[3].filled, 0)
-  assert.equal(roadSteps({ tiers, unlockedRank: 2, division: 1, totalPoints: 99 })[6].filled, 0)
-})
-
-test("подпись под рангом: цель на своём, пройденный и закрытый", () => {
+test("полоска опыта: ведёт к следующему рангу, пройденный заполнен, пустой не ломает", () => {
   const cards = [10, 40, 10].map((points, rank) => makeCard(`g${rank}`, "ev3", rank, 0, points, 0, 0))
   const state = computeKitRoadmapState("ev3", cards, { g0: { mechanicsDone: true } })
-  assert.equal(state.unlockedRank, 1)
-  assert.equal(rankGoal(state, 0), "Этот ранг уже твой. Роботов в ранге: 1.")
-  assert.equal(rankGoal(state, 1), `До ступени «Бронза 3» осталось очков: 5`)
-  assert.equal(rankGoal(state, 2), `Набери ${state.tiers[2].threshold} очков, осталось ${state.tiers[2].threshold - 10}. Роботов в ранге: 1.`)
-  assert.equal(rankGoal(state, 3), "Роботы для этого ранга пока не добавлены.")
+  const next = state.tiers[2].threshold
+  assert.deepEqual(rankXp(state, 1), { target: next, scale: next, passed: false })
+  assert.deepEqual(rankXp(state, 0), { target: state.tiers[1].threshold, scale: 10, passed: true })
+  assert.deepEqual(rankXp(state, 2), { target: null, scale: null, passed: false })
+  assert.deepEqual(rankXp(state, 7), { target: null, scale: null, passed: false })
 })
 
 test("only the owner can edit the roadmap map: write RPCs use require_roadmap_map_editor", () => {
@@ -264,26 +246,5 @@ test("roadmap card cover comes from the same helper as the instruction catalog",
   )
   // Карточка без инструкции обложки не имеет.
   assert.equal(getRoadmapCardCoverUrl({ ...card, instructionId: null, instructionSlug: null }), null)
-})
-
-test("ступени 1–3 делят очки перехода ранга на трети и не меняют сам ранг", () => {
-  const tiers = [
-    { rankName: "Железо", threshold: 0, stepCost: 12, tierConfigured: true },
-    { rankName: "Бронза", threshold: 12, stepCost: 27, tierConfigured: true },
-  ]
-  const label = (rank: number, points: number) => rankDivision(tiers, rank, points).rankLabel
-  assert.deepEqual([0, 3, 4, 7, 8, 11].map((p) => label(0, p)), ["Железо 1", "Железо 1", "Железо 2", "Железо 2", "Железо 3", "Железо 3"])
-  assert.deepEqual([12, 21, 30, 999].map((p) => label(1, p)), ["Бронза 1", "Бронза 2", "Бронза 3", "Бронза 3"])
-  assert.deepEqual(rankDivision(tiers, 0, 0).nextStep, { label: "Железо 2", points: 4 })
-  assert.deepEqual(rankDivision(tiers, 0, 9).nextStep, { label: "Бронза 1", points: 12 })
-  assert.equal(rankDivision(tiers, 1, 40).nextStep, null)
-  // Сохранённый ранг выше набранных очков: начинаем с первой ступени.
-  assert.equal(label(1, 0), "Бронза 1")
-})
-
-test("ступени на пустом ранге не растут", () => {
-  const tiers = [{ rankName: "Железо", threshold: 0, stepCost: 0, tierConfigured: false }]
-  assert.deepEqual(rankDivision(tiers, 0, 50), { division: 1, rankLabel: "Железо 1", nextStep: null })
-  assert.equal(computeKitRoadmapState("spike", []).rankLabel, "Железо 1")
 })
 

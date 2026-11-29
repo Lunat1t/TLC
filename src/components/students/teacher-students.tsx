@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { Check, Wrench } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { SubscriptionGate } from "@/components/billing/subscription-gate"
+import { rankNames } from "@/lib/student-level"
 import { RankIcon } from "@/components/roadmap/rank-icon"
 import { SkillMark } from "@/components/roadmap/skill-mark"
 import { loadStudents, setSkill, type ClassRpcClient, type ClassSkill, type TeachableStudent } from "@/lib/class-session"
@@ -176,7 +177,7 @@ export function TeacherStudents() {
                       <div className="st-rank">
                         <RankIcon index={state.unlockedRank} size={32} />
                         <span>
-                          <strong>{state.rankLabel}</strong>
+                          <strong>{rankNames[state.unlockedRank]}</strong>
                           <small>{state.totalPoints} очк.</small>
                         </span>
                       </div>

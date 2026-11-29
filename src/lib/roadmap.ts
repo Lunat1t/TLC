@@ -8,8 +8,6 @@ export type RoadmapSkillId = (typeof tokenSkills)[number]["id"]
 
 export const ROADMAP_TIER_NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"] as const
 export const SKILL_LEVEL_STEP = 5
-/** Ступени внутри ранга: Железо 1, 2, 3, затем Бронза 1. */
-export const RANK_DIVISIONS = 3
 /**
  * Доля очков ранга (в процентах), которую нужно набрать, чтобы открыть следующий ранг, по рангам 0..7.
  * Первые ранги проходятся быстро, старшие дольше: при одном роботе в неделю и примерно 20 роботах на ранг
@@ -77,12 +75,6 @@ export interface KitRoadmapState {
   nextThreshold: number | null
   pointsToNext: number | null
   currentFloor: number
-  /** Ступень внутри открытого ранга, 1..RANK_DIVISIONS. */
-  division: number
-  /** Название со ступенью: «Железо 2». */
-  rankLabel: string
-  /** Следующая ступень или ранг и сумма очков для них; null, если дальше расти некуда или карта не заполнена. */
-  nextStep: { label: string; points: number } | null
 }
 
 export function isRoadmapKit(value: unknown): value is RoadmapKitId {
@@ -126,43 +118,6 @@ export function computeSkillLevel(
     stepSize: SKILL_LEVEL_STEP,
     progressPct: Math.round((currentInLevel / SKILL_LEVEL_STEP) * 100),
   }
-}
-
-/** Сумма очков, с которой начинается ступень ранга; null, если ранг не заполнен и ступени 2–3 недостижимы. */
-export function divisionStart(
-  tier: Pick<RoadmapTierSummary, "threshold" | "stepCost" | "tierConfigured">,
-  division: number
-): number | null {
-  if (!tier.tierConfigured) return null
-  return tier.threshold + Math.ceil((tier.stepCost * (division - 1)) / RANK_DIVISIONS)
-}
-
-/**
- * Ступени делят очки перехода ранга (stepCost) на равные трети. Это только отображение: ранг и доступ к роботам
- * считаются по-прежнему, в базе ступеней нет, поэтому после правки карты ступень может измениться.
- * У Прайма перехода дальше нет, его долю очков тоже делим на трети.
- */
-export function rankDivision(
-  tiers: readonly Pick<RoadmapTierSummary, "rankName" | "threshold" | "stepCost" | "tierConfigured">[],
-  rankIndex: number,
-  totalPoints: number
-): Pick<KitRoadmapState, "division" | "rankLabel" | "nextStep"> {
-  const tier = tiers[rankIndex]
-  const label = (division: number) => `${tier.rankName} ${division}`
-  const span = tier.tierConfigured ? tier.stepCost : 0
-  const startOf = (division: number) => divisionStart(tier, division) ?? tier.threshold
-
-  let division = 1
-  while (span > 0 && division < RANK_DIVISIONS && totalPoints >= startOf(division + 1)) division += 1
-
-  let nextStep: KitRoadmapState["nextStep"] = null
-  const next = tiers[rankIndex + 1]
-  if (span > 0 && division < RANK_DIVISIONS) {
-    nextStep = { label: label(division + 1), points: startOf(division + 1) }
-  } else if (next?.tierConfigured) {
-    nextStep = { label: `${next.rankName} 1`, points: next.threshold }
-  }
-  return { division, rankLabel: label(division), nextStep }
 }
 
 export function isRoadmapCardCompleted(
@@ -313,7 +268,6 @@ export function computeKitRoadmapState(
     nextThreshold,
     pointsToNext,
     currentFloor: tiers[unlockedRank]?.threshold ?? 0,
-    ...rankDivision(tiers, unlockedRank, totalPoints),
   }
 }
 
