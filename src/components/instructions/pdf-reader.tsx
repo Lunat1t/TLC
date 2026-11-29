@@ -14,6 +14,8 @@ import {
   RotateCw,
 } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
+import { useStudentClass } from "@/components/class/use-student-class"
+import { markBuilt, pickRobot, reportPage } from "@/lib/class-session"
 import { useWorkspaceSettings } from "@/components/lab/workspace-settings"
 import type { Kit } from "@/lib/instructions/types"
 import {
@@ -38,6 +40,8 @@ import {
 interface PdfReaderProps {
   slug: string
   title: string
+  /** Идентификатор инструкции: нужен, чтобы в уроке отправлять выбранного робота. */
+  instructionId?: string
   kit?: Kit
   initialUserId?: string
 }
@@ -64,7 +68,7 @@ const ZOOM_LABELS: Record<ReaderZoom, string> = {
   2: "200%",
 }
 
-export function PdfReader({ slug, title, kit, initialUserId = "anon" }: PdfReaderProps) {
+export function PdfReader({ slug, title, instructionId, kit, initialUserId = "anon" }: PdfReaderProps) {
   const { userId: sessionUserId, ready: accessReady } = useAccess()
   const { settings } = useWorkspaceSettings()
   const effectiveUserId = normalizeReaderUserId(accessReady ? sessionUserId : initialUserId)
@@ -490,6 +494,35 @@ export function PdfReader({ slug, title, kit, initialUserId = "anon" }: PdfReade
       : 100
     : 0
 
+  // Урок в классе: пока ученик в уроке, выбранный робот и страница уходят преподавателю.
+  const { client: classClient, lesson: classLesson } = useStudentClass()
+  const lessonId = classLesson?.joined ? classLesson.sessionId : null
+  const [builtMarked, setBuiltMarked] = useState(false)
+  const [builtError, setBuiltError] = useState(false)
+  const numPages = pdf?.numPages ?? 0
+  useEffect(() => {
+    if (!lessonId || !instructionId) return
+    setBuiltMarked(false)
+    void pickRobot(classClient, lessonId, instructionId).catch(() => {})
+  }, [classClient, lessonId, instructionId])
+  useEffect(() => {
+    if (!lessonId || !instructionId || numPages < 1) return
+    // Небольшая задержка: быстрое листание не засыпает базу запросами и робот успевает выбраться.
+    const timer = window.setTimeout(() => void reportPage(classClient, lessonId, page, numPages).catch(() => {}), 1500)
+    return () => window.clearTimeout(timer)
+  }, [classClient, lessonId, instructionId, page, numPages])
+
+  async function handleBuilt() {
+    if (!lessonId) return
+    setBuiltError(false)
+    try {
+      await markBuilt(classClient, lessonId)
+      setBuiltMarked(true)
+    } catch {
+      setBuiltError(true)
+    }
+  }
+
   return (
     <main
       ref={readerRef}
@@ -643,17 +676,18 @@ export function PdfReader({ slug, title, kit, initialUserId = "anon" }: PdfReade
         />
       </div>
 
-      {isFinalPage && (
-        <div className="pdf-finish-bar" role="region" aria-label="Следующие шаги после сборки">
-          <span className="pdf-finish-text">Финальный шаг! Куда дальше?</span>
-          <div className="pdf-finish-actions">
-            <Link className="pdf-cta-primary" href={mapHref}>
-              На роадмап
-            </Link>
-            <Link className="pdf-cta-secondary" href="/editor">
-              В редактор
-            </Link>
-          </div>
+      {isFinalPage && lessonId && instructionId && (
+        <div className="pdf-finish-bar" role="region" aria-label="Сборка закончена">
+          <span className="pdf-finish-text">
+            {builtMarked ? "Учитель увидел. Подождите, он поставит очки." : builtError ? "Не получилось отметить. Нажмите ещё раз." : "Робот собран?"}
+          </span>
+          {!builtMarked && (
+            <div className="pdf-finish-actions">
+              <button type="button" className="pdf-cta-primary" onClick={() => void handleBuilt()}>
+                Собрал робота
+              </button>
+            </div>
+          )}
         </div>
       )}
 
