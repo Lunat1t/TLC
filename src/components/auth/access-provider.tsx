@@ -18,12 +18,15 @@ export type SessionProfile = {
 type AccountData = {
   profile: SessionProfile | null
   isAdmin: boolean
+  canPublishCatalog: boolean
   entitlements: EffectiveEntitlements
 }
 type Access = {
   role: string | null
   isAdmin: boolean
   canPublish: boolean
+  /** Публикация и правка карточек общего каталога: администратор или учитель школы с подпиской Pro. */
+  canPublishCatalog: boolean
   canManageSchool: boolean
   canAccessLearning: boolean
   canUseSoloCheck: boolean
@@ -40,6 +43,7 @@ const AccessContext = createContext<Access>({
   role: null,
   isAdmin: false,
   canPublish: false,
+  canPublishCatalog: false,
   canManageSchool: false,
   canAccessLearning: false,
   canUseSoloCheck: false,
@@ -59,7 +63,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   const [resource] = useState(() =>
     createSessionResource<AccountData>(async (userId, signal) => {
       const client = createClient()
-      const [profileResult, permission, entResult] = await Promise.all([
+      const [profileResult, permission, entResult, catalogPermission] = await Promise.all([
         client
           .from("profiles")
           .select("id,nickname,age,role,disciplines,student_link_token,onboarding_complete,avatar")
@@ -68,9 +72,12 @@ export function AccessProvider({ children }: { children: ReactNode }) {
           .maybeSingle(),
         client.rpc("is_instruction_admin").abortSignal(signal),
         client.rpc("get_effective_entitlements").abortSignal(signal),
+        client.rpc("can_publish_to_catalog").abortSignal(signal),
       ])
       if (profileResult.error) throw new Error("Не удалось загрузить профиль. Попробуйте ещё раз.")
       const isAdmin = !permission.error && permission.data === true
+      // Пока миграция не применена или проверка не ответила, право публикации закрыто.
+      const canPublishCatalog = !catalogPermission.error && catalogPermission.data === true
 
       let entitlements: EffectiveEntitlements
       if (!entResult.error) {
@@ -92,6 +99,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       return {
         profile: profileResult.data as SessionProfile | null,
         isAdmin,
+        canPublishCatalog,
         entitlements,
       }
     })
@@ -136,6 +144,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
         role,
         isAdmin,
         canPublish: isAdmin || role === "teacher",
+        canPublishCatalog: snapshot.data?.canPublishCatalog === true,
         canManageSchool: isAdmin || entitlements.canManageSchool,
         canAccessLearning: isAdmin || entitlements.canAccessLearning,
         canUseSoloCheck: entitlements.canUseSoloCheck,

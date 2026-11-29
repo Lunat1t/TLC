@@ -30,7 +30,7 @@ type CatalogProps = {
 
 export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCount, previewOnly = false }: CatalogProps) {
   const router = useRouter()
-  const { canPublish, ready } = useAccess()
+  const { canPublishCatalog, ready } = useAccess()
   const [cards, setCards] = useState(items)
   const [cursor, setCursor] = useState(nextCursor)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -172,7 +172,7 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
                 : downloadUrl
                   ? <><a href={`/instructions/${selected.slug}/read`}>Читать инструкцию</a><a href={downloadUrl} rel="noreferrer" referrerPolicy="no-referrer">Скачать PDF</a></>
                   : <button type="button" disabled>PDF недоступен</button>}
-              {ready && canPublish && <button type="button" className="instruction-card-edit-action" onClick={() => void editCard(selected.id)} disabled={loadingId === selected.id}>
+              {ready && canPublishCatalog && <button type="button" className="instruction-card-edit-action" onClick={() => void editCard(selected.id)} disabled={loadingId === selected.id}>
                 {loadingId === selected.id ? "Открываю…" : "Изменить"}
               </button>}
             </div>

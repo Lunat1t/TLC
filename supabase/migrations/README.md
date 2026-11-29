@@ -48,3 +48,7 @@ For public-link publication apply `20261105_instruction_drive_link_publish.sql`,
 ## Subscriptions, schools, and Solo checks
 
 Apply [20261123190000_subscriptions_and_schools.sql](./20261123190000_subscriptions_and_schools.sql) to add the `tlc_billing` schema (`solo`, `school_mini`, `school_pro`), invite codes, org-scoped teacher roadmap permissions, `get_effective_entitlements`, `complete_solo_card`, and `public.tlc_billing_apply_event` (`service_role` only).
+
+## Публикация инструкций только с Pro
+
+Apply [20261129140000_publish_requires_pro.sql](./20261129140000_publish_requires_pro.sql) after the subscriptions migration. It adds `public.can_publish_to_catalog()` (admin, or a teacher of an organization with an active `school_pro` subscription) and switches `publish_drive_instruction`, `update_instruction_card_admin` and the three cover policies in `storage.objects` to it. `can_publish_instruction()` is unchanged: it still lets teachers read all instructions and run roadmap checks. Apply the migration before deploying the app version that calls `can_publish_to_catalog`; until then the app hides publishing. Checked on `TLC-test`, not applied to production.

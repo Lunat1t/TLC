@@ -56,9 +56,9 @@ export function noStoreHeaders() {
 
 export async function requireInstructionPublisher() {
   const { client, user } = await verifiedUser()
-  const { data, error } = await client.rpc("can_publish_instruction")
+  const { data, error } = await client.rpc("can_publish_to_catalog")
   if (error) throw new InstructionError(503, "dependency_unavailable", "Не удалось проверить права публикации.")
-  if (data !== true) throw new InstructionError(403, "forbidden", "Добавлять инструкции может только учитель.")
+  if (data !== true) throw new InstructionError(403, "forbidden", "Добавлять инструкции могут учителя с тарифом Pro.")
   return { client, user }
 }
 
