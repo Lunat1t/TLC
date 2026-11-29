@@ -904,3 +904,13 @@
   color: #f7f0e5;
   border-color: #57524b;
 }
+
+/* Карточка роадмапа — та же, что в каталоге инструкций (InstructionCardFace). Здесь только состояния и значки навыков. */
+.rm-pick { position: relative; font: inherit; cursor: pointer; }
+.rm-pick .rm-card-chips { margin: 0; justify-content: flex-end; gap: 10px; }
+.rm-pick .rm-chip { letter-spacing: normal; }
+.rm-pick.is-selected { outline: 3px solid #d12f20; outline-offset: 2px; }
+.rm-pick.is-completed { border-color: #f4b04c; }
+.rm-pick.is-completed .rm-card-mark { background: #5aa84a; color: #fff; }
+.rm-pick.is-locked { border-style: dashed; border-color: #d2cfcb; }
+.rm-pick.is-locked img, .rm-pick.is-locked .rm-card-chips { opacity: .5; }

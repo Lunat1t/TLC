@@ -1,5 +1,7 @@
 import { mapKits, tokenSkills } from "./map-kits.ts"
 import { rankNames } from "./student-level.ts"
+import { catalogCoverUrl } from "./instructions/card-cover.ts"
+import type { Kit } from "./instructions/types.ts"
 
 export type RoadmapKitId = (typeof mapKits)[number]["id"]
 export type RoadmapSkillId = (typeof tokenSkills)[number]["id"]
@@ -132,16 +134,19 @@ export function isRoadmapCardCompleted(
   )
 }
 
+/** Обложка карточки роадмапа — та же, что в каталоге инструкций (`catalogCoverUrl`): один источник правды. */
 export function getRoadmapCardCoverUrl(
-  card: Pick<RoadmapCard, "instructionId" | "instructionSlug" | "coverAssetId" | "hasPdf">
+  card: Pick<RoadmapCard, "title" | "kit" | "instructionId" | "instructionSlug" | "coverAssetId" | "hasPdf">
 ): string | null {
-  if (card.instructionId && card.coverAssetId) {
-    return `/api/instruction-media/${card.instructionId}/${card.coverAssetId}`
-  }
-  if (card.instructionSlug && card.hasPdf) {
-    return `/api/instructions/${encodeURIComponent(card.instructionSlug)}/preview`
-  }
-  return null
+  if (!card.instructionId || !card.instructionSlug) return null
+  return catalogCoverUrl({
+    id: card.instructionId,
+    slug: card.instructionSlug,
+    title: card.title,
+    kit: card.kit as Kit,
+    coverAssetId: card.coverAssetId,
+    hasPdf: card.hasPdf,
+  })
 }
 
 export function computeKitRoadmapState(

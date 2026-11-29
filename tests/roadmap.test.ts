@@ -8,6 +8,7 @@ import {
   cardTotalPoints,
   computeKitRoadmapState,
   computeSkillLevel,
+  getRoadmapCardCoverUrl,
   isMissingRoadmapMigrationError,
   isRoadmapCardCompleted,
   tierStepCost,
@@ -217,4 +218,29 @@ test("only the owner can edit the roadmap map: write RPCs use require_roadmap_ma
   for (const name of ["search_students", "student_progress", "set_student_skill", "admin_catalog"]) {
     assert.ok(!sql.includes(name), `${name} не должна меняться`)
   }
+})
+
+test("roadmap card cover comes from the same helper as the instruction catalog", async () => {
+  const { catalogCoverUrl } = await import("../src/lib/instructions/card-cover.ts")
+  const card = {
+    ...makeCard("c1", "spike", 0, 0),
+    instructionId: "11111111-1111-1111-1111-111111111111",
+    instructionSlug: "spike-prime-0339",
+    title: "Робот (0001)",
+    coverAssetId: null,
+    hasPdf: true,
+  }
+  // Готовая обложка каталога (а не первая страница PDF), как на странице инструкций.
+  assert.equal(getRoadmapCardCoverUrl(card), "/instruction-covers/spike/0001.jpg")
+  assert.equal(
+    getRoadmapCardCoverUrl(card),
+    catalogCoverUrl({ id: card.instructionId, slug: card.instructionSlug, title: card.title, kit: "spike", coverAssetId: null, hasPdf: true })
+  )
+  // Загруженная вручную обложка важнее готовой.
+  assert.equal(
+    getRoadmapCardCoverUrl({ ...card, coverAssetId: "asset-1" }),
+    "/api/instruction-media/11111111-1111-1111-1111-111111111111/asset-1"
+  )
+  // Карточка без инструкции обложки не имеет.
+  assert.equal(getRoadmapCardCoverUrl({ ...card, instructionId: null, instructionSlug: null }), null)
 })
