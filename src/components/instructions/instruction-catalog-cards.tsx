@@ -1,6 +1,8 @@
 "use client"
 
+import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { Plus } from "lucide-react"
 import { useEffect, useState, type FormEvent } from "react"
 import { useAccess } from "@/components/auth/access-provider"
 import { driveDownloadPath } from "@/lib/instructions/drive-links"
@@ -122,6 +124,10 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
   }
 
   return <>
+    {ready && canPublishCatalog && <Link href="/admin/instructions/drive" className="instruction-add">
+      <Plus size={18} aria-hidden="true" />
+      Добавить инструкцию
+    </Link>}
     {notice && <p className="instruction-admin-notice" role="status">{notice}</p>}
     {error && !editor && !selected && <p className="instruction-admin-error" role="alert">{error}</p>}
     <div className={"instruction-grid" + (kit === "spike" || kit === "ev3" ? " instruction-grid--spike" : "")}>

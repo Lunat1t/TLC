@@ -5,8 +5,6 @@ export type NavIconKey =
   | "battle-pass"
   | "settings"
   | "instructions"
-  | "add-instruction"
-  | "roadmap-admin"
   | "billing"
   | "school"
   | "lesson"
@@ -68,47 +66,26 @@ export function isNavPathActive(currentPath: string, targetPath: string): boolea
 export function getExtraNavPages(access: {
   role: string | null
   canPublish: boolean
-  canPublishCatalog?: boolean
-  isAdmin?: boolean
   canManageSchool?: boolean
 }): NavItem[] {
-  const { role, canPublish, canPublishCatalog = false, isAdmin, canManageSchool } = access
+  const { role, canPublish, canManageSchool } = access
+  const member = role === "student" || role === "teacher"
   const items: NavItem[] = []
-  if (role === "student" || role === "teacher") {
-    items.push({ path: "/instructions", label: "Инструкции", iconKey: "instructions" })
-  }
-  if (role === "student" || role === "teacher") {
+  if (member) {
     items.push(
-      { path: "/billing", label: "Тарифы и подписка", iconKey: "billing" },
-      { path: "/join", label: "Код школы", iconKey: "school" }
+      { path: "/instructions", label: "Инструкции", iconKey: "instructions" },
+      { path: "/billing", label: "Тарифы и подписка", iconKey: "billing" }
     )
   }
-  if (canManageSchool || canPublish) {
-    items.push({
-      path: "/teacher/school",
-      label: "Школа и коды",
-      iconKey: "school",
-    })
+  // Ввод кода школы живёт на этой же странице, поэтому она нужна и ученику.
+  if (member || canManageSchool || canPublish) {
+    items.push({ path: "/teacher/school", label: "Школа и коды", iconKey: "school" })
   }
   if (canManageSchool) {
     items.push(
       { path: "/teacher/lesson", label: "Урок", iconKey: "lesson" },
       { path: "/teacher/students", label: "Ученики", iconKey: "students" }
     )
-  }
-  if (canPublishCatalog) {
-    items.push({
-      path: "/admin/instructions/drive",
-      label: "Добавить инструкцию",
-      iconKey: "add-instruction",
-    })
-  }
-  if (isAdmin) {
-    items.push({
-      path: "/teacher/roadmap",
-      label: "Настроить роадмап",
-      iconKey: "roadmap-admin",
-    })
   }
   return items
 }

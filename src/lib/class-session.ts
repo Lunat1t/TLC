@@ -142,18 +142,27 @@ export async function loadStudents(client: ClassRpcClient): Promise<TeachableStu
   return parseStudents(data)
 }
 
+/** Событие вкладки: урок начат или завершён, кнопка урока в рамке должна обновиться. */
+export const CLASS_CHANGED_EVENT = "tlc:class-changed"
+
+function announceClassChange() {
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") window.dispatchEvent(new Event(CLASS_CHANGED_EVENT))
+}
+
 /** Начать урок для выбранных учеников: у них загорится кнопка входа. Прежний урок преподавателя закрывается. */
 export async function startClassFor(client: ClassRpcClient, studentIds: string[]): Promise<string> {
   const { data, error } = await client.rpc("tlc_class_start_for", { p_student_ids: studentIds })
   if (error) throw error
   const id = (data as { session_id?: unknown } | null)?.session_id
   if (typeof id !== "string") throw new Error("Не удалось начать урок.")
+  announceClassChange()
   return id
 }
 
 export async function endClass(client: ClassRpcClient, sessionId: string) {
   const { error } = await client.rpc("tlc_class_end", { p_session_id: sessionId })
   if (error) throw error
+  announceClassChange()
 }
 
 /** Оценка: тот же механизм, что на странице «Ученики». Очки берутся с карточки роадмапа, долей нет. */

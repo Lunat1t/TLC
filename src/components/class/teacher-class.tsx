@@ -233,7 +233,7 @@ export function TeacherClass() {
                   <button type="button" className="class-btn" disabled={busy || picked.size === 0} onClick={() => void start()}>
                     {picked.size === 0 ? "Начать урок" : `Начать урок · ${picked.size}`}
                   </button>
-                  <p className="class-hint">У выбранных на рабочем столе загорится «Войти в урок».</p>
+                  <p className="class-hint">У выбранных справа внизу загорится кнопка «Начать урок».</p>
                 </div>
               </>
             )}

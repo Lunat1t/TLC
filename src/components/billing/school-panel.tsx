@@ -5,6 +5,7 @@ import Link from "next/link"
 import QRCode from "qrcode"
 import { Copy, KeyRound, Plus, Trash2, Users, XCircle } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
+import { JoinSchoolForm } from "./join-school-form"
 import { SubscriptionGate } from "./subscription-gate"
 import "./billing.css"
 
@@ -104,12 +105,13 @@ export function SchoolPanel() {
 
   useEffect(() => {
     if (!access.ready) return
-    if (!access.userId) {
+    // Панель школы есть только у преподавателя с подпиской; остальным здесь нужен лишь ввод кода.
+    if (!access.userId || !access.canManageSchool) {
       setLoading(false)
       return
     }
     void loadWorkspace()
-  }, [access.ready, access.userId, loadWorkspace])
+  }, [access.canManageSchool, access.ready, access.userId, loadWorkspace])
 
   useEffect(() => {
     let active = true
@@ -143,15 +145,25 @@ export function SchoolPanel() {
     )
   }
 
+  if (access.userId && access.role === "student") {
+    return (
+      <main className="bs-billing-page" style={{ width: "min(640px, 100%)" }}>
+        <JoinSchoolForm />
+      </main>
+    )
+  }
+
   if (!access.userId || !access.canManageSchool || !workspace?.org) {
     return (
       <main className="bs-billing-page">
+        {access.userId && <JoinSchoolForm />}
+        {error && <p role="alert" className="bs-alert is-error">{error}</p>}
         <SubscriptionGate
           title="Управление школой и кодами"
           description="Раздел школы, учебных групп и QR-приглашений доступен по подписке Plus или Pro."
           userId={access.userId}
           nextPath="/teacher/school"
-          canJoinSchool={true}
+          canJoinSchool={!access.userId}
         />
       </main>
     )
@@ -543,6 +555,8 @@ export function SchoolPanel() {
           </ul>
         </section>
       </div>
+
+      <JoinSchoolForm />
 
       <section className="bs-card">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

@@ -6,9 +6,10 @@ import { useRouter } from "next/navigation"
 import { Users } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { useStudentClass } from "./use-student-class"
+import { useTeacherClass } from "./use-teacher-class"
 import "./class.css"
 
-/** Язычок справа внизу рабочего стола, зеркало дока слева: там живёт кнопка урока. */
+/** Язычок рамки справа внизу на всех страницах приложения: там живёт кнопка урока. */
 function Frame({ children }: { children: ReactNode }) {
   return (
     <div className="studio-create-dock class-dock" role="toolbar" aria-label="Урок">
@@ -62,16 +63,25 @@ function StudentButton() {
   )
 }
 
+/** Преподаватель: «Создать урок», а пока урок идёт — зелёная «К уроку». */
+function TeacherButton() {
+  const active = useTeacherClass()
+  const label = active ? "К уроку" : "Создать урок"
+  return (
+    <Link href="/teacher/lesson" className={`class-dock-btn is-${active ? "joined" : "teacher"}`} aria-label={label} title={label}>
+      <Users size={20} aria-hidden="true" />
+      <span className="class-dock-label">{label}</span>
+    </Link>
+  )
+}
+
 export function ClassDock() {
   const { role, canManageSchool, ready } = useAccess()
   if (!ready) return null
   if (canManageSchool) {
     return (
       <Frame>
-        <Link href="/teacher/lesson" className="class-dock-btn is-teacher" aria-label="Создать сессию урока">
-          <Users size={20} aria-hidden="true" />
-          <span className="class-dock-label">Создать сессию</span>
-        </Link>
+        <TeacherButton />
       </Frame>
     )
   }

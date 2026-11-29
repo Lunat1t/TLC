@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  CLASS_CHANGED_EVENT,
   CLASS_OFFLINE_MS,
+  endClass,
   isMissingClassMigration,
   pageProgress,
   parseBoard,
@@ -104,4 +106,19 @@ test('teachable students are parsed with their groups', () => {
     [{ studentId: 'a', nickname: 'Аня', groupId: 'g', groupName: 'Группа 1' }, { studentId: 'b', nickname: 'Ученик', groupId: null, groupName: null }]
   )
   assert.deepEqual(parseStudents(null), [])
+})
+
+test('начало и конец урока сообщают вкладке, чтобы кнопка в рамке обновилась', async () => {
+  const events: string[] = []
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { dispatchEvent: (event: Event) => events.push(event.type) } })
+  try {
+    const client: ClassRpcClient = { async rpc() { return { data: { session_id: 's1' }, error: null } } }
+    await startClassFor(client, ['a'])
+    await endClass(client, 's1')
+    assert.deepEqual(events, [CLASS_CHANGED_EVENT, CLASS_CHANGED_EVENT])
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
 })

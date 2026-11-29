@@ -49,34 +49,27 @@ test('top bar visibility covers app pages and excludes editor/auth/public', () =
 
 test('plus menu filters extra pages by role and permissions', () => {
   assert.deepEqual(
-    getExtraNavPages({ role: 'student', canPublish: false, isAdmin: false }).map((p) => p.path),
-    ['/instructions', '/billing', '/join']
+    getExtraNavPages({ role: 'student', canPublish: false }).map((p) => p.path),
+    ['/instructions', '/billing', '/teacher/school']
   )
   assert.deepEqual(
-    getExtraNavPages({ role: 'teacher', canPublish: true, canPublishCatalog: true, isAdmin: false, canManageSchool: true }).map((p) => p.path),
-    ['/instructions', '/billing', '/join', '/teacher/school', '/teacher/lesson', '/teacher/students', '/admin/instructions/drive']
-  )
-  // Учитель без тарифа Pro не видит добавление инструкции, остальное у него на месте.
-  assert.deepEqual(
-    getExtraNavPages({ role: 'teacher', canPublish: true, canPublishCatalog: false, isAdmin: false, canManageSchool: true }).map((p) => p.path),
-    ['/instructions', '/billing', '/join', '/teacher/school', '/teacher/lesson', '/teacher/students']
+    getExtraNavPages({ role: 'teacher', canPublish: true, canManageSchool: true }).map((p) => p.path),
+    ['/instructions', '/billing', '/teacher/school', '/teacher/lesson', '/teacher/students']
   )
   assert.deepEqual(
-    getExtraNavPages({ role: 'parent', canPublish: false, isAdmin: false }).map((p) => p.path),
+    getExtraNavPages({ role: 'parent', canPublish: false }).map((p) => p.path),
     []
   )
   assert.deepEqual(
-    getExtraNavPages({ role: null, canPublish: false, isAdmin: false }).map((p) => p.path),
+    getExtraNavPages({ role: null, canPublish: false }).map((p) => p.path),
     []
   )
   assert.deepEqual(
-    getExtraNavPages({ role: 'parent', canPublish: true, canPublishCatalog: true, isAdmin: true, canManageSchool: true }).map((p) => [p.path, p.label]),
+    getExtraNavPages({ role: 'parent', canPublish: true, canManageSchool: true }).map((p) => [p.path, p.label]),
     [
       ['/teacher/school', 'Школа и коды'],
       ['/teacher/lesson', 'Урок'],
       ['/teacher/students', 'Ученики'],
-      ['/admin/instructions/drive', 'Добавить инструкцию'],
-      ['/teacher/roadmap', 'Настроить роадмап'],
     ]
   )
 })

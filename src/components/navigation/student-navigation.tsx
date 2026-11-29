@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { useRouteWarmup } from "@/components/auth/app-startup"
+import { ClassDock } from "@/components/class/class-dock"
 import { useAccountWorkspace } from "@/components/lab/account-workspace"
 import { useWorkspaceSettings } from "@/components/lab/workspace-settings"
 import { signOutFromSupabase } from "@/lib/auth"
@@ -99,8 +100,6 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
   const extraPages = getExtraNavPages({
     role: access.role,
     canPublish: access.canPublish,
-    canPublishCatalog: access.canPublishCatalog,
-    isAdmin: access.isAdmin,
     canManageSchool: access.canManageSchool,
   })
 
@@ -343,6 +342,7 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
           ) : (
             children
           )}
+          {appPage && <ClassDock />}
         </div>
       </div>
     </NavigationTransitionContext.Provider>

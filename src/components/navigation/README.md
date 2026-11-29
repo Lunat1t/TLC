@@ -11,7 +11,7 @@
 
 ## Invariants
 
-- `StudentNavigation` добавляет в каталог инструкции (для ученика и учителя), `/billing` и `/join` (кроме родителя), `/teacher/school` при `canManageSchool || canPublish`, публикацию и настройку роадмапа при `canPublish`, а также кнопку быстрого выхода в шапке. [student-navigation.tsx](./student-navigation.tsx)
+- `StudentNavigation` добавляет в меню инструкции и `/billing` (ученику и учителю), «Школа и коды» (`/teacher/school`, там же ввод кода школы), при `canManageSchool` «Урок» и «Ученики», а также кнопку быстрого выхода в шапке. Добавление инструкции открывается кнопкой в каталоге, редактор карты — значком настройки на роадмапе у владельца. [student-navigation.tsx](./student-navigation.tsx)
 - `AppLauncher` закрывается при смене маршрута, выборе пункта и по Escape. Новый клик по кнопке каталога сбрасывает поисковую строку. [app-launcher.tsx](./app-launcher.tsx)
 
 ## Side Effects
