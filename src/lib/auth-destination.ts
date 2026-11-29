@@ -1,3 +1,8 @@
+/** Главная вместо прежнего рабочего стола: роадмап; гостю он закрыт, поэтому проекты. */
+export function homePath(userId: string | null | undefined) {
+  return userId ? "/map" : "/projects"
+}
+
 export function afterLoginPath(value: string | null) {
   if (!value?.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/dashboard"
 

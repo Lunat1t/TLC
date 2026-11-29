@@ -143,44 +143,8 @@ html body .studio-account-menu .studio-account-item.is-danger, html body .studio
 /* ───────── Нижний док: карман с инструментами ───────── */
 html body .studio-create-dock { background: var(--bs-cover); box-shadow: none; border-radius: 26px 26px 0 0; padding: 10px 16px 9px; }
 html body .studio-create-shoulder { color: var(--bs-cover); }
-html body .studio-create-dock .studio-create-btn {
-  border: 0 !important; border-radius: 16px; background: var(--bs-card);
-  box-shadow: 0 4px 0 var(--bs-cover-deep) !important;
-}
-html body .studio-create-dock .studio-create-btn:not(:disabled):hover { transform: translateY(-3px); filter: none; }
-html body .studio-create-dock .studio-create-btn:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--bs-cover-deep) !important; }
-html body .studio-create-dock .studio-create-btn[data-tone="note"] { background: #fff3c4; color: #a86d00; }
-html body .studio-create-dock .studio-create-btn[data-tone="image"] { background: #dcf1d2; color: #2d7a4a; }
-html body .studio-create-dock .studio-create-btn[data-tone="program"] { background: #ffe0bd; color: #c4600a; }
-html body .studio-create-dock .studio-create-btn[data-tone="shortcut"] { background: #e7def7; color: #6f4cc0; }
-html body .studio-create-dock .studio-create-btn[data-tone="widget"] { background: #ffdde0; color: #c0405a; }
-html body .studio-create-dock .studio-create-btn > svg { width: 26px; height: 26px; stroke-width: 2.3; }
 html body .studio-create-tooltip { background: var(--bs-text); color: var(--bs-card); border-radius: 12px; }
-
-/* ───────── Рабочий стол ───────── */
-html body .tlc-os.is-desktop .os-content :is(.tlc-page-frame, .home-shell, .home-content, .home-main, .desktop-lab, .desktop-board-surface, .desktop-canvas) { background: transparent !important; }
-html body .tlc-os.is-desktop .desktop-app-icon {
-  width: 72px; height: 72px; border-radius: 24px;
-  background: var(--bs-card) !important; color: var(--bs-cover-deep) !important;
-  border: 0 !important; box-shadow: 0 5px 0 var(--bs-lip) !important;
-}
-html body .tlc-os.is-desktop .desktop-app-icon svg { color: inherit !important; }
-html body .tlc-os.is-desktop .desktop-launch { background: transparent !important; border: 0 !important; }
-html body .tlc-os.is-desktop .desktop-launch:hover .desktop-app-icon { transform: translateY(-3px); filter: none; }
-html body .tlc-os.is-desktop .desktop-launch:active .desktop-app-icon { transform: translateY(2px); box-shadow: 0 1px 0 var(--bs-lip) !important; }
-html body .tlc-os.is-desktop .desktop-app-icon { transition: transform 140ms ease, box-shadow 140ms ease; }
-html body .tlc-os.is-desktop .desktop-launch strong {
-  background: rgba(255, 253, 247, .92) !important; color: var(--bs-text) !important;
-  border-radius: 12px; padding: 3px 9px; font-weight: 800; text-shadow: none !important;
-}
-/* Ярлыки программ по роботу: SPIKE — солнечный, EV3 — коралловый. */
-html body .tlc-os.is-desktop .desktop-app-icon.is-project-spike { background: var(--bs-reward) !important; box-shadow: 0 5px 0 var(--bs-lip-reward) !important; }
-html body .tlc-os.is-desktop .desktop-app-icon.is-project-spike, html body .tlc-os.is-desktop .desktop-app-icon.is-project-spike svg { color: var(--bs-on-reward) !important; }
-html body .tlc-os.is-desktop .desktop-app-icon.is-project-ev3 { background: #ef8566 !important; box-shadow: 0 5px 0 #cf6342 !important; }
-html body .tlc-os.is-desktop .desktop-app-icon.is-project-ev3, html body .tlc-os.is-desktop .desktop-app-icon.is-project-ev3 svg { color: #3b1708 !important; }
-
-/* Окна и диалоги — листы бумаги. */
-html body :is(.desktop-project-window, .picture-picker, .program-picker, .shortcut-actions) {
+html body .program-picker {
   border: 2px solid var(--bs-line); border-radius: 24px; background: var(--bs-card); color: var(--bs-text);
   box-shadow: 0 6px 0 var(--bs-lip);
 }

@@ -7,7 +7,6 @@ import { usePathname, useRouter } from "next/navigation"
 import {
   ChevronDown,
   FolderOpen,
-  Home,
   LogIn,
   LogOut,
   Map,
@@ -35,7 +34,6 @@ import { NavigationTransitionContext } from "./navigation-transition"
 import "./navigation-shell.css"
 
 const MAIN_ICONS: Partial<Record<NavIconKey, LucideIcon>> = {
-  home: Home,
   projects: FolderOpen,
   map: Map,
   "battle-pass": Sparkles,
@@ -88,7 +86,6 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
     }
   }, [accountOpen])
 
-  const home = path === "/dashboard"
   const preferences = path === "/settings"
   const appPage = isNavigableAppPath(path)
 
@@ -140,7 +137,7 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
         data-theme="light"
         data-background={settings.background}
         style={rootStyle}
-        className={`tlc-os${home ? " is-desktop" : ""}${preferences ? " is-preferences" : ""}${
+        className={`tlc-os${preferences ? " is-preferences" : ""}${
           appPage ? " is-app" : " is-public"
         }`}
       >
@@ -164,7 +161,7 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
                 {visibleTabs.length > 0 && (
                   <div className="studio-tabs">
                     {visibleTabs.map((tab) => {
-                      const Icon = MAIN_ICONS[tab.iconKey] ?? Home
+                      const Icon = MAIN_ICONS[tab.iconKey] ?? Map
                       const active = isNavPathActive(path, tab.path)
                       return (
                         <Link
@@ -335,7 +332,7 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
         )}
 
         <div className="os-content">
-          {appPage && !home && !preferences ? (
+          {appPage && !preferences ? (
             <div className="workshop-section">
               <div className="workshop-section-body">{children}</div>
             </div>

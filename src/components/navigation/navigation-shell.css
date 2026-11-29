@@ -498,13 +498,6 @@
   box-shadow: 0 2px 0 #1d1b1a;
 }
 
-.studio-create-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
 .studio-create-shoulder {
   position: absolute;
   bottom: 0;
@@ -522,44 +515,6 @@
   left: 100%;
 }
 
-.studio-create-btn {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 auto;
-  border-radius:6px;
-  border: 1px solid rgba(255,255,255, 0.32);
-  box-shadow: 0 3px 0 rgba(29,27,26,.16);
-  transition: transform 140ms ease, filter 140ms ease, opacity 140ms ease;
-}
-
-.studio-create-btn:not(:disabled):hover {
-  transform: translateY(-2px) scale(1.04);
-  filter: brightness(1.03);
-}
-
-.studio-create-btn:not(:disabled):active {
-  transform: scale(0.95);
-}
-
-.studio-create-btn:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
-
-.studio-create-btn:focus-visible {
-  outline: 2px solid #d12f20;
-  outline-offset: 2px;
-}
-
-.studio-create-btn[data-tone="note"] { background: #f4e9d7; color: #34302f; }
-.studio-create-btn[data-tone="image"] { background: #f2e5d0; color: #2d2a29; }
-.studio-create-btn[data-tone="program"] { background: #d12f20; color:#ffffff; border-color: #ffffff55; }
-.studio-create-btn[data-tone="shortcut"] { background: #f2e5d0; color: #2d2a29; }
-.studio-create-btn[data-tone="widget"] { background: #f2e5d0; color: #2d2a29; }
-
 .studio-create-tooltip {
   position: absolute;
   bottom: calc(100% + 10px);
@@ -576,11 +531,6 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 120ms ease;
-}
-
-.studio-create-btn:hover .studio-create-tooltip,
-.studio-create-btn:focus-visible .studio-create-tooltip {
-  opacity: 1;
 }
 
 .studio-create-limit {
@@ -623,84 +573,6 @@
   background: #2d2a29;
   color: #f6edde;
   border-color: #635d54;
-}
-
-[data-theme="dark"] :is(.desktop-launch, .desktop-tools, .desktop-hint, .workshop-back) {
-  color: #f3e8d4;
-}
-
-[data-theme="dark"] .lab-clock :is(time, p, span) {
-  color: #f3e8d4;
-}
-
-.tlc-os[data-wallpaper="true"] .lab-clock {
-  background: #faf6efe0;
-  border-radius: 6px;
-  padding: 16px;
-  backdrop-filter: blur(8px);
-}
-
-.tlc-os[data-wallpaper="true"][data-theme="dark"] .lab-clock {
-  background: #2d2a29e0;
-}
-
-.tlc-os[data-wallpaper="true"] .desktop-launch strong {
-  background: #faf6eff0;
-  color: #353130;
-}
-
-/* Dashboard full-height canvas below topbar */
-@media (min-width: 601px) {
-  .tlc-os.is-app.is-desktop > .os-content {
-    overflow: hidden;
-  }
-  .tlc-os.is-app.is-desktop .home-shell:has(.desktop-lab) {
-    height: 100%;
-    min-height: 0;
-  }
-  .tlc-os.is-app.is-desktop .desktop-board-surface {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .tlc-os.is-app.is-desktop .desktop-board-surface > .desktop-canvas {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: hidden;
-    touch-action: pan-y;
-    scrollbar-width: none;
-  }
-  .tlc-os.is-app.is-desktop .desktop-canvas::-webkit-scrollbar {
-    display: none;
-  }
-  .tlc-os.is-app.is-desktop .desktop-canvas::after {
-    content: "";
-    position: absolute;
-    top: 200%;
-    width: 1px;
-    height: 96px;
-    pointer-events: none;
-  }
-}
-
-@media (max-width: 600px) {
-  .tlc-os.is-app.is-desktop .desktop-board-surface {
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-  }
-  .tlc-os.is-app.is-desktop .desktop-canvas::after {
-    content: "";
-    grid-column: 1 / -1;
-    height: 100px;
-    pointer-events: none;
-  }
-  .tlc-os.is-app.is-desktop .desktop-app-icon,
-  .tlc-os.is-app.is-desktop .lab-pin-head {
-    touch-action: pan-y;
-  }
 }
 
 /* Settings & Wallpaper Picker */
@@ -1100,23 +972,6 @@
   color: #f4b04c;
 }
 
-.wallpaper-picker {
-  padding: 18px 0;
-}
-
-.wallpaper-picker h3 {
-  font-size: 16px;
-  font-weight:700;
-  margin-bottom: 6px;
-}
-
-.wallpaper-picker > p,
-.wallpaper-picker > small {
-  font-size: 13px;
-  line-height: 1.6;
-  color: #706960;
-}
-
 .wallpaper-preview {
   display: block;
   width: 100%;
@@ -1157,18 +1012,6 @@
   cursor: not-allowed;
 }
 
-.wallpaper-picker .wallpaper-error {
-  color: #b91c1c;
-  margin-top: 12px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-[data-theme="dark"] .wallpaper-picker > p,
-[data-theme="dark"] .wallpaper-picker > small {
-  color: #cfcbc6;
-}
-
 [data-theme="dark"] .wallpaper-preview {
   background: #292625;
   border-color: #3a3634;
@@ -1184,10 +1027,6 @@
   background: #d12f20;
   border-color: #d12f20;
   color:#ffffff;
-}
-
-[data-theme="dark"] .wallpaper-picker .wallpaper-error {
-  color: #fda4af;
 }
 
 /* Responsive adjustments */
@@ -1332,19 +1171,6 @@
     max-width: calc(100vw - var(--frame-x, 5px) * 2 - 36px);
     border-radius: 18px 18px 0 0;
   }
-  .studio-create-row {
-    gap: 6px;
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .studio-create-row::-webkit-scrollbar {
-    display: none;
-  }
-  .studio-create-btn {
-    width: 42px;
-    height: 42px;
-  }
   .studio-create-tooltip {
     display: none;
   }
@@ -1418,7 +1244,6 @@
   .studio-account-item,
   .studio-guest-register,
   .studio-guest-login,
-  .studio-create-btn,
   .studio-create-tooltip {
     transition: none !important;
   }

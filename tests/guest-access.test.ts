@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { classifyMiddlewareRoute, getAnonymousRedirect } from "../src/lib/auth-destination.ts"
+import { classifyMiddlewareRoute, getAnonymousRedirect, homePath } from "../src/lib/auth-destination.ts"
 import {
   GUEST_WORKSPACE_PREFIX,
   guestWorkspaceKey,
@@ -30,6 +30,12 @@ test("middleware gate allows anonymous visitors on /dashboard and /editor withou
   assert.equal(getAnonymousRedirect("/editor", "?id=p1"), null)
   assert.equal(getAnonymousRedirect("/billing"), null)
   assert.equal(getAnonymousRedirect("/join", "?code=AB12"), null)
+})
+
+test("прежний адрес рабочего стола ведёт на роадмап, а гостя в проекты", () => {
+  assert.equal(homePath("user-1"), "/map")
+  assert.equal(homePath(null), "/projects")
+  assert.equal(homePath(undefined), "/projects")
 })
 
 test("middleware gate still redirects anonymous visitors on protected routes to /login", () => {

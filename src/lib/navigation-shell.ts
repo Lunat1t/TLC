@@ -1,5 +1,4 @@
 export type NavIconKey =
-  | "home"
   | "map"
   | "projects"
   | "battle-pass"
@@ -17,15 +16,13 @@ export interface NavItem {
 }
 
 export const MAIN_NAV_TABS: readonly NavItem[] = [
-  { path: "/dashboard", label: "Рабочий стол", iconKey: "home" },
-  { path: "/projects", label: "Проекты", iconKey: "projects" },
   { path: "/map", label: "Роадмап", iconKey: "map" },
+  { path: "/projects", label: "Проекты", iconKey: "projects" },
 ]
 
 const TRANSITION_ROUTE_ORDER: readonly string[] = [
-  "/dashboard",
-  "/projects",
   "/map",
+  "/projects",
   "/battle-pass",
   "/settings",
   "/instructions",
@@ -40,7 +37,6 @@ const TRANSITION_ROUTE_ORDER: readonly string[] = [
 ]
 
 const APP_PAGE_PREFIXES: readonly string[] = [
-  "/dashboard",
   "/projects",
   "/map",
   "/battle-pass",
@@ -130,7 +126,9 @@ export function getTopbarBrandTarget(access: {
   if (access.role === "parent" || (access.userId && !access.role)) {
     return { href: "/settings", label: "Brick Studio — Настройки" }
   }
-  return { href: "/dashboard", label: "Brick Studio — Рабочий стол" }
+  return access.userId
+    ? { href: "/map", label: "Brick Studio — Роадмап" }
+    : { href: "/projects", label: "Brick Studio — Проекты" }
 }
 
 export function getRoleLabel(role: string | null, isAdmin: boolean): string {

@@ -6,13 +6,13 @@ Defines the Next.js pages and route handlers for the public site, robot workspac
 
 ## Interface
 
-- `HomePage` redirects `/` directly to `/dashboard`. `page.tsx:HomePage`
+- `HomePage` redirects `/` to `/dashboard`, which resolves to the roadmap or projects. `page.tsx:HomePage`
 - `RootLayout` provides shared metadata, viewport, access and workspace context, startup behavior, student navigation and achievement notifications. `layout.tsx:RootLayout`, `layout.tsx:metadata`, `layout.tsx:viewport`
 - `Loading` renders the shared route loading status. `loading.tsx:Loading`
 - [Instruction administration pages](./admin/README.md) — Contains the teacher-facing Drive PDF publication workflow.
 - [TLC route handlers](./api/README.md) — Groups JSON APIs, publication endpoints, and instruction media and document responses.
 - [Authentication routes](./auth/README.md) — Groups the authentication callback handler.
-- [Workspace dashboard](./dashboard/README.md) — Hosts the lab board and browser-local EV3 and SPIKE project management.
+- [Старый адрес главной](./dashboard/README.md) — перенаправляет `/dashboard` на роадмап, гостя на проекты.
 - [Robot block editor](./editor/README.md) — Loads one browser-local project, edits its sheets and control layouts, and exports or checks robot programs.
 - [Local Markdown and text reader](./files/README.md) — Reads Markdown and text from files or folders the user selects in the browser.
 - [Instruction catalog page](./instructions/README.md) — Renders the published instruction catalog with kit, text and cursor filters.
@@ -27,7 +27,7 @@ Defines the Next.js pages and route handlers for the public site, robot workspac
 ## Invariants
 
 - The root provider order places `AccountWorkspaceProvider` inside `AccessProvider`, with `AppStartup` around navigation. `layout.tsx:RootLayout`
-- `middleware` bypasses API routes, `/`, `/display-camera`, `/auth/callback` and the manifest. With Supabase configuration present, `/dashboard` and `/editor` allow anonymous guests while authenticated users still enforce onboarding and parent redirects; `/billing` and `/join` (invite links) are viewable before sign-in; students may open `/teacher/school` to enter a school code; `/map`, `/instructions`, `/teacher/roadmap`, `/teacher/school`, `/teacher/students` and Drive submission require login (and active subscription / org entitlement). `src/middleware.ts:middleware`, `src/utils/supabase/middleware.ts:createClient`
+- `middleware` bypasses API routes, `/`, `/display-camera`, `/auth/callback` and the manifest. With Supabase configuration present, `/dashboard` redirects to `/map` (guests to `/projects`) and `/editor` allows anonymous guests while authenticated users still enforce onboarding and parent redirects; `/billing` and `/join` (invite links) are viewable before sign-in; students may open `/teacher/school` to enter a school code; `/map`, `/instructions`, `/teacher/roadmap`, `/teacher/school`, `/teacher/students` and Drive submission require login (and active subscription / org entitlement). `src/middleware.ts:middleware`, `src/utils/supabase/middleware.ts:createClient`
 
 ## Side Effects
 

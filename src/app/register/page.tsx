@@ -115,7 +115,7 @@ export default function RegisterPage() {
 
   return <main className="onboarding" lang={language}>
     <header className="onboarding-header">
-      <Link href="/dashboard" className="onboarding-logo" aria-label="Brick Studio — Рабочий стол">Brick Studio</Link>
+      <Link href="/dashboard" className="onboarding-logo" aria-label="Brick Studio — на главную">Brick Studio</Link>
       <Link href="/login" className="onboarding-login">{t("Уже есть аккаунт?", "Аккаунтың бар ма?")}</Link>
     </header>
     <div className="onboarding-track">

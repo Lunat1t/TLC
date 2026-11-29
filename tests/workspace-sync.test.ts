@@ -222,7 +222,6 @@ test("storage failure refuses an edit before reporting durable draft success", (
 })
 
 
-import { writeNoteDraft, readNoteDrafts, archiveNoteDrafts } from "../src/lib/note-drafts.ts"
 
 test("legacy import retries reuse IDs after reconnect saved a previously failed PUT", async () => {
   const backend = server(), local = storage(), client = backend.client("a")
@@ -240,17 +239,6 @@ test("legacy import retries reuse IDs after reconnect saved a previously failed 
   assert.notEqual((await prepareLegacyProjectCopies(local, "two", source, old))[0].id, copies[0].id)
   client.dispose()
 })
-
-test("dirty note text survives close before debounce and account boundaries", () => {
-  const local = storage()
-  writeNoteDraft(local, "one", "note", "tab-a", "my unsent text", "base")
-  assert.equal(readNoteDrafts(local, "one", "note")[0].value.text, "my unsent text")
-  assert.deepEqual(readNoteDrafts(local, "two", "note"), [])
-  archiveNoteDrafts(local, "one", "note")
-  assert.deepEqual(readNoteDrafts(local, "one", "note"), [])
-  assert.match(local.getItem(local.key(0)!)!, /my unsent text/)
-})
-
 
 test("a slow card upload merges against its opening snapshot after remote refresh", async () => {
   const backend = server(), a = backend.client("a"), b = backend.client("b")

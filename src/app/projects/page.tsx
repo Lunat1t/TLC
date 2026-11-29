@@ -8,6 +8,7 @@ import "../home.css"
 import "./projects.css"
 import { useAccountProjects } from "@/components/lab/account-projects"
 import { HubIllustration } from "@/components/lab/hub-illustrations"
+import { InstallAppButton } from "@/components/projects/install-app-button"
 import {
   HUBS,
   importProject,
@@ -57,6 +58,48 @@ export default function ProjectsPage() {
     window.addEventListener("keydown", escape)
     return () => { window.removeEventListener("pointerdown", close); window.removeEventListener("keydown", escape) }
   }, [menuId])
+
+  const draftsRef = React.useRef<HTMLDetailsElement | null>(null)
+  const shouldExpandDrafts = Boolean(library.userId && library.drafts.length > 0)
+  React.useEffect(() => {
+    if (!shouldExpandDrafts) return
+    const syncDraftsHash = () => {
+      const recover = new URLSearchParams(window.location.search).get("recover") === "1"
+      if (window.location.hash === "#drafts" || recover) {
+        if (draftsRef.current) {
+          draftsRef.current.open = true
+          draftsRef.current.scrollIntoView({ block: "nearest" })
+        }
+      }
+    }
+    syncDraftsHash()
+    window.addEventListener("hashchange", syncDraftsHash)
+    window.addEventListener("popstate", syncDraftsHash)
+    return () => {
+      window.removeEventListener("hashchange", syncDraftsHash)
+      window.removeEventListener("popstate", syncDraftsHash)
+    }
+  }, [shouldExpandDrafts])
+  function downloadBackup(raw: string | null, filename = "tlc-browser-programs-backup.json") {
+    if (raw === null) return
+    const url = URL.createObjectURL(new Blob([raw], { type: "application/json" }))
+    const link = document.createElement("a")
+    link.href = url
+    link.download = filename
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  // Programs made on this device before signing in move into the account without asking.
+  const autoImportStartedRef = React.useRef<string | null>(null)
+  React.useEffect(() => {
+    if (!library.ready || !library.userId || library.localCount === 0) return
+    if (autoImportStartedRef.current === library.userId) return
+    autoImportStartedRef.current = library.userId
+    void library.copyLocalPrograms({ clearLocal: true }).catch((error) => {
+      setNotice({ text: error instanceof Error ? error.message : "Не удалось перенести локальные программы.", error: true })
+    })
+  }, [library.ready, library.userId, library.localCount, library.copyLocalPrograms])
 
   const shown = React.useMemo(() => filterProjects(projects, { query, hub, sort }), [projects, query, hub, sort])
 
@@ -133,12 +176,30 @@ export default function ProjectsPage() {
             </div>
             <div className="projects-actions">
               <button type="button" className="home-new-button" onClick={() => setPickerOpen(true)}><Plus size={19} aria-hidden="true" /> Новый проект</button>
+              <InstallAppButton />
               <button type="button" className="home-import" onClick={() => fileRef.current?.click()}><Upload size={17} aria-hidden="true" /> Открыть файл</button>
               <input ref={fileRef} type="file" accept=".json,.robotproj.json,application/json" onChange={importFile} hidden />
             </div>
           </header>
 
           {library.error && !library.ready && <p role="alert" className="home-notice home-notice-error">{library.error}</p>}
+          {library.userId && library.drafts.length > 0 && <details id="drafts" ref={draftsRef} className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm">
+            <summary>Несохранённые программы на этом устройстве ({library.drafts.length})</summary>
+            <p className="my-2">Можно восстановить правки в аккаунте или скачать отдельную копию. При конфликте с другим устройством копия сохранится здесь.</p>
+            {library.drafts.map(draft => {
+              const program = draft.projects.find(item => item.id === draft.projectId)
+              return <div key={draft.key} className="flex flex-wrap items-center gap-3 py-1">
+                <strong>{program?.name || "Программа"}</strong>
+                <time dateTime={draft.savedAt}>{new Date(draft.savedAt).toLocaleString("ru-RU")}</time>
+                <button type="button" className="home-import" disabled={!library.ready || library.saving} onClick={async () => {
+                  if (!window.confirm("Восстановить эту копию программы в текущем аккаунте? Изменения с другого устройства будут проверены перед сохранением.")) return
+                  try { await library.restoreDraft(draft); setNotice({ text: "Копия восстановлена в аккаунте.", error: false }) }
+                  catch (error) { setNotice({ text: error instanceof Error ? error.message : "Не удалось восстановить копию.", error: true }) }
+                }}>Восстановить</button>
+                <button type="button" className="home-import" onClick={() => downloadBackup(JSON.stringify(program || draft.projects), "tlc-recovered-program.robotproj.json")}>Скачать копию</button>
+              </div>
+            })}
+          </details>}
           {notice && <p role="status" className={`home-notice ${notice.error ? "home-notice-error" : "home-notice-success"}`}>{notice.text}</p>}
 
           <div className="projects-tools">

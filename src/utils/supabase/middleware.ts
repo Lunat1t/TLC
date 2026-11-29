@@ -5,6 +5,7 @@ import {
   afterLoginPath,
   classifyMiddlewareRoute,
   getAnonymousRedirect,
+  homePath,
 } from "@/lib/auth-destination";
 import { getSupabaseConfig } from "@/utils/supabase/config";
 
@@ -85,6 +86,8 @@ export const createClient = async (request: NextRequest) => {
       if (anonRedirect) return redirect(anonRedirect);
     }
   }
+
+  if (path === "/dashboard") return redirect(homePath(userId));
 
   if (protectedPage || registerPage || loginPage) {
     supabaseResponse.headers.set("Cache-Control", "private, no-store, max-age=0");

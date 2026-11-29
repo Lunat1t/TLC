@@ -17,7 +17,7 @@
 ## Side Effects
 
 - `AppLauncher` монтирует панель через портал в `document.body` и держит слушатель клавиатуры, пока она открыта. [app-launcher.tsx](./app-launcher.tsx)
-- `StudentNavigation` запрашивает предварительную загрузку `/dashboard` при наведении или фокусе на ссылке главного экрана. [student-navigation.tsx](./student-navigation.tsx)
+- `StudentNavigation` запрашивает предварительную загрузку раздела при наведении или фокусе на его ссылке. [student-navigation.tsx](./student-navigation.tsx)
 
 ## Verification
 

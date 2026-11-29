@@ -16,16 +16,14 @@ test('main top bar tabs match agreed routes and labels without battle-pass', () 
   assert.deepEqual(
     MAIN_NAV_TABS.map((t) => [t.path, t.label]),
     [
-      ['/dashboard', 'Рабочий стол'],
-      ['/projects', 'Проекты'],
       ['/map', 'Роадмап'],
+      ['/projects', 'Проекты'],
     ]
   )
 })
 
 test('top bar visibility covers app pages and excludes editor/auth/public', () => {
   for (const path of [
-    '/dashboard',
     '/projects',
     '/map',
     '/battle-pass',
@@ -75,19 +73,19 @@ test('plus menu filters extra pages by role and permissions', () => {
 })
 
 test('route transition direction follows ordered tabs and handles subroutes cleanly', () => {
-  assert.equal(getRouteTransitionDirection(null, '/dashboard'), 0)
-  assert.equal(getRouteTransitionDirection('/dashboard', '/dashboard'), 0)
-  assert.equal(getRouteTransitionDirection('/dashboard', '/map'), 1)
+  assert.equal(getRouteTransitionDirection(null, '/map'), 0)
+  assert.equal(getRouteTransitionDirection('/map', '/map'), 0)
+  assert.equal(getRouteTransitionDirection('/map', '/projects'), 1)
   assert.equal(getRouteTransitionDirection('/map', '/settings'), 1)
-  assert.equal(getRouteTransitionDirection('/settings', '/dashboard'), -1)
+  assert.equal(getRouteTransitionDirection('/settings', '/map'), -1)
   assert.equal(getRouteTransitionDirection('/instructions', '/instructions/item-1'), 0)
-  assert.equal(getRouteTransitionDirection('/dashboard', '/instructions/item-1'), 1)
-  assert.equal(getRouteTransitionDirection('/unknown', '/dashboard'), 0)
+  assert.equal(getRouteTransitionDirection('/map', '/instructions/item-1'), 1)
+  assert.equal(getRouteTransitionDirection('/unknown', '/map'), 0)
 })
 
 test('active path matching and role labels work for subroutes and roles', () => {
   assert.equal(isNavPathActive('/instructions/abc', '/instructions'), true)
-  assert.equal(isNavPathActive('/dashboard', '/map'), false)
+  assert.equal(isNavPathActive('/projects', '/map'), false)
   assert.equal(getRoleLabel('student', false), 'Ученик')
   assert.equal(getRoleLabel('teacher', false), 'Учитель')
   assert.equal(getRoleLabel('parent', false), 'Родитель')
@@ -103,15 +101,15 @@ test('topbar filters workspace tabs and brand target for guest, parent, and stud
 
   assert.deepEqual(
     getVisibleMainNavTabs({ userId: null, role: null }).map((t) => t.path),
-    ['/dashboard', '/projects']
+    ['/projects']
   )
   assert.deepEqual(
     getVisibleMainNavTabs({ userId: 'u1', role: 'student' }).map((t) => t.path),
-    ['/dashboard', '/projects', '/map']
+    ['/map', '/projects']
   )
   assert.deepEqual(
     getVisibleMainNavTabs({ userId: 'u2', role: 'teacher' }).map((t) => t.path),
-    ['/dashboard', '/projects', '/map']
+    ['/map', '/projects']
   )
   assert.deepEqual(
     getVisibleMainNavTabs({ userId: 'u3', role: 'parent' }).map((t) => t.path),
@@ -122,9 +120,9 @@ test('topbar filters workspace tabs and brand target for guest, parent, and stud
     []
   )
 
-  assert.equal(getTopbarBrandTarget({ userId: 'u1', role: 'student' }).href, '/dashboard')
-  assert.equal(getTopbarBrandTarget({ userId: 'u2', role: 'teacher' }).href, '/dashboard')
+  assert.equal(getTopbarBrandTarget({ userId: 'u1', role: 'student' }).href, '/map')
+  assert.equal(getTopbarBrandTarget({ userId: 'u2', role: 'teacher' }).href, '/map')
   assert.equal(getTopbarBrandTarget({ userId: 'u3', role: 'parent' }).href, '/settings')
   assert.equal(getTopbarBrandTarget({ userId: 'u4', role: null }).href, '/settings')
-  assert.equal(getTopbarBrandTarget({ userId: null, role: null }).href, '/dashboard')
+  assert.equal(getTopbarBrandTarget({ userId: null, role: null }).href, '/projects')
 })

@@ -1437,14 +1437,14 @@ function EditorWorkspace() {
       {/* Topbar */}
       <header className="editor-topbar h-[68px] shrink-0 flex items-center gap-4 px-4 md:px-6 bg-white border-b border-[#1d1b1a73] z-10">
         <Link
-          href="/dashboard"
+          href="/projects"
           aria-label="К списку проектов"
           className="text-sm font-bold text-[#555049] hover:text-[#302c2b] whitespace-nowrap"
         >
           ← <span className="hidden xs:inline">Проекты</span>
         </Link>
 
-        {library.drafts.some(draft => draft.projectId === projectId) && !library.saving && !saveBusyRef.current && <Link href="/dashboard#drafts" className="text-xs font-bold text-[#a13620]">Есть несохранённая копия — восстановить</Link>}
+        {library.drafts.some(draft => draft.projectId === projectId) && !library.saving && !saveBusyRef.current && <Link href="/projects#drafts" className="text-xs font-bold text-[#a13620]">Есть несохранённая копия — восстановить</Link>}
         {remoteChanged && <button type="button" className="text-xs font-bold text-[#555049]" onClick={() => {
           if (!window.confirm("Программа изменена на другом устройстве. Загрузить облачную версию? Несохранённые изменения редактора будут заменены.")) return
           loadedProjectRef.current = null
@@ -2980,7 +2980,7 @@ function EditorWorkspace() {
               <Trash2 size={trashHot ? 26 : 22} />
             </div>
 
-            {loadError && !project && <div className="absolute inset-0 z-30 overflow-y-auto bg-white p-6"><h2 className="text-lg font-bold">{loadError}</h2><div className="flex flex-col gap-2 mt-4">{projects.map(p=><Link key={p.id} className="rounded-lg border p-3 text-[#393533]" href={`/editor?id=${encodeURIComponent(p.id)}`}>{p.name}</Link>)}{projects.length===0&&<Link href="/dashboard" className="text-[#393533] underline">К списку проектов</Link>}</div></div>}
+            {loadError && !project && <div className="absolute inset-0 z-30 overflow-y-auto bg-white p-6"><h2 className="text-lg font-bold">{loadError}</h2><div className="flex flex-col gap-2 mt-4">{projects.map(p=><Link key={p.id} className="rounded-lg border p-3 text-[#393533]" href={`/editor?id=${encodeURIComponent(p.id)}`}>{p.name}</Link>)}{projects.length===0&&<Link href="/projects" className="text-[#393533] underline">К списку проектов</Link>}</div></div>}
           </div>
 
         </main>
@@ -3304,7 +3304,7 @@ function EditorWorkspace() {
               Перейти в горизонт
             </button>
             <Link
-              href="/dashboard"
+              href="/projects"
               className="grid min-h-[44px] w-full place-items-center rounded-md border border-white/20 px-4 py-2.5 text-sm font-bold text-[#f5ebdb] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d12f20]"
             >
               На главную

@@ -24,11 +24,11 @@ export default function BattlePassPage() {
             Открыть роадмап
           </Link>
           <Link
-            href="/dashboard"
+            href="/projects"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#1d1b1a73] bg-[#fbf8f3] px-5 py-2.5 text-sm font-bold text-[#2d2a29] transition hover:bg-[#f8f2e7]"
           >
             <Home size={17} aria-hidden="true" />
-            На рабочий стол
+            К проектам
           </Link>
         </div>
       </section>

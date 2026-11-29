@@ -67,13 +67,13 @@ export default function LoginPage() {
     <div className="login-page min-h-dvh flex flex-col paper-grid">
       <header className="min-h-[74px] px-5 md:px-16 py-3.5 flex items-center justify-between gap-4 bg-[#f8eedb] border-b-2 border-[#1d1b1a]">
         <Link
-          href="/dashboard"
+          href="/projects"
           className="text-[19px] font-bold tracking-wide text-[#1c1a19] inline-flex items-center gap-2.5"
         >
           Brick Studio
         </Link>
         <Link
-          href="/dashboard"
+          href="/projects"
           prefetch={false}
           className="text-sm font-bold text-[#211f1e] px-4 py-2.5 rounded-md bg-white/85 hover:bg-white shadow-sm transition-transform hover:-translate-y-0.5"
         >

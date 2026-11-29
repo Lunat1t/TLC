@@ -132,7 +132,7 @@ export default function SettingsPage() {
         {showDashboardLink && (
           <Link href="/dashboard" className="settings-home">
             <ArrowLeft size={18} aria-hidden="true" />
-            <span>Мастерская</span>
+            <span>На главную</span>
           </Link>
         )}
         <h1>Настройки</h1>
