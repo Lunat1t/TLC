@@ -36,41 +36,65 @@ export const BILLING_PLANS: readonly BillingPlan[] = [
   },
   {
     id: "school_mini",
-    name: "School Mini",
+    name: "Plus",
     badge: "Для кружка",
-    tagline: "1 учитель, до 30 учеников, инвайты и журнал прогресса",
-    amountKzt: 19900,
+    tagline: "1 учитель, до 10 учеников, инвайты и журнал прогресса",
+    amountKzt: 10000,
     periodLabel: "в месяц",
     subjectType: "org",
     teacherLimit: 1,
-    studentLimit: 30,
+    studentLimit: 10,
     supportsGroups: false,
     supportsSoloCheck: false,
     features: [
-      "1 учитель + до 30 учеников в школе",
+      "1 учитель + до 10 учеников в школе",
       "Коды-приглашения и QR-ссылки для класса",
       "Настройка роадмапа и подтверждение навыков учеников",
     ],
   },
   {
     id: "school_pro",
-    name: "School Pro",
+    name: "Pro",
     badge: "Для школы",
-    tagline: "До 25 учителей, 300 учеников и отдельные группы классов",
-    amountKzt: 49900,
+    tagline: "До 5 учителей, 50 учеников и отдельные группы классов",
+    amountKzt: 20000,
     periodLabel: "в месяц",
     subjectType: "org",
-    teacherLimit: 25,
-    studentLimit: 300,
+    teacherLimit: 5,
+    studentLimit: 50,
     supportsGroups: true,
     supportsSoloCheck: false,
     features: [
-      "До 25 учителей и до 300 учеников",
+      "До 5 учителей и до 50 учеников",
       "Учебные группы и распределение учителей по классам",
       "Отдельные инвайты для учеников и преподавателей",
     ],
   },
 ] as const
+
+/**
+ * Тарифы, которые можно купить. Solo снят с продажи: его заменяет Free. Id остаётся в BILLING_PLANS, чтобы
+ * вебхук и права уже оформленных подписок работали.
+ */
+export const SALE_PLANS: readonly BillingPlan[] = BILLING_PLANS.filter((plan) => plan.id !== "solo")
+
+/**
+ * Бесплатный доступ без подписки: редактор и каталог инструкций (названия, номера, обложки) для вошедших в
+ * аккаунт. Читать и скачивать PDF, открывать роадмап нельзя. Не входит в BILLING_PLANS: подписки на Free нет,
+ * это состояние аккаунта без неё. Гости каталог не видят, их программы на сервере не хранятся.
+ */
+export const FREE_PLAN = {
+  name: "Free",
+  badge: "Для ученика",
+  tagline: "Редактор и каталог инструкций без оплаты",
+  amountKzt: 0,
+  periodLabel: "навсегда",
+  features: [
+    "Редактор блоков для SPIKE Prime и EV3",
+    "Каталог всех инструкций: названия, номера и обложки",
+    "Без чтения и скачивания PDF-инструкций и без роадмапа",
+  ],
+} as const
 
 export function isPlanId(value: unknown): value is PlanId {
   return value === "solo" || value === "school_mini" || value === "school_pro"
@@ -100,7 +124,7 @@ export function canRolePurchasePlan(
     return {
       allowed: false,
       code: "teacher_needs_school_plan",
-      message: "Для учителя выберите тариф School Mini или School Pro.",
+      message: "Для учителя выберите тариф Plus или Pro.",
     }
   }
   if (plan.subjectType === "org" && role === "student") {
