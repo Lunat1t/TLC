@@ -13,7 +13,7 @@ Next.js serves the files in this directory as static assets. Some scripts run in
 - [`validateProject()`, `loadProjects()`, and `saveProjects()`](./projects.js) work with the versioned project format and a caller-provided storage object.
 - [`commandBytes()` and `parseEvent()`](./pybricks-protocol.js) encode commands and decode events. [`subscribeNotifications()`](./notifications.js) attaches the Bluetooth notification handler.
 - [`process()`](./hub_program.py) processes controller commands. [`command()`](./one_motor_A.py) drives the single motor diagnostic. [`DirectDrive`](./socer_full.py) is the soccer program's drive adapter. [`check_motor_ports.py`](./check_motor_ports.py) probes hub ports.
-- [`install-app.js`](./install-app.js) handles the browser install prompt. [`sw.js`](./sw.js) registers service worker lifecycle handlers.
+- [`sw.js`](./sw.js) registers service worker lifecycle handlers.
 - [PDF worker](./vendor/README.md) parses documents for the browser reader.
 
 ## Invariants
