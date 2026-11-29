@@ -2,6 +2,7 @@ import React from "react"
 import { AlertTriangle, Check, Copy, Download, HelpCircle, Play, RefreshCw, X } from "lucide-react"
 import type { HubType } from "@/lib/projects"
 import { MAX_PYTHON_CODE_CHARS } from "@/lib/workspace"
+import { bluetoothAvailable } from "@/lib/native-bluetooth"
 import { GuideIllustration } from "@/components/editor/block-scenes"
 
 interface GuideExample {
@@ -234,8 +235,7 @@ export function PybricksWorkspace({
   }, [sheetName])
 
   React.useEffect(() => {
-    const nav = navigator as Navigator & { bluetooth?: unknown }
-    setBleUnsupported(!nav.bluetooth || !window.isSecureContext)
+    setBleUnsupported(!bluetoothAvailable())
   }, [])
 
   async function handleCopy() {
