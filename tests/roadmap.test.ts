@@ -16,7 +16,7 @@ import {
   rankDivision,
 } from "../src/lib/roadmap.ts"
 import { tokenSkills } from "../src/lib/map-kits.ts"
-import { roadSteps } from "../src/lib/rank-path.ts"
+import { rankGoal, roadSteps } from "../src/lib/rank-path.ts"
 
 function makeCard(
   id: string,
@@ -213,6 +213,16 @@ test("дорога по ступеням: пройденные, текущая �
   // Сохранённый ранг выше очков и пустая карта не ломают дорогу.
   assert.equal(roadSteps({ tiers, unlockedRank: 1, division: 1, totalPoints: 0 })[3].filled, 0)
   assert.equal(roadSteps({ tiers, unlockedRank: 2, division: 1, totalPoints: 99 })[6].filled, 0)
+})
+
+test("подпись под рангом: цель на своём, пройденный и закрытый", () => {
+  const cards = [10, 40, 10].map((points, rank) => makeCard(`g${rank}`, "ev3", rank, 0, points, 0, 0))
+  const state = computeKitRoadmapState("ev3", cards, { g0: { mechanicsDone: true } })
+  assert.equal(state.unlockedRank, 1)
+  assert.equal(rankGoal(state, 0), "Этот ранг уже твой. Роботов в ранге: 1.")
+  assert.equal(rankGoal(state, 1), `До ступени «Бронза 3» осталось очков: 5`)
+  assert.equal(rankGoal(state, 2), `Набери ${state.tiers[2].threshold} очков, осталось ${state.tiers[2].threshold - 10}. Роботов в ранге: 1.`)
+  assert.equal(rankGoal(state, 3), "Роботы для этого ранга пока не добавлены.")
 })
 
 test("only the owner can edit the roadmap map: write RPCs use require_roadmap_map_editor", () => {

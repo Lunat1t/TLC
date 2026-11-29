@@ -1,4 +1,4 @@
-/* Окно пути по рангам: весь экран, дорожка слева направо. */
+/* Окно пути по рангам: сверху все ранги, в середине ступени одного ранга. */
 html body dialog.rank-path {
   width: 100vw;
   max-width: 100vw;
@@ -14,7 +14,7 @@ html body dialog.rank-path {
 html body dialog.rank-path[open] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   overflow: hidden;
 }
 
@@ -31,7 +31,7 @@ html body dialog.rank-path[open] {
 .rank-path-head h2 { margin: 0; font-family: var(--font-display); font-size: 22px; }
 .rank-path-head p { margin: 0; font-size: 14px; font-weight: 700; }
 
-.rank-path-button {
+html body .rank-path-close {
   display: grid;
   place-items: center;
   width: 44px;
@@ -44,42 +44,78 @@ html body dialog.rank-path[open] {
   cursor: pointer;
 }
 
-.rank-path-button:disabled { opacity: .35; cursor: default; }
-
-.rank-path-stage {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 0;
-  padding: 0 12px;
+/* Полоса всех рангов: весь путь виден сразу. */
+.rank-path-ranks {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 2px solid var(--bs-line);
+  background: var(--bs-tint);
 }
 
-html body ol.rank-path-track {
+html body .rank-path-ranks > button {
   display: flex;
-  flex: 1;
-  align-self: stretch;
+  flex-direction: column;
   align-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 0 3px;
+  border: 3px solid transparent;
+  border-radius: 16px;
+  background: var(--bs-card);
+  color: var(--bs-text);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+html body .rank-path-ranks > button[aria-pressed="true"] { border-color: var(--bs-action); }
+.rank-path-ranks em { min-height: 1.3em; color: var(--bs-action-text); font-size: 12px; font-style: normal; line-height: 1.3; }
+.rank-path [data-locked] svg[data-rank-icon] { filter: grayscale(.85); opacity: .55; }
+
+/* safe center: на низком экране верх не обрезается, а прокручивается. */
+.rank-path-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 12px;
+  min-height: 0;
+  padding: 8px 12px;
+  overflow: hidden auto;
+}
+
+.rank-path-stage h3 { margin: 0; text-align: center; font-family: var(--font-display); font-size: 28px; }
+.rank-path-stage h3 small { display: block; color: var(--bs-muted); font-family: var(--font-ui); font-size: 14px; font-weight: 700; }
+
+.rank-path-road { display: flex; align-items: flex-end; width: 100%; max-width: 760px; }
+
+html body .rank-path-road > ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1;
   min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow: auto hidden;
-  overscroll-behavior: contain;
-  scroll-snap-type: x proximity;
 }
 
-.rank-path-track li {
+.rank-path-road li {
   --medal: 128px;
   position: relative;
-  flex: 1 0 136px;
-  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
-/* Отрезок дороги до следующей ступени. */
-.rank-path-track li:not(:last-child)::after {
+/* Отрезок дороги до следующей ступени, у третьей — до следующего ранга. */
+.rank-path-road li::after {
   content: "";
   position: absolute;
-  top: calc(var(--medal) / 2 + 4px);
+  top: calc(26px + var(--medal) / 2);
   left: 50%;
   width: 100%;
   height: 12px;
@@ -87,68 +123,52 @@ html body ol.rank-path-track {
   background: linear-gradient(90deg, var(--bs-action) var(--filled), var(--bs-line) var(--filled));
 }
 
-html body .rank-path-track li > button {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 8px 4px 12px;
-  border: 2px solid transparent;
-  border-radius: 22px;
-  background: transparent;
-  color: var(--bs-text);
-  cursor: pointer;
-}
+.rank-path-road li:last-child::after { width: 50%; }
+/* У последнего ранга дороге дальше некуда. */
+.rank-path-road > ol:only-child li:last-child::after { content: none; }
 
-html body .rank-path-track li > button[aria-pressed="true"] { border-color: var(--bs-action); }
+.rank-path-here { display: block; height: 26px; padding: 2px 12px; border-radius: 999px; font-size: 14px; font-weight: 800; }
+.rank-path-road li[data-state="current"] .rank-path-here { background: var(--bs-action); color: var(--bs-on-action); }
 
 .rank-path-medal {
   position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: var(--medal);
   height: var(--medal);
-  margin-top: -6px;
 }
 
 /* Подложка закрывает дорогу под значком. */
 .rank-path-medal::before {
   content: "";
   position: absolute;
-  inset: 10px;
+  inset: 18px;
   border-radius: 50%;
   background: var(--bs-card);
   box-shadow: 0 5px 0 var(--bs-lip);
 }
 
-.rank-path-medal svg { position: relative; max-width: 78%; max-height: 78%; }
-/* Ступени 2 и 3 — меньшие остановки между крупными значками рангов. */
-.rank-path-track li[data-size="step"] .rank-path-medal::before { inset: 28px; }
-.rank-path-track li[data-size="step"] .rank-path-medal > svg { width: calc(var(--medal) * .48); height: calc(var(--medal) * .48); }
-.rank-path-track li[data-size="step"] .rank-path-mark { right: 24px; bottom: 24px; width: 26px; height: 26px; }
-.rank-path-track li[data-state="locked"] .rank-path-medal svg { filter: grayscale(.85); opacity: .55; }
-.rank-path-track li[data-state="current"] .rank-path-medal::before { box-shadow: 0 0 0 6px var(--bs-action), 0 5px 0 6px var(--bs-lip-action); }
+.rank-path-medal > svg[data-rank-icon] { position: relative; }
+.rank-path-road li[data-state="current"] .rank-path-medal::before { inset: 8px; box-shadow: 0 0 0 6px var(--bs-action), 0 5px 0 6px var(--bs-lip-action); }
+.rank-path-road li[data-state="locked"] .rank-path-medal > svg[data-rank-icon] { filter: grayscale(.85); opacity: .55; }
 
 .rank-path-mark {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  right: 16px;
+  bottom: 16px;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--bs-line);
   border-radius: 50%;
   background: var(--bs-card);
-  border: 2px solid var(--bs-line);
   color: var(--bs-muted);
 }
 
-.rank-path-track li[data-state="unlocked"] .rank-path-mark,
-.rank-path-track li[data-state="current"] .rank-path-mark { background: var(--bs-leaf); border-color: var(--bs-leaf); color: var(--bs-text); }
-
-.rank-path-track strong { font-family: var(--font-display); font-size: 20px; }
+.rank-path-road li[data-state="passed"] .rank-path-mark { background: var(--bs-leaf); border-color: var(--bs-leaf); color: var(--bs-text); }
+.rank-path-road li > strong { font-family: var(--font-display); font-size: 20px; }
 
 .rank-path-status {
   padding: 3px 12px;
@@ -158,36 +178,88 @@ html body .rank-path-track li > button[aria-pressed="true"] { border-color: var(
   font-weight: 800;
 }
 
-.rank-path-track li[data-state="current"] .rank-path-status { background: var(--bs-action); color: var(--bs-on-action); }
+.rank-path-road li[data-state="passed"] .rank-path-status { background: var(--bs-leaf); }
+.rank-path-road li[data-state="current"] .rank-path-status { background: var(--bs-action); color: var(--bs-on-action); }
+
+html body .rank-path-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  width: 104px;
+  padding: 10px 4px;
+  border: 0;
+  border-left: 3px dashed var(--bs-cover-deep);
+  background: transparent;
+  color: var(--bs-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.rank-path-gate strong { display: block; font-family: var(--font-display); font-size: 17px; }
 
 .rank-path-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 20px;
+  gap: 8px 24px;
   padding: 12px 20px max(14px, env(safe-area-inset-bottom));
   border-top: 2px solid var(--bs-line);
   background: var(--bs-card);
-  font-size: 15px;
 }
 
-.rank-path-foot p { margin: 0; }
+.rank-path-goal { display: grid; flex: 1 1 320px; gap: 8px; }
+.rank-path-goal p { margin: 0; font-size: 17px; font-weight: 800; }
+.rank-path-progress { display: block; height: 16px; overflow: hidden; border-radius: 999px; background: var(--bs-tint); }
+.rank-path-progress > span { display: block; height: 100%; background: var(--bs-action); }
 .rank-path-foot ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
 .rank-path-foot li { display: inline-flex; align-items: center; gap: 5px; }
 
-/* Телефон в альбомной ориентации. */
-@media (max-height: 520px) {
-  .rank-path-head { padding-block: 6px; }
-  .rank-path-head h2 { font-size: 18px; }
-  .rank-path-track li { --medal: 92px; flex-basis: 116px; }
-  .rank-path-track li[data-size="step"] .rank-path-medal::before { inset: 20px; }
-  .rank-path-track li[data-size="step"] .rank-path-mark { right: 14px; bottom: 14px; }
-  html body .rank-path-track li > button { gap: 3px; padding-block: 6px; }
-  .rank-path-track strong { font-size: 16px; }
-  .rank-path-foot { padding-block: 6px; font-size: 13px; }
+/* Узкий экран: ранги в два ряда, названия помещаются целиком. */
+@media (max-width: 640px) {
+  .rank-path-ranks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rank-path-road li { --medal: 92px; }
+  .rank-path-medal::before { inset: 10px; }
+  .rank-path-medal > svg[data-rank-icon] { width: 44px; height: 44px; }
+  .rank-path-road li[data-state="current"] .rank-path-medal::before { inset: 4px; }
+  .rank-path-road li[data-state="current"] .rank-path-medal > svg[data-rank-icon] { width: 60px; height: 60px; }
+  .rank-path-mark { right: 6px; bottom: 6px; }
+  .rank-path-road li > strong { font-size: 15px; }
+  html body .rank-path-gate { width: 72px; font-size: 12px; }
+  .rank-path-gate strong { font-size: 13px; }
 }
 
-@media (max-width: 640px) {
-  .rank-path-arrow { display: none; }
+/* Телефон в альбомной ориентации. */
+@media (max-height: 520px) {
+  .rank-path-head { padding-block: 4px; }
+  .rank-path-head > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+  html body .rank-path-close { height: 36px; width: 44px; border-radius: 12px; }
+  .rank-path-head h2 { font-size: 18px; }
+  .rank-path-ranks { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding-block: 4px; }
+  html body .rank-path-ranks > button { gap: 0; padding-block: 2px; font-size: 11px; }
+  .rank-path-ranks svg[data-rank-icon] { width: 22px; height: 22px; }
+  .rank-path-ranks em { font-size: 10px; }
+  .rank-path-stage { gap: 4px; padding-block: 4px; }
+  .rank-path-stage h3 { font-size: 18px; }
+  .rank-path-stage h3 small { display: inline; margin-left: 8px; font-size: 12px; }
+  .rank-path-road li { --medal: 72px; gap: 2px; }
+  .rank-path-road li::after { top: calc(22px + var(--medal) / 2); height: 8px; }
+  .rank-path-here { height: 22px; padding-block: 1px; font-size: 12px; }
+  .rank-path-medal::before { inset: 10px; }
+  .rank-path-medal > svg[data-rank-icon] { width: 34px; height: 34px; }
+  .rank-path-road li[data-state="current"] .rank-path-medal::before { inset: 6px; }
+  .rank-path-road li[data-state="current"] .rank-path-medal > svg[data-rank-icon] { width: 44px; height: 44px; }
+  .rank-path-mark { right: 4px; bottom: 4px; width: 22px; height: 22px; }
+  .rank-path-road li > strong { font-size: 14px; }
+  .rank-path-status { padding-block: 1px; font-size: 12px; }
+  html body .rank-path-gate { gap: 2px; padding-block: 2px; }
+  .rank-path-gate svg[data-rank-icon] { width: 34px; height: 34px; }
+  .rank-path-foot { padding-block: 6px; }
+  .rank-path-foot { gap: 4px 12px; }
+  .rank-path-goal { flex-basis: 240px; gap: 4px; }
+  .rank-path-foot ul { gap: 4px 8px; font-size: 12px; }
+  .rank-path-goal p { font-size: 14px; }
+  .rank-path-progress { height: 10px; }
 }

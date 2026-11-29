@@ -34,3 +34,24 @@ export function roadSteps(
     return { ...step, status, filled }
   })
 }
+
+/** Что сказать ученику под выбранным рангом: свой ранг — ближайшая цель, чужой — пройден или как открыть. */
+export function rankGoal(
+  state: Pick<KitRoadmapState, "tiers" | "unlockedRank" | "totalPoints" | "nextStep">,
+  rankIndex: number
+): string {
+  const tier = state.tiers[rankIndex]
+  const robots = tier.cards.length === 0 ? "Роботы для этого ранга пока не добавлены." : `Роботов в ранге: ${tier.cards.length}.`
+  if (rankIndex < state.unlockedRank) return `Этот ранг уже твой. ${robots}`
+  if (rankIndex > state.unlockedRank) {
+    if (tier.cards.length === 0) return robots
+    if (!tier.tierConfigured) return `Сначала должны открыться предыдущие ранги. ${robots}`
+    return `Набери ${tier.threshold} очков, осталось ${Math.max(0, tier.threshold - state.totalPoints)}. ${robots}`
+  }
+  const next = state.nextStep
+  if (next && next.points > state.totalPoints) {
+    return `До ступени «${next.label}» осталось очков: ${next.points - state.totalPoints}`
+  }
+  if (tier.cards.length === 0) return robots
+  return `Очков: ${state.totalPoints}. ${robots}`
+}
