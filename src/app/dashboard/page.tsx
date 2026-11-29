@@ -1,6 +1,6 @@
 "use client"
 
-import { ClassJoinBanner } from "@/components/class/class-join-banner"
+import { ClassDock } from "@/components/class/class-dock"
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -290,7 +290,7 @@ export default function HomePage() {
     <div className="home-shell">
       <div className="home-content">
         <main className="home-main">
-          <ClassJoinBanner />
+          <ClassDock />
           {library.error && !library.ready && <p role="alert" className="home-notice home-notice-error">{library.error}</p>}
           {library.userId && library.drafts.length > 0 && <details id="drafts" ref={draftsRef} className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm">
             <summary>Несохранённые программы на этом устройстве ({library.drafts.length})</summary>

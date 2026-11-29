@@ -11,27 +11,24 @@ import {
   endClass,
   isMissingClassMigration,
   loadBoard,
+  loadStudents,
   pageProgress,
   setSkill,
-  startClass,
+  startClassFor,
   tileStatus,
   type ClassBoard,
   type ClassParticipant,
   type ClassRpcClient,
   type ClassSkill,
+  type TeachableStudent,
 } from "@/lib/class-session"
 import { createClient } from "@/utils/supabase/client"
 import "@/components/billing/billing.css"
 import "./class.css"
 
 const POLL_MS = 4000
-const STATUS_LABEL = { waiting: "ждёт робота", building: "собирает", built: "собрал", offline: "нет связи" } as const
+const STATUS_LABEL = { invited: "ждёт входа", waiting: "ждёт робота", building: "собирает", built: "собрал", offline: "нет связи" } as const
 const SKILL_LABEL = Object.fromEntries(tokenSkills.map((skill) => [skill.id, skill.label])) as Record<ClassSkill, string>
-
-interface GroupOption {
-  id: string
-  name: string
-}
 
 /** Экран преподавателя: начать и завершить урок, сетка учеников, окно оценки. */
 export function TeacherClass() {
@@ -39,8 +36,9 @@ export function TeacherClass() {
   const client = useMemo(() => createClient() as unknown as ClassRpcClient, [])
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [board, setBoard] = useState<ClassBoard | null>(null)
-  const [groups, setGroups] = useState<GroupOption[]>([])
-  const [groupId, setGroupId] = useState("")
+  const [students, setStudents] = useState<TeachableStudent[]>([])
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [query, setQuery] = useState("")
   const [loaded, setLoaded] = useState(false)
   const [unavailable, setUnavailable] = useState("")
   const [error, setError] = useState("")
@@ -63,9 +61,8 @@ export function TeacherClass() {
       try {
         const id = await currentClassId(client)
         if (alive) setSessionId(id)
-        const workspace = await client.rpc("tlc_school_workspace")
-        const list = (workspace.data as { groups?: Array<{ id: string; name: string }> } | null)?.groups ?? []
-        if (alive) setGroups(list.map((g) => ({ id: g.id, name: g.name })))
+        const list = await loadStudents(client)
+        if (alive) setStudents(list)
       } catch (cause) {
         if (alive) fail(cause, "Не удалось загрузить урок.")
       } finally {
@@ -105,7 +102,8 @@ export function TeacherClass() {
     setBusy(true)
     setError("")
     try {
-      setSessionId(await startClass(client, groupId || null))
+      setSessionId(await startClassFor(client, [...picked]))
+      setPicked(new Set())
     } catch (cause) {
       fail(cause, "Не удалось начать урок.")
     } finally {
@@ -144,6 +142,34 @@ export function TeacherClass() {
 
   const selected = board?.participants.find((p) => p.studentId === selectedId) ?? null
 
+  const groupNames = useMemo(() => [...new Set(students.map((s) => s.groupName).filter((name): name is string => Boolean(name)))], [students])
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return q ? students.filter((s) => s.nickname.toLowerCase().includes(q)) : students
+  }, [students, query])
+
+  function togglePick(id: string) {
+    setPicked((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  function toggleGroup(name: string) {
+    const ids = students.filter((s) => s.groupName === name).map((s) => s.studentId)
+    setPicked((current) => {
+      const allIn = ids.every((id) => current.has(id))
+      const next = new Set(current)
+      for (const id of ids) {
+        if (allIn) next.delete(id)
+        else next.add(id)
+      }
+      return next
+    })
+  }
+
   if (unavailable) {
     return (
       <main className="bs-billing-page">
@@ -163,20 +189,55 @@ export function TeacherClass() {
         {!loaded ? (
           <p className="class-hint">Загружаем…</p>
         ) : !sessionId ? (
-          <div className="class-toolbar">
-            {groups.length > 1 && (
-              <select className="class-select" aria-label="Группа" value={groupId} onChange={(e) => setGroupId(e.target.value)}>
-                <option value="">Вся школа</option>
-                {groups.map((g) => (
-                  <option key={g.id} value={g.id}>{g.name}</option>
-                ))}
-              </select>
+          <>
+            {students.length === 0 ? (
+              <p className="class-hint">В школе пока нет учеников. Добавьте их кодом школы.</p>
+            ) : (
+              <>
+                <div className="class-toolbar">
+                  <input
+                    className="class-select"
+                    type="search"
+                    placeholder="Найти ученика"
+                    aria-label="Найти ученика"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                  {groupNames.length > 1 && groupNames.map((name) => (
+                    <button key={name} type="button" className="class-btn class-btn-quiet" onClick={() => toggleGroup(name)}>
+                      {name}
+                    </button>
+                  ))}
+                  <button type="button" className="class-btn class-btn-quiet" onClick={() => setPicked(new Set(visible.map((s) => s.studentId)))}>
+                    Выбрать всех
+                  </button>
+                  <button type="button" className="class-btn class-btn-quiet" disabled={picked.size === 0} onClick={() => setPicked(new Set())}>
+                    Снять выбор
+                  </button>
+                </div>
+                <div className="class-grid">
+                  {visible.map((s) => (
+                    <button
+                      key={s.studentId}
+                      type="button"
+                      className={`class-pick${picked.has(s.studentId) ? " is-picked" : ""}`}
+                      aria-pressed={picked.has(s.studentId)}
+                      onClick={() => togglePick(s.studentId)}
+                    >
+                      <span>{s.nickname}</span>
+                      {picked.has(s.studentId) && <Check size={18} aria-hidden="true" />}
+                    </button>
+                  ))}
+                </div>
+                <div className="class-toolbar" style={{ marginTop: 14 }}>
+                  <button type="button" className="class-btn" disabled={busy || picked.size === 0} onClick={() => void start()}>
+                    {picked.size === 0 ? "Начать урок" : `Начать урок · ${picked.size}`}
+                  </button>
+                  <p className="class-hint">У выбранных на рабочем столе загорится «Войти в урок».</p>
+                </div>
+              </>
             )}
-            <button type="button" className="class-btn" disabled={busy} onClick={() => void start()}>
-              Начать урок
-            </button>
-            <p className="class-hint">Ученики увидят «Войти в урок» на рабочем столе.</p>
-          </div>
+          </>
         ) : (
           <>
             <div className="class-toolbar">
