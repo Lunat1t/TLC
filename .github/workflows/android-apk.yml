@@ -1,0 +1,64 @@
+name: Android APK
+
+# Собирает отладочный APK приложения Brick Studio. В pull request файл доступен как артефакт запуска,
+# после слияния в main и при ручном запуске он ещё попадает в релиз android-latest: на него ведёт кнопка в настройках.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "android/**"
+      - "android-shell/**"
+      - "capacitor.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/android-apk.yml"
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "android-shell/**"
+      - "capacitor.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug
+        working-directory: android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk brick-studio.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brick-studio-apk
+          path: brick-studio.apk
+          retention-days: 14
+      - name: Publish to the android-latest release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android-latest >/dev/null 2>&1 || gh release create android-latest \
+            --prerelease --title "Android APK (последняя сборка)" \
+            --notes "Отладочная сборка приложения Brick Studio для Android. Файл brick-studio.apk обновляется при каждой сборке из main."
+          gh release upload android-latest brick-studio.apk --clobber

@@ -20,4 +20,6 @@ The Gradle project packages Brick Studio as an Android app that loads the HTTPS 
 
 ## System Verification
 
+- `.github/workflows/android-apk.yml` builds the debug APK on pull requests (artifact `brick-studio-apk`) and, after a push to `main` or a manual run, publishes it as `brick-studio.apk` in the `android-latest` release; the settings page links to that file. Debug builds are signed with a per-build key, so an installed copy must be removed before installing a newer one.
+
 - Run `npm run android:apk` from the repository root with the Android toolchain installed.

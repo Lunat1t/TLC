@@ -13,6 +13,8 @@ import { useWorkspaceSettings } from "@/components/lab/workspace-settings"
 import { createClient } from "@/utils/supabase/client"
 import { JoinSchoolForm } from "@/components/billing/join-school-form"
 import { BILLING_PLANS } from "@/lib/billing/plans"
+import { ANDROID_APK_URL } from "@/lib/android-app"
+import { isNativeApp } from "@/lib/native-bluetooth"
 
 function downloadBackupFile(raw: string | null, filename: string) {
   if (raw === null) return
@@ -32,6 +34,9 @@ export default function SettingsPage() {
   const router = useRouter()
 
   const [tab, setTab] = useState<"appearance" | "account">("appearance")
+  // Внутри самого приложения кнопка не нужна; пока не знаем, где мы, её не показываем.
+  const [offerApk, setOfferApk] = useState(false)
+  useEffect(() => setOfferApk(!isNativeApp()), [])
 
   const [nicknameDraft, setNicknameDraft] = useState("")
   const [nicknameBusy, setNicknameBusy] = useState(false)
@@ -291,6 +296,23 @@ export default function SettingsPage() {
             </div>
           )}
         </section>
+
+        {offerApk && (
+          <section hidden={tab !== "account"} className="settings-subscription-card" style={{ display: "grid", gap: 8, paddingTop: 14, marginTop: 14, borderTop: "1px solid rgba(162,155,146,0.22)" }}>
+            <strong style={{ display: "block", fontSize: 15 }}>Приложение для Android</strong>
+            <span style={{ fontSize: 13, opacity: 0.8 }}>
+              Скачайте файл и откройте его на планшете или телефоне. Если Android спросит, разрешите установку из этого источника.
+            </span>
+            <a
+              href={ANDROID_APK_URL}
+              download="brick-studio.apk"
+              className="settings-secondary-btn"
+              style={{ minHeight: 44, display: "inline-flex", alignItems: "center", justifySelf: "start", padding: "0 14px" }}
+            >
+              Скачать APK
+            </a>
+          </section>
+        )}
 
         {error && tab === "appearance" && <p role="alert" className="settings-feedback is-error">{error}</p>}
       </div>
