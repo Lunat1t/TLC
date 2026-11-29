@@ -54,12 +54,12 @@ test('plus menu filters extra pages by role and permissions', () => {
   )
   assert.deepEqual(
     getExtraNavPages({ role: 'teacher', canPublish: true, canPublishCatalog: true, isAdmin: false, canManageSchool: true }).map((p) => p.path),
-    ['/instructions', '/billing', '/join', '/teacher/school', '/teacher/lesson', '/admin/instructions/drive', '/teacher/roadmap']
+    ['/instructions', '/billing', '/join', '/teacher/school', '/teacher/lesson', '/teacher/students', '/admin/instructions/drive']
   )
   // Учитель без тарифа Pro не видит добавление инструкции, остальное у него на месте.
   assert.deepEqual(
     getExtraNavPages({ role: 'teacher', canPublish: true, canPublishCatalog: false, isAdmin: false, canManageSchool: true }).map((p) => p.path),
-    ['/instructions', '/billing', '/join', '/teacher/school', '/teacher/lesson', '/teacher/roadmap']
+    ['/instructions', '/billing', '/join', '/teacher/school', '/teacher/lesson', '/teacher/students']
   )
   assert.deepEqual(
     getExtraNavPages({ role: 'parent', canPublish: false, isAdmin: false }).map((p) => p.path),
@@ -74,6 +74,7 @@ test('plus menu filters extra pages by role and permissions', () => {
     [
       ['/teacher/school', 'Школа и коды'],
       ['/teacher/lesson', 'Урок'],
+      ['/teacher/students', 'Ученики'],
       ['/admin/instructions/drive', 'Добавить инструкцию'],
       ['/teacher/roadmap', 'Настроить роадмап'],
     ]

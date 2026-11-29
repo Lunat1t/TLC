@@ -10,6 +10,7 @@ export type NavIconKey =
   | "billing"
   | "school"
   | "lesson"
+  | "students"
 
 export interface NavItem {
   path: string
@@ -34,6 +35,7 @@ const TRANSITION_ROUTE_ORDER: readonly string[] = [
   "/join",
   "/teacher/school",
   "/teacher/lesson",
+  "/teacher/students",
   "/teacher/roadmap",
   "/admin/instructions/drive",
   "/link-student",
@@ -70,7 +72,7 @@ export function getExtraNavPages(access: {
   isAdmin?: boolean
   canManageSchool?: boolean
 }): NavItem[] {
-  const { role, canPublish, canPublishCatalog = false, canManageSchool } = access
+  const { role, canPublish, canPublishCatalog = false, isAdmin, canManageSchool } = access
   const items: NavItem[] = []
   if (role === "student" || role === "teacher") {
     items.push({ path: "/instructions", label: "Инструкции", iconKey: "instructions" })
@@ -89,7 +91,10 @@ export function getExtraNavPages(access: {
     })
   }
   if (canManageSchool) {
-    items.push({ path: "/teacher/lesson", label: "Урок", iconKey: "lesson" })
+    items.push(
+      { path: "/teacher/lesson", label: "Урок", iconKey: "lesson" },
+      { path: "/teacher/students", label: "Ученики", iconKey: "students" }
+    )
   }
   if (canPublishCatalog) {
     items.push({
@@ -98,7 +103,7 @@ export function getExtraNavPages(access: {
       iconKey: "add-instruction",
     })
   }
-  if (canPublish) {
+  if (isAdmin) {
     items.push({
       path: "/teacher/roadmap",
       label: "Настроить роадмап",

@@ -1,0 +1,259 @@
+"use client"
+
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
+import { Check, Wrench } from "lucide-react"
+import { useAccess } from "@/components/auth/access-provider"
+import { SubscriptionGate } from "@/components/billing/subscription-gate"
+import { RankIcon } from "@/components/roadmap/rank-icon"
+import { SkillMark } from "@/components/roadmap/skill-mark"
+import { loadStudents, setSkill, type ClassRpcClient, type ClassSkill, type TeachableStudent } from "@/lib/class-session"
+import { mapKits, tokenSkills } from "@/lib/map-kits"
+import { computeKitRoadmapState, getRoadmapCardCoverUrl, type RoadmapCard, type RoadmapKitId } from "@/lib/roadmap"
+import { mapRpcCard } from "@/lib/roadmap-client"
+import { loadStudentRecord, loadStudentRecords, type StudentRecord } from "@/lib/teacher-students"
+import { createClient } from "@/utils/supabase/client"
+import "@/components/roadmap/roadmap.css"
+import "./students.css"
+
+/** Страница «Ученики»: ранги и навыки всех учеников преподавателя и зачёт за собранных роботов. */
+export function TeacherStudents() {
+  const router = useRouter()
+  const { ready, userId, role, isAdmin, canManageSchool, error: accessError, refreshProfile } = useAccess()
+  const allowed = Boolean(userId && (role === "teacher" || isAdmin))
+  const client = useMemo(() => createClient() as unknown as ClassRpcClient, [])
+
+  const [kit, setKit] = useState<RoadmapKitId>("spike")
+  const [cards, setCards] = useState<RoadmapCard[]>([])
+  const [students, setStudents] = useState<TeachableStudent[]>([])
+  const [records, setRecords] = useState<Record<string, StudentRecord | null>>({})
+  const [query, setQuery] = useState("")
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+
+  useEffect(() => {
+    if (!ready || allowed || accessError) return
+    router.replace(userId ? "/dashboard" : "/login?next=/teacher/students")
+  }, [accessError, allowed, ready, router, userId])
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError("")
+    try {
+      const [catalog, list] = await Promise.all([client.rpc("tlc_roadmap_admin_catalog"), loadStudents(client)])
+      if (catalog.error) throw catalog.error
+      const raw = (catalog.data as { cards?: unknown } | null)?.cards
+      setCards(Array.isArray(raw) ? raw.map(mapRpcCard).filter((c): c is RoadmapCard => c !== null) : [])
+      setStudents(list)
+      setRecords(await loadStudentRecords(client, list.map((s) => s.studentId)))
+    } catch (cause) {
+      setError(
+        (cause as { code?: string })?.code === "42501"
+          ? "Список виден преподавателю школы с активной подпиской."
+          : "Не удалось загрузить учеников."
+      )
+    } finally {
+      setLoading(false)
+    }
+  }, [client])
+
+  useEffect(() => {
+    if (ready && allowed && (canManageSchool || isAdmin)) void load()
+  }, [allowed, canManageSchool, isAdmin, load, ready])
+
+  async function toggle(studentId: string, card: RoadmapCard, skill: ClassSkill, done: boolean) {
+    // Полученный ранг база не понижает, поэтому об этом спрашиваем до зачёта, который его повышает.
+    const record = records[studentId]
+    if (!record) return
+    if (done) {
+      const before = computeKitRoadmapState(card.kit, cards, record.progress, record.savedRanks[card.kit])
+      const key = `${skill}Done` as const
+      const current = record.progress[card.id] ?? { mechanicsDone: false, logicDone: false, creativityDone: false }
+      const after = computeKitRoadmapState(
+        card.kit, cards, { ...record.progress, [card.id]: { ...current, [key]: true } }, record.savedRanks[card.kit]
+      )
+      if (after.unlockedRank > before.unlockedRank) {
+        const name = after.tiers[after.unlockedRank].rankName
+        if (!window.confirm(`Ранг повысится до «${name}». Понизить его потом нельзя. Поставить зачёт?`)) return
+      }
+    }
+    setBusy(true)
+    setError("")
+    try {
+      await setSkill(client, studentId, card.id, skill, done)
+      const next = await loadStudentRecord(client, studentId)
+      setRecords((prev) => ({ ...prev, [studentId]: next }))
+    } catch {
+      setError("Не удалось сохранить зачёт. Обновите страницу и проверьте отметку.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return q ? students.filter((s) => s.nickname.toLowerCase().includes(q)) : students
+  }, [query, students])
+
+  if (!ready || (!allowed && !accessError)) {
+    return (
+      <main className="rm-page">
+        <div className="rm-shell st-shell"><div className="rm-empty" role="status">Проверяем доступ…</div></div>
+      </main>
+    )
+  }
+
+  if (accessError) {
+    return (
+      <main className="rm-page">
+        <div className="rm-shell st-shell">
+          <div className="rm-empty" role="alert">
+            <p>Не удалось проверить доступ.</p>
+            <button type="button" className="rm-btn-primary" onClick={() => void refreshProfile()}>Повторить</button>
+          </div>
+        </div>
+      </main>
+    )
+  }
+
+  if (!canManageSchool && !isAdmin) {
+    return (
+      <main className="rm-page">
+        <SubscriptionGate
+          title="Ученики и зачёты"
+          description="Ранги, навыки и зачёты учеников доступны по подписке Plus или Pro."
+          userId={userId}
+          nextPath="/teacher/students"
+        />
+      </main>
+    )
+  }
+
+  return (
+    <main className="rm-page">
+      <div className="rm-shell st-shell">
+        <div className="st-head">
+          <h1>Ученики{students.length > 0 ? ` · ${students.length}` : ""}</h1>
+          <nav className="rm-kits" aria-label="Набор">
+            {mapKits.map((item) => (
+              <button key={item.id} type="button" className="rm-kit-btn" aria-pressed={kit === item.id} onClick={() => setKit(item.id)}>
+                {item.label}
+              </button>
+            ))}
+          </nav>
+          <input
+            type="search"
+            className="rm-mini-input st-search"
+            placeholder="Найти ученика"
+            aria-label="Найти ученика"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+
+        {error && <div className="rm-banner is-error" role="alert">{error}</div>}
+
+        {loading ? (
+          <div className="rm-empty" role="status">Загружаем учеников…</div>
+        ) : students.length === 0 ? (
+          !error && <div className="rm-empty">В школе пока нет учеников. Добавьте их кодом школы.</div>
+        ) : (
+          visible.map((student) => {
+            const record = records[student.studentId]
+            const state = record ? computeKitRoadmapState(kit, cards, record.progress, record.savedRanks[kit]) : null
+            const open = openId === student.studentId && state !== null
+            return (
+              <section key={student.studentId} className="rm-admin-tier" aria-label={student.nickname}>
+                <div className="st-row">
+                  <div className="st-name">
+                    <strong>{student.nickname}</strong>
+                    {student.groupName && <small>{student.groupName}</small>}
+                  </div>
+                  {state ? (
+                    <>
+                      <div className="st-rank">
+                        <RankIcon index={state.unlockedRank} size={32} />
+                        <span>
+                          <strong>{state.tiers[state.unlockedRank].rankName}</strong>
+                          <small>{state.totalPoints} очк.</small>
+                        </span>
+                      </div>
+                      <div className="st-skills">
+                        {tokenSkills.map((skill) => (
+                          <span key={skill.id} title={skill.label}>
+                            <SkillMark id={skill.id} />
+                            <span className="st-skill-name">{skill.label}</span>
+                            <strong>{state.skillPoints[skill.id]}</strong>
+                          </span>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        className={open ? "rm-btn-secondary" : "rm-btn-primary"}
+                        aria-expanded={open}
+                        onClick={() => setOpenId(open ? null : student.studentId)}
+                      >
+                        {open ? "Закрыть" : "Зачёт"}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <span className="st-failed">Не удалось загрузить прогресс.</span>
+                      <button type="button" className="rm-btn-secondary" onClick={() => void load()}>Повторить</button>
+                    </>
+                  )}
+                </div>
+
+                {open && state.tiers.every((tier) => tier.cards.length === 0) && (
+                  <p className="st-failed">Для этого набора на карте пока нет роботов.</p>
+                )}
+                {open && state.tiers.map((tier) => {
+                  if (tier.cards.length === 0) return null
+                  return (
+                    <div key={tier.rankIndex} style={{ display: "grid", gap: 8 }}>
+                      <strong style={{ fontSize: 14 }}>{tier.numeral} · {tier.rankName}</strong>
+                      {tier.cards.map((card) => {
+                        const progress = record?.progress[card.id]
+                        const cover = getRoadmapCardCoverUrl(card)
+                        return (
+                          <div key={card.id} className="rm-admin-card-row">
+                            <div className="rm-admin-thumb">
+                              {cover ? <img src={cover} alt="" /> : <Wrench size={16} aria-hidden="true" />}
+                            </div>
+                            <strong style={{ fontSize: 14 }}>{card.title}</strong>
+                            <div className="rm-admin-controls">
+                              {tokenSkills.map((skill) => {
+                                const pts = card[`${skill.id}Points`]
+                                if (pts <= 0) return null
+                                const done = Boolean(progress?.[`${skill.id}Done`])
+                                return (
+                                  <button
+                                    key={skill.id}
+                                    type="button"
+                                    className={done ? "rm-btn-primary" : "rm-btn-secondary"}
+                                    aria-pressed={done}
+                                    disabled={busy}
+                                    onClick={() => void toggle(student.studentId, card, skill.id, !done)}
+                                  >
+                                    {done && <Check size={14} aria-hidden="true" />}
+                                    {skill.label} +{pts}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )
+                })}
+              </section>
+            )
+          })
+        )}
+      </div>
+    </main>
+  )
+}

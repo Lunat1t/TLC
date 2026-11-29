@@ -40,7 +40,7 @@ import "./roadmap.css"
 
 export function RoadmapView({ initialKit }: { initialKit?: string }) {
   const router = useRouter()
-  const { userId, role, canPublish, canAccessLearning, ready, error: accessError, refreshProfile } = useAccess()
+  const { userId, role, isAdmin, canPublish, canAccessLearning, ready, error: accessError, refreshProfile } = useAccess()
   const [kit, setKitState] = useState<RoadmapKitId>(() =>
     isRoadmapKit(initialKit) ? initialKit : mapKits[0].id
   )
@@ -270,7 +270,7 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
               ))}
             </nav>
 
-            {canPublish && (
+            {isAdmin && (
               <Link
                 href={`/teacher/roadmap?kit=${kit}`}
                 className="rm-icon-link"
@@ -364,11 +364,11 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
               <div className="rm-empty">
                 <h2 style={{ margin: 0, fontSize: 20, fontWeight: 900 }}>Для набора {kitLabel} пока нет карточек</h2>
                 <p style={{ margin: 0, opacity: 0.8 }}>
-                  {canPublish
-                    ? `Добавьте инструкции роботов в ранги ${rankNames[0]}–${rankNames[rankNames.length - 1]} в панели учителя.`
+                  {isAdmin
+                    ? `Добавьте инструкции роботов в ранги ${rankNames[0]}–${rankNames[rankNames.length - 1]} в редакторе карты.`
                     : "Скоро здесь появятся роботы и награды навыков."}
                 </p>
-                {canPublish && (
+                {isAdmin && (
                   <Link href={`/teacher/roadmap?kit=${kit}`} className="rm-btn-primary">
                     Открыть конструктор карты
                   </Link>

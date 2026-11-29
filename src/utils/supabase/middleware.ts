@@ -58,6 +58,7 @@ export const createClient = async (request: NextRequest) => {
     uploadPage,
     teacherRoadmapPage,
     teacherSchoolPage,
+    teacherStudentsPage,
     protectedPage,
   } = classifyMiddlewareRoute(path, request.nextUrl.search);
 
@@ -72,7 +73,7 @@ export const createClient = async (request: NextRequest) => {
         if (registerPage || loginPage) {
           return redirect(profile.role === "parent" ? "/settings" : afterLoginPath(request.nextUrl.searchParams.get("next")));
         }
-        if ((uploadPage || teacherRoadmapPage || teacherSchoolPage) && profile.role !== "teacher") {
+        if ((uploadPage || teacherRoadmapPage || teacherSchoolPage || teacherStudentsPage) && profile.role !== "teacher") {
           const permission = await supabase.rpc("is_instruction_admin");
           if (permission.error) return unavailable();
           if (permission.data !== true) return redirect("/dashboard");

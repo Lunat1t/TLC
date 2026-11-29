@@ -156,7 +156,7 @@ export async function endClass(client: ClassRpcClient, sessionId: string) {
   if (error) throw error
 }
 
-/** Оценка: тот же механизм, что «Зачёт ученику». Очки берутся с карточки роадмапа, долей нет. */
+/** Оценка: тот же механизм, что на странице «Ученики». Очки берутся с карточки роадмапа, долей нет. */
 export async function setSkill(client: ClassRpcClient, studentId: string, cardId: string, skill: ClassSkill, done: boolean) {
   const { error } = await client.rpc("tlc_roadmap_set_student_skill", { p_student_id: studentId, p_card_id: cardId, p_skill: skill, p_done: done })
   if (error) throw error

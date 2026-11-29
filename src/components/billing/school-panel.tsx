@@ -313,8 +313,8 @@ export function SchoolPanel() {
         </div>
 
         <div className="bs-actions-row">
-          <Link href="/teacher/roadmap" className="bs-btn-primary">
-            Настроить роадмап и прогресс
+          <Link href="/teacher/students" className="bs-btn-primary">
+            Ученики и зачёты
           </Link>
           <Link href="/billing" className="bs-btn-secondary">
             Тариф и продление

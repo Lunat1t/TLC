@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -10,13 +10,11 @@ import {
   GripVertical,
   Map as MapIcon,
   Plus,
-  Search,
   Trash2,
   Wrench,
 } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
-import { SubscriptionGate } from "@/components/billing/subscription-gate"
-import { mapKits, tokenSkills } from "@/lib/map-kits"
+import { mapKits } from "@/lib/map-kits"
 import {
   computeKitRoadmapState,
   getRoadmapCardCoverUrl,
@@ -25,43 +23,34 @@ import {
   RANK_UNLOCK_PERCENT,
   ROADMAP_TIER_NUMERALS,
   type RoadmapCard,
-  type RoadmapCardProgress,
   type RoadmapKitId,
 } from "@/lib/roadmap"
 import {
   mapRpcCard,
   mapRpcInstruction,
-  mapRpcProgress,
-  mapRpcSavedRanks,
   type RoadmapInstructionOption,
 } from "@/lib/roadmap-client"
-import { RoadmapTable } from "./roadmap-table"
 import { rankNames } from "@/lib/student-level"
 import { createClient } from "@/utils/supabase/client"
 import "./roadmap.css"
 
-type StudentSummary = { student_id: string; nickname: string; login: string }
 type CardDraft = { mechanics: number; logic: number; creativity: number; rankIndex: number }
 
 export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
   const router = useRouter()
-  const { ready, userId, role, isAdmin, canManageSchool, error: accessError, refreshProfile } = useAccess()
-  const allowed = Boolean(userId && (role === "teacher" || isAdmin))
+  const { ready, userId, role, isAdmin, error: accessError, refreshProfile } = useAccess()
+  // Карту правит только владелец, сервер проверяет то же самое. Остальным преподавателям нужна страница «Ученики».
+  const allowed = Boolean(userId && isAdmin)
 
   const [kit, setKit] = useState<RoadmapKitId>(() =>
     isRoadmapKit(initialKit) ? initialKit : mapKits[0].id
   )
-  const [tab, setTab] = useState<"builder" | "table" | "progress">("builder")
-  // Карту правит только владелец; преподаватели школ ставят зачёты ученикам. Сервер проверяет то же самое.
-  const canEditMap = isAdmin
-  const activeTab = canEditMap ? tab : "progress"
   const [cards, setCards] = useState<RoadmapCard[]>([])
   const [instructions, setInstructions] = useState<RoadmapInstructionOption[]>([])
   const [drafts, setDrafts] = useState<Record<string, CardDraft>>({})
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [migrationPending, setMigrationPending] = useState(false)
-  const [subscriptionRequired, setSubscriptionRequired] = useState(false)
   const [banner, setBanner] = useState<{ kind: "error" | "ok"; text: string } | null>(null)
 
   const [searchTerm, setSearchTerm] = useState("")
@@ -72,37 +61,17 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
   const [addCreat, setAddCreat] = useState(0)
   const [dragCardId, setDragCardId] = useState<string | null>(null)
 
-  const [studentQuery, setStudentQuery] = useState("")
-  const [students, setStudents] = useState<StudentSummary[]>([])
-  const [selectedStudent, setSelectedStudent] = useState<StudentSummary | null>(null)
-  const [studentProgress, setStudentProgress] = useState<Record<string, RoadmapCardProgress>>({})
-  const [studentSavedRanks, setStudentSavedRanks] = useState<Record<RoadmapKitId, number>>({
-    ev3: 0,
-    vex: 0,
-    spike: 0,
-  })
-
   useEffect(() => {
     if (!ready || allowed || accessError) return
-    router.replace(userId ? "/dashboard" : "/login?next=/teacher/roadmap")
-  }, [accessError, allowed, ready, router, userId])
+    router.replace(!userId ? "/login?next=/teacher/roadmap" : role === "teacher" ? "/teacher/students" : "/dashboard")
+  }, [accessError, allowed, ready, role, router, userId])
 
   const loadCatalog = useCallback(async () => {
-    if (!canManageSchool && !isAdmin) {
-      setSubscriptionRequired(true)
-      setLoading(false)
-      return
-    }
     setLoading(true)
-    setSubscriptionRequired(false)
     setMigrationPending(false)
     try {
       const { data, error } = await createClient().rpc("tlc_roadmap_admin_catalog")
       if (error) {
-        if (String(error.message || "").toLowerCase().includes("subscription")) {
-          setSubscriptionRequired(true)
-          return
-        }
         if (isMissingRoadmapMigrationError(error)) {
           setMigrationPending(true)
           return
@@ -139,11 +108,11 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
 
   useEffect(() => {
     if (ready && allowed) void loadCatalog()
-  }, [allowed, canManageSchool, loadCatalog, ready])
+  }, [allowed, loadCatalog, ready])
 
   const roadmapState = useMemo(
-    () => computeKitRoadmapState(kit, cards, studentProgress, studentSavedRanks[kit] ?? 0),
-    [cards, kit, studentProgress, studentSavedRanks]
+    () => computeKitRoadmapState(kit, cards),
+    [cards, kit]
   )
 
   const placedByInstruction = useMemo(() => {
@@ -280,67 +249,6 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
     }
   }
 
-  async function searchStudents(event: FormEvent) {
-    event.preventDefault()
-    if (studentQuery.trim().length < 2) return
-    setBusy(true)
-    setBanner(null)
-    try {
-      const { data, error } = await createClient().rpc("tlc_roadmap_search_students", {
-        p_query: studentQuery.trim(),
-      })
-      if (error) throw error
-      setStudents(Array.isArray(data) ? (data as StudentSummary[]) : [])
-    } catch {
-      setBanner({ kind: "error", text: "Не удалось найти учеников." })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function loadStudentProgress(student: StudentSummary) {
-    setSelectedStudent(student)
-    setBusy(true)
-    setBanner(null)
-    try {
-      const { data, error } = await createClient().rpc("tlc_roadmap_student_progress", {
-        p_student_id: student.student_id,
-      })
-      if (error) throw error
-      const obj = (data && typeof data === "object" ? data : {}) as Record<string, unknown>
-      setStudentProgress(mapRpcProgress(obj.progress))
-      setStudentSavedRanks(mapRpcSavedRanks(obj.saved_ranks))
-    } catch {
-      setBanner({ kind: "error", text: "Не удалось загрузить прогресс ученика." })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function toggleStudentSkill(
-    card: RoadmapCard,
-    skill: "mechanics" | "logic" | "creativity" | "all",
-    done: boolean
-  ) {
-    if (!selectedStudent) return
-    setBusy(true)
-    setBanner(null)
-    try {
-      const { error } = await createClient().rpc("tlc_roadmap_set_student_skill", {
-        p_student_id: selectedStudent.student_id,
-        p_card_id: card.id,
-        p_skill: skill,
-        p_done: done,
-      })
-      if (error) throw error
-      await loadStudentProgress(selectedStudent)
-    } catch {
-      setBanner({ kind: "error", text: "Не удалось сохранить отметку ученика." })
-    } finally {
-      setBusy(false)
-    }
-  }
-
   if (!ready || (!allowed && !accessError)) {
     return (
       <main className="rm-page">
@@ -362,19 +270,6 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
             </button>
           </div>
         </div>
-      </main>
-    )
-  }
-
-  if (subscriptionRequired || (!canManageSchool && !isAdmin && !loading && !migrationPending)) {
-    return (
-      <main className="rm-page">
-        <SubscriptionGate
-          title="Настройка роадмапа и журнал класса"
-          description="Управление роадмапом, карточками и прогрессом учеников доступно по подписке Plus или Pro."
-          userId={userId}
-          nextPath="/teacher/roadmap"
-        />
       </main>
     )
   }
@@ -404,34 +299,12 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
             </div>
 
             <div className="rm-actions">
-              {canEditMap && (
-                <>
-                  <button
-                    type="button"
-                    className={activeTab === "builder" ? "rm-btn-primary" : "rm-btn-secondary"}
-                    onClick={() => setTab("builder")}
-                  >
-                    Карта и порядок
-                  </button>
-                  <button
-                    type="button"
-                    className={activeTab === "table" ? "rm-btn-primary" : "rm-btn-secondary"}
-                    onClick={() => setTab("table")}
-                  >
-                    Таблица роботов
-                  </button>
-                </>
-              )}
-              <button
-                type="button"
-                className={activeTab === "progress" ? "rm-btn-primary" : "rm-btn-secondary"}
-                onClick={() => setTab("progress")}
-              >
-                Зачёт ученику
-              </button>
+              <span className="rm-btn-primary" aria-current="page">
+                Редактор карты
+              </span>
               <Link href={`/map?kit=${kit}`} className="rm-btn-secondary">
                 <MapIcon size={16} aria-hidden="true" />
-                Открыть /map
+                Открыть карту
               </Link>
             </div>
           </div>
@@ -445,12 +318,6 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
           </div>
         )}
 
-        {!canEditMap && (
-          <div className="rm-banner" role="status">
-            Карту роадмапа сейчас ведёт владелец Brick Studio. Своя карта школы появится на высшем тарифе. Зачёты ученикам доступны на вашем тарифе.
-          </div>
-        )}
-
         {banner && (
           <div className={`rm-banner ${banner.kind === "error" ? "is-error" : "is-ok"}`} role="status">
             {banner.text}
@@ -459,15 +326,7 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
 
         {loading ? (
           <div className="rm-empty" style={{ marginTop: 20 }} role="status">Загружаем конструктор…</div>
-        ) : activeTab === "table" ? (
-          <RoadmapTable
-            kit={kit}
-            cards={cards}
-            instructions={instructions}
-            onSaved={loadCatalog}
-            onMessage={(kind, text) => setBanner({ kind, text })}
-          />
-        ) : activeTab === "builder" ? (
+        ) : (
           <div className="rm-admin-grid">
             <div className="rm-admin-tiers">
               {roadmapState.tiers.map((tier) => (
@@ -765,112 +624,6 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
                 })
               )}
             </aside>
-          </div>
-        ) : (
-          <div style={{ paddingTop: 18, display: "grid", gap: 16 }}>
-            <section className="rm-admin-tier">
-              <form onSubmit={searchStudents} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                <input
-                  type="search"
-                  minLength={2}
-                  required
-                  placeholder="Имя или логин ученика…"
-                  value={studentQuery}
-                  onChange={(e) => setStudentQuery(e.target.value)}
-                  className="rm-mini-input"
-                  style={{ flex: "1 1 220px", textAlign: "left", padding: "0 12px", minHeight: 44 }}
-                />
-                <button type="submit" className="rm-btn-primary" disabled={busy || studentQuery.trim().length < 2}>
-                  <Search size={16} aria-hidden="true" />
-                  Найти ученика
-                </button>
-              </form>
-
-              {students.length > 0 && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {students.map((st) => (
-                    <button
-                      key={st.student_id}
-                      type="button"
-                      className="rm-kit-btn"
-                      aria-pressed={selectedStudent?.student_id === st.student_id}
-                      onClick={() => void loadStudentProgress(st)}
-                    >
-                      {st.nickname} ({st.login})
-                    </button>
-                  ))}
-                </div>
-              )}
-            </section>
-
-            {selectedStudent && (
-              <section className="rm-admin-tier">
-                <div className="rm-tier-head">
-                  <div>
-                    <strong style={{ fontSize: 18 }}>{selectedStudent.nickname}</strong>
-                    <div style={{ fontSize: 13, opacity: 0.8 }}>
-                      {kitLabel} · Ранг: <strong>{rankNames[roadmapState.unlockedRank]}</strong> · {roadmapState.totalPoints} очк.
-                    </div>
-                  </div>
-                </div>
-
-                {roadmapState.tiers.map((tier) => {
-                  if (tier.cards.length === 0) return null
-                  return (
-                    <div key={tier.rankIndex} style={{ display: "grid", gap: 8 }}>
-                      <strong style={{ fontSize: 14 }}>
-                        {tier.numeral} · {tier.rankName}
-                      </strong>
-                      {tier.cards.map((card) => {
-                        const progress = studentProgress[card.id]
-                        return (
-                          <div key={card.id} className="rm-admin-card-row">
-                            <div className="rm-admin-thumb">
-                              {getRoadmapCardCoverUrl(card) ? (
-                                <img src={getRoadmapCardCoverUrl(card)!} alt="" />
-                              ) : (
-                                <Wrench size={16} aria-hidden="true" />
-                              )}
-                            </div>
-                            <strong style={{ fontSize: 14 }}>{card.title}</strong>
-                            <div className="rm-admin-controls">
-                              {tokenSkills.map((skill) => {
-                                const pts =
-                                  skill.id === "mechanics"
-                                    ? card.mechanicsPoints
-                                    : skill.id === "logic"
-                                      ? card.logicPoints
-                                      : card.creativityPoints
-                                if (pts <= 0) return null
-                                const done =
-                                  skill.id === "mechanics"
-                                    ? Boolean(progress?.mechanicsDone)
-                                    : skill.id === "logic"
-                                      ? Boolean(progress?.logicDone)
-                                      : Boolean(progress?.creativityDone)
-                                return (
-                                  <button
-                                    key={skill.id}
-                                    type="button"
-                                    className={done ? "rm-btn-primary" : "rm-btn-secondary"}
-                                    style={{ minHeight: 38, padding: "0 10px" }}
-                                    disabled={busy}
-                                    onClick={() => void toggleStudentSkill(card, skill.id, !done)}
-                                  >
-                                    {done && <Check size={14} aria-hidden="true" />}
-                                    {skill.label} +{pts}
-                                  </button>
-                                )
-                              })}
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  )
-                })}
-              </section>
-            )}
           </div>
         )}
       </div>

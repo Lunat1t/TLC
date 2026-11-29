@@ -15,6 +15,7 @@ export function afterLoginPath(value: string | null) {
       "/join",
       "/teacher/school",
       "/teacher/roadmap",
+      "/teacher/students",
     ].includes(path.pathname) ||
     path.pathname.startsWith("/instructions/")
   ) {
@@ -29,6 +30,7 @@ export interface MiddlewareRouteInfo {
   uploadPage: boolean
   teacherRoadmapPage: boolean
   teacherSchoolPage: boolean
+  teacherStudentsPage: boolean
   guestWorkspacePage: boolean
   authRequiredPage: boolean
   protectedPage: boolean
@@ -41,6 +43,7 @@ export function classifyMiddlewareRoute(path: string, search = ""): MiddlewareRo
   const uploadPage = path === "/admin/instructions/drive"
   const teacherRoadmapPage = path === "/teacher/roadmap" || path.startsWith("/teacher/roadmap/")
   const teacherSchoolPage = path === "/teacher/school" || path.startsWith("/teacher/school/")
+  const teacherStudentsPage = path === "/teacher/students" || path.startsWith("/teacher/students/")
   const guestWorkspacePage =
     path === "/dashboard" || path === "/editor" || path === "/billing" || path === "/join"
   const authRequiredPage =
@@ -48,6 +51,7 @@ export function classifyMiddlewareRoute(path: string, search = ""): MiddlewareRo
     uploadPage ||
     teacherRoadmapPage ||
     teacherSchoolPage ||
+    teacherStudentsPage ||
     path === "/instructions" ||
     path.startsWith("/instructions/")
   return {
@@ -56,6 +60,7 @@ export function classifyMiddlewareRoute(path: string, search = ""): MiddlewareRo
     uploadPage,
     teacherRoadmapPage,
     teacherSchoolPage,
+    teacherStudentsPage,
     guestWorkspacePage,
     authRequiredPage,
     protectedPage: guestWorkspacePage || authRequiredPage,

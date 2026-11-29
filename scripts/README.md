@@ -8,7 +8,7 @@
 
 - [`sync-pdf-worker.mjs`](./sync-pdf-worker.mjs) runs from the `predev` and `prebuild` package hooks. Копирует воркер и папку `wasm/` PDF.js.
 - [`imports/count_pdf_pages.mjs`](./imports/count_pdf_pages.mjs) считает страницы PDF по списку файлов Drive, читая только нужные диапазоны байт (около 1 МБ на файл). Файлы должны быть открыты по ссылке.
-- [`imports/build_roadmap_seed.mjs`](./imports/build_roadmap_seed.mjs) по числу страниц собирает `pdf-page-counts-*.sql` и `roadmap-ranks-*.sql`. Ранги считает та же формула, что кнопка «Предложить по страницам» (`src/lib/roadmap-suggest.ts`).
+- [`imports/build_roadmap_seed.mjs`](./imports/build_roadmap_seed.mjs) по числу страниц собирает `pdf-page-counts-*.sql` и `roadmap-ranks-*.sql`. Ранги считает формула из `src/lib/roadmap-suggest.ts`.
 - [`main()` in the Drive credential importer](./import_google_drive_service_account.py) accepts a service-account JSON file path.
 
 ## Invariants

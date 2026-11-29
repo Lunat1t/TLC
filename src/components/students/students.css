@@ -1,0 +1,13 @@
+.st-shell { display: grid; align-content: start; gap: 12px; padding-top: 18px; }
+.st-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.st-head h1 { margin: 0; font-size: 20px; font-weight: 900; }
+.st-head .st-search { flex: 1 1 200px; min-height: 44px; padding: 0 12px; text-align: left; }
+.st-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.st-name { flex: 1 1 160px; display: grid; min-width: 0; overflow-wrap: anywhere; }
+.st-name small, .st-rank small { opacity: .75; }
+.st-rank { display: flex; align-items: center; gap: 8px; min-width: 140px; }
+.st-rank > span { display: grid; }
+.st-skills { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; }
+.st-skills > span { display: inline-flex; align-items: center; gap: 5px; }
+.st-failed { margin: 0; font-size: 14px; }
+@media (max-width: 900px) { .st-skill-name { display: none; } }
