@@ -14,6 +14,7 @@ import {
   writeUserRamBytes,
 } from '../../public/pybricks-protocol.js'
 import {soundSteps} from './sound/presets.ts'
+import {getBluetooth} from './native-bluetooth.ts'
 import {roundVariable} from './block-registry.ts'
 import {subscribeNotifications} from '../../public/notifications.js'
 
@@ -852,8 +853,8 @@ export function createBluetoothTransport():Transport {
 
   return {
     async connect(onLine,onDisconnect){
-      const bluetooth=(navigator as Navigator & {bluetooth?:any}).bluetooth
-      if(!bluetooth||!window.isSecureContext)throw new Error('Нужен HTTPS и браузер с Web Bluetooth.')
+      const bluetooth=getBluetooth()
+      if(!bluetooth)throw new Error('Нужно приложение Brick Studio или браузер с Web Bluetooth по HTTPS.')
       device=await bluetooth.requestDevice({filters:[{services:[SERVICE]}]})
       disconnectHandler=onDisconnect;device.addEventListener('gattserverdisconnected',disconnectHandler)
       const server=await device.gatt.connect();const service=await server.getPrimaryService(SERVICE);characteristic=await service.getCharacteristic(COMMAND_EVENT)

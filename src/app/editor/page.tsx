@@ -72,6 +72,7 @@ import {
   type TravelUnit,
   type WorkspaceBlock,
 } from "@/lib/workspace"
+import { bluetoothAvailable } from "@/lib/native-bluetooth"
 import {
   BlockErrorBar,
   ChassisBlock,
@@ -395,12 +396,11 @@ function EditorWorkspace() {
     }
   }, [landscapeBlocked])
   React.useEffect(() => {
-    const hasBluetooth = typeof navigator !== "undefined" && Boolean((navigator as Navigator & { bluetooth?: unknown }).bluetooth)
     const isSecure = typeof window !== "undefined" && window.isSecureContext
     if (!isSecure) {
       setBleSupport({ checked: true, available: false, reason: "Для Bluetooth нужен адрес по HTTPS." })
-    } else if (!hasBluetooth) {
-      setBleSupport({ checked: true, available: false, reason: "Нужен Chrome или Edge на компьютере или Android." })
+    } else if (!bluetoothAvailable()) {
+      setBleSupport({ checked: true, available: false, reason: "Нужно приложение Brick Studio или Chrome и Edge на компьютере." })
     } else {
       setBleSupport({ checked: true, available: true, reason: "" })
     }
