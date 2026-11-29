@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  CLASS_OFFLINE_MS,
+  isMissingClassMigration,
+  pageProgress,
+  parseBoard,
+  parseStudentClass,
+  setSkill,
+  startClass,
+  tileStatus,
+  type ClassRpcClient,
+} from '../src/lib/class-session.ts'
+
+const now = Date.parse('2026-11-29T10:00:00Z')
+const iso = (msAgo: number) => new Date(now - msAgo).toISOString()
+
+function board() {
+  return parseBoard({
+    session_id: 's1',
+    status: 'active',
+    participants: [
+      { student_id: 'a', nickname: 'Аня', last_seen_at: iso(1000), instruction_id: 'i1', title: 'Робот (0001)', kit: 'spike', page: 5, pages: 20, built_at: null, card_id: 'c1', mechanics_points: 2, logic_points: 1, creativity_points: 0, done: ['mechanics', 'bogus'] },
+      { student_id: 'b', nickname: 'Боря', last_seen_at: iso(1000), instruction_id: null },
+      { student_id: 'c', nickname: 'Вика', last_seen_at: iso(CLASS_OFFLINE_MS + 1), instruction_id: 'i1', page: 2, pages: 20 },
+      { student_id: 'd', nickname: 'Гоша', last_seen_at: iso(CLASS_OFFLINE_MS + 1), instruction_id: 'i1', built_at: iso(500) },
+      { nickname: 'без id' },
+    ],
+  })!
+}
+
+test('class board parsing keeps only valid participants and skills', () => {
+  const b = board()
+  assert.equal(b.participants.length, 4)
+  assert.deepEqual(b.participants[0].done, ['mechanics'])
+  assert.deepEqual(b.participants[0].points, { mechanics: 2, logic: 1, creativity: 0 })
+  assert.equal(b.participants[0].cardId, 'c1')
+  assert.equal(b.participants[1].cardId, null)
+  assert.equal(parseBoard(null), null)
+  assert.equal(parseBoard({ participants: [] }), null)
+})
+
+test('tile status: waiting, building, built and offline', () => {
+  const [a, b, c, d] = board().participants
+  assert.equal(tileStatus(a, now), 'building')
+  assert.equal(tileStatus(b, now), 'waiting')
+  assert.equal(tileStatus(c, now), 'offline')
+  // «Собрал» важнее потери связи: ученик уже закончил.
+  assert.equal(tileStatus(d, now), 'built')
+})
+
+test('page progress is bounded to 0-100', () => {
+  assert.equal(pageProgress({ page: 5, pages: 20 }), 25)
+  assert.equal(pageProgress({ page: null, pages: 20 }), 0)
+  assert.equal(pageProgress({ page: 30, pages: 20 }), 100)
+  assert.equal(pageProgress({ page: 1, pages: 0 }), 0)
+})
+
+test('student class and missing migration detection', () => {
+  assert.deepEqual(parseStudentClass({ session_id: 's', teacher_name: 'Мария', joined: true }), { sessionId: 's', teacherName: 'Мария', joined: true })
+  assert.equal(parseStudentClass(null), null)
+  assert.equal(isMissingClassMigration({ code: 'PGRST202' }), true)
+  assert.equal(isMissingClassMigration({ message: 'function public.tlc_class_board does not exist' }), true)
+  assert.equal(isMissingClassMigration({ code: '42501', message: 'forbidden' }), false)
+  assert.equal(isMissingClassMigration(null), false)
+})
+
+test('class actions call the expected database functions', async () => {
+  const calls: Array<[string, Record<string, unknown> | undefined]> = []
+  const client: ClassRpcClient = {
+    async rpc(name, args) {
+      calls.push([name, args])
+      return { data: name === 'tlc_class_start' ? { session_id: 'new' } : null, error: null }
+    },
+  }
+  assert.equal(await startClass(client), 'new')
+  await setSkill(client, 'stu', 'card', 'logic', true)
+  assert.deepEqual(calls, [
+    ['tlc_class_start', { p_group_id: null }],
+    ['tlc_roadmap_set_student_skill', { p_student_id: 'stu', p_card_id: 'card', p_skill: 'logic', p_done: true }],
+  ])
+  const failing: ClassRpcClient = { async rpc() { return { data: null, error: { code: '42501', message: 'nope' } } } }
+  await assert.rejects(() => startClass(failing))
+})
+
+test('reader finishes with one «Собрал робота» button inside a lesson and without the old links', async () => {
+  const { readFileSync } = await import('node:fs')
+  const reader = readFileSync(new URL('../src/components/instructions/pdf-reader.tsx', import.meta.url), 'utf8')
+  assert.ok(reader.includes('Собрал робота'))
+  assert.equal(reader.includes('Финальный шаг! Куда дальше?'), false)
+  assert.equal(reader.includes('>\n              В редактор\n'), false)
+  // Кнопка и отправка хода работают только в уроке: без него конец инструкции ничего не показывает.
+  assert.ok(reader.includes('isFinalPage && lessonId && instructionId'))
+  assert.ok(reader.includes('markBuilt(classClient, lessonId)'))
+})

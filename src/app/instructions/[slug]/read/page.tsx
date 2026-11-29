@@ -55,5 +55,5 @@ export default async function ReaderPage({ params }: { params: Promise<{ slug: s
     initialUserId = "anon"
   }
 
-  return <PdfReader slug={slug} title={card.title} kit={card.kit} initialUserId={initialUserId} />
+  return <PdfReader slug={slug} title={card.title} instructionId={card.id} kit={card.kit} initialUserId={initialUserId} />
 }

@@ -6,6 +6,7 @@ Shared logic for TLC accounts, project storage, visual programming, robot contro
 
 ## Interface
 
+- `class-session.ts` разбирает данные урока в классе (`parseBoard`, `tileStatus`, `pageProgress`) и вызывает функции базы `tlc_class_*`; клиент базы передаётся снаружи, поэтому всё проверяется без сети. [class-session.ts](./class-session.ts)
 - `fullNameLogin` and `validateAccountPassword` validate credentials. `auth.ts` exposes `AuthState`, `AvatarState`, login and registration validation, avatar normalization and storage helpers. `registerStudentWithSupabase`, `signInStudentWithSupabase`, `syncSessionFromSupabase` and `signOutFromSupabase` connect these helpers to Supabase Auth. [account-credentials.ts](./account-credentials.ts) · [auth.ts](./auth.ts)
 - `RobotProject` and `HubType` define the saved project shape. `makeProject` and `importProject` create records with caller-supplied IDs. `validateProject`, `loadProjects` and `saveProjects` normalize saved records. `prepareEditorProjects` and `saveEditorProjects` handle migration and guarded editor writes. [projects.ts](./projects.ts)
 - `WorkspaceBlock` and `SheetState` describe the editor model. `readBlocks` and `readSheets` normalize saved data. The same module exposes sheet editing, block and chain editing, link cleanup, layout, snap targeting and `generatePybricks`. `isContainerType` and `acceptsBranch` describe which blocks (`if`, `loop`) take a body, an else branch or a sensor condition. [workspace.ts](./workspace.ts)

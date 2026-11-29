@@ -1,0 +1,28 @@
+/* Урок в классе: сетка учеников у преподавателя и плашка входа у ученика. Цвета только из переменных темы. */
+.class-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.class-btn { min-height: 44px; padding: 0 18px; border-radius: 14px; border: 0; font: inherit; font-weight: 800; cursor: pointer; background: var(--bs-action); color: var(--bs-on-action); box-shadow: 0 3px 0 var(--bs-lip-action); }
+.class-btn[disabled] { opacity: .55; cursor: not-allowed; }
+.class-btn-quiet { background: var(--bs-tint); color: var(--bs-text); box-shadow: 0 3px 0 var(--bs-lip); }
+.class-select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--bs-line); background: var(--bs-card); color: var(--bs-text); font: inherit; }
+.class-hint { margin: 0; color: var(--bs-muted); font-size: 14px; }
+.class-error { margin: 0 0 12px; color: var(--bs-danger); background: var(--bs-danger-bg); padding: 8px 12px; border-radius: 10px; }
+.class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.class-tile { display: grid; gap: 6px; text-align: left; padding: 12px; min-height: 120px; border-radius: 16px; border: 1px solid var(--bs-line); background: var(--bs-card); color: var(--bs-text); font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--bs-lip); }
+.class-tile-name { font-weight: 800; font-size: 16px; }
+.class-tile-robot { font-size: 13px; color: var(--bs-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.class-tile-status { font-size: 12px; font-weight: 800; color: var(--bs-action-text); }
+.class-tile.is-built { border-color: var(--bs-leaf); box-shadow: 0 3px 0 var(--bs-leaf); }
+.class-tile.is-built .class-tile-status { color: var(--bs-text); }
+.class-tile.is-offline, .class-tile.is-waiting { opacity: .65; }
+.class-bar { height: 8px; border-radius: 999px; background: var(--bs-tint); overflow: hidden; }
+.class-bar > span { display: block; height: 100%; background: var(--bs-action); }
+.class-tile.is-built .class-bar > span { background: var(--bs-leaf); }
+.class-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 12px; background: rgba(75, 52, 32, .45); }
+.class-dialog { width: min(100%, 420px); max-height: 100%; overflow: auto; padding: 18px; border-radius: 18px; background: var(--bs-card); color: var(--bs-text); border: 1px solid var(--bs-line); display: grid; gap: 12px; }
+.class-dialog h2 { margin: 0; font-size: 20px; }
+.class-skill { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--bs-line); background: var(--bs-tint); color: var(--bs-text); font: inherit; font-weight: 800; cursor: pointer; }
+.class-skill.is-done { background: var(--bs-reward); color: var(--bs-on-reward); border-color: var(--bs-lip-reward); }
+.class-skill[disabled] { opacity: .55; cursor: not-allowed; }
+.class-skill-label { display: inline-flex; align-items: center; gap: 8px; }
+.class-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; padding: 12px 16px; border-radius: 16px; background: var(--bs-reward); color: var(--bs-on-reward); font-weight: 800; box-shadow: 0 3px 0 var(--bs-lip-reward); }
+.class-banner a { color: inherit; text-decoration: underline; }
