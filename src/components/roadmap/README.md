@@ -6,7 +6,7 @@
 
 ## Interface
 
-- `RoadmapView` — карта ученика. `RankPath` и `RankIcon` рисуют путь по восьми рангам.
+- `RoadmapView` — карта ученика. `RankPath` и `RankIcon` рисуют дорогу по всем ступеням восьми рангов (`roadSteps` в `src/lib/rank-path.ts`).
 - `TeacherRoadmapAdmin` — редактор карты на `/teacher/roadmap`, только для владельца (`isAdmin`); другие преподаватели переходят на `/teacher/students`. Загружает каталог через `tlc_roadmap_admin_catalog`. В шапке кнопки «Редактор карты» и «Открыть карту».
 
 ## Invariants

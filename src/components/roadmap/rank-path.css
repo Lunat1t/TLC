@@ -71,11 +71,11 @@ html body ol.rank-path-track {
 .rank-path-track li {
   --medal: 128px;
   position: relative;
-  flex: 1 0 168px;
+  flex: 1 0 136px;
   scroll-snap-align: center;
 }
 
-/* Отрезок дороги до следующего ранга. */
+/* Отрезок дороги до следующей ступени. */
 .rank-path-track li:not(:last-child)::after {
   content: "";
   position: absolute;
@@ -124,6 +124,10 @@ html body .rank-path-track li > button[aria-pressed="true"] { border-color: var(
 }
 
 .rank-path-medal svg { position: relative; max-width: 78%; max-height: 78%; }
+/* Ступени 2 и 3 — меньшие остановки между крупными значками рангов. */
+.rank-path-track li[data-size="step"] .rank-path-medal::before { inset: 28px; }
+.rank-path-track li[data-size="step"] .rank-path-medal > svg { width: calc(var(--medal) * .48); height: calc(var(--medal) * .48); }
+.rank-path-track li[data-size="step"] .rank-path-mark { right: 24px; bottom: 24px; width: 26px; height: 26px; }
 .rank-path-track li[data-state="locked"] .rank-path-medal svg { filter: grayscale(.85); opacity: .55; }
 .rank-path-track li[data-state="current"] .rank-path-medal::before { box-shadow: 0 0 0 6px var(--bs-action), 0 5px 0 6px var(--bs-lip-action); }
 
@@ -176,7 +180,9 @@ html body .rank-path-track li > button[aria-pressed="true"] { border-color: var(
 @media (max-height: 520px) {
   .rank-path-head { padding-block: 6px; }
   .rank-path-head h2 { font-size: 18px; }
-  .rank-path-track li { --medal: 92px; flex-basis: 132px; }
+  .rank-path-track li { --medal: 92px; flex-basis: 116px; }
+  .rank-path-track li[data-size="step"] .rank-path-medal::before { inset: 20px; }
+  .rank-path-track li[data-size="step"] .rank-path-mark { right: 14px; bottom: 14px; }
   html body .rank-path-track li > button { gap: 3px; padding-block: 6px; }
   .rank-path-track strong { font-size: 16px; }
   .rank-path-foot { padding-block: 6px; font-size: 13px; }

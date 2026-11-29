@@ -128,6 +128,15 @@ export function computeSkillLevel(
   }
 }
 
+/** Сумма очков, с которой начинается ступень ранга; null, если ранг не заполнен и ступени 2–3 недостижимы. */
+export function divisionStart(
+  tier: Pick<RoadmapTierSummary, "threshold" | "stepCost" | "tierConfigured">,
+  division: number
+): number | null {
+  if (!tier.tierConfigured) return null
+  return tier.threshold + Math.ceil((tier.stepCost * (division - 1)) / RANK_DIVISIONS)
+}
+
 /**
  * Ступени делят очки перехода ранга (stepCost) на равные трети. Это только отображение: ранг и доступ к роботам
  * считаются по-прежнему, в базе ступеней нет, поэтому после правки карты ступень может измениться.
@@ -141,7 +150,7 @@ export function rankDivision(
   const tier = tiers[rankIndex]
   const label = (division: number) => `${tier.rankName} ${division}`
   const span = tier.tierConfigured ? tier.stepCost : 0
-  const startOf = (division: number) => tier.threshold + Math.ceil((span * (division - 1)) / RANK_DIVISIONS)
+  const startOf = (division: number) => divisionStart(tier, division) ?? tier.threshold
 
   let division = 1
   while (span > 0 && division < RANK_DIVISIONS && totalPoints >= startOf(division + 1)) division += 1

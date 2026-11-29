@@ -2,21 +2,21 @@
 
 import * as React from "react"
 import { Check, ChevronLeft, ChevronRight, Lock, X } from "lucide-react"
-import type { KitRoadmapState, RoadmapTierSummary } from "@/lib/roadmap"
-import { pathProgress } from "@/lib/rank-path"
+import type { KitRoadmapState } from "@/lib/roadmap"
+import { roadSteps, type RoadStep } from "@/lib/rank-path"
 import { RankIcon } from "./rank-icon"
 import { SkillMark } from "./skill-mark"
 import "./rank-path.css"
 
-function tierStatus(tier: RoadmapTierSummary): string {
-  if (tier.current) return "Ты здесь"
-  if (tier.unlocked) return "Получен"
-  return tier.pointsNeeded !== null ? `Ещё ${tier.pointsNeeded}` : "Скоро"
+function stepStatus(step: RoadStep, totalPoints: number): string {
+  if (step.status === "current") return "Ты здесь"
+  if (step.status === "passed") return "Получен"
+  return step.points !== null ? `Ещё ${Math.max(0, step.points - totalPoints)}` : "Скоро"
 }
 
 /**
- * Окно на весь экран: путь по рангам слева направо, как в игре.
- * Нажатие на ранг показывает, что нужно, чтобы его получить.
+ * Окно на весь экран: дорога по всем ступеням слева направо, как в игре.
+ * Первая ступень ранга крупная, вторая и третья поменьше. Нажатие на ступень показывает, что нужно, чтобы её получить.
  */
 export function RankPathDialog({
   ref,
@@ -29,29 +29,33 @@ export function RankPathDialog({
 }) {
   const [selected, setSelected] = React.useState<number | null>(null)
   const track = React.useRef<HTMLOListElement>(null)
-  const chosen = state.tiers[selected ?? state.unlockedRank]
+  const steps = roadSteps(state)
+  const currentIndex = steps.findIndex(step => step.status === "current")
+  const chosenIndex = selected ?? currentIndex
+  const chosen = steps[chosenIndex]
+  const chosenTier = state.tiers[chosen.rankIndex]
 
-  const reveal = React.useCallback((rank: number, behavior: ScrollBehavior) => {
+  const reveal = React.useCallback((index: number, behavior: ScrollBehavior) => {
     track.current
-      ?.querySelector(`[data-rank="${rank}"]`)
+      ?.querySelector(`[data-index="${index}"]`)
       ?.scrollIntoView({ inline: "center", block: "nearest", behavior })
   }, [])
 
-  // При каждом открытии путь начинается с текущего ранга ученика.
+  // При каждом открытии дорога начинается с текущей ступени ученика.
   React.useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
     const observer = new MutationObserver(() => {
       if (!dialog.open) return
       setSelected(null)
-      reveal(state.unlockedRank, "auto")
+      reveal(currentIndex, "auto")
     })
     observer.observe(dialog, { attributes: true, attributeFilter: ["open"] })
     return () => observer.disconnect()
-  }, [ref, reveal, state.unlockedRank])
+  }, [ref, reveal, currentIndex])
 
-  const select = (rank: number) => {
-    const next = Math.max(0, Math.min(state.tiers.length - 1, rank))
+  const select = (index: number) => {
+    const next = Math.max(0, Math.min(steps.length - 1, index))
     setSelected(next)
     reveal(next, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth")
   }
@@ -69,52 +73,53 @@ export function RankPathDialog({
       </header>
 
       <div className="rank-path-stage">
-        <button type="button" className="rank-path-button rank-path-arrow" aria-label="Предыдущий ранг" disabled={chosen.rankIndex === 0} onClick={() => select(chosen.rankIndex - 1)}>
+        <button type="button" className="rank-path-button rank-path-arrow" aria-label="Предыдущая ступень" disabled={chosenIndex === 0} onClick={() => select(chosenIndex - 1)}>
           <ChevronLeft size={24} aria-hidden="true" />
         </button>
         <ol ref={track} className="rank-path-track">
-          {state.tiers.map((tier, index) => (
+          {steps.map((step, index) => (
             <li
-              key={tier.rankIndex}
-              data-rank={tier.rankIndex}
-              data-state={tier.current ? "current" : tier.unlocked ? "unlocked" : "locked"}
-              style={{ "--filled": `${pathProgress(state, index) * 100}%` } as React.CSSProperties}
+              key={step.label}
+              data-index={index}
+              data-size={step.division === 1 ? "rank" : "step"}
+              data-state={step.status === "passed" ? "unlocked" : step.status}
+              style={{ "--filled": `${step.filled * 100}%` } as React.CSSProperties}
             >
               <button
                 type="button"
-                aria-pressed={chosen.rankIndex === tier.rankIndex}
-                aria-current={tier.current ? "step" : undefined}
-                onClick={() => select(tier.rankIndex)}
+                aria-pressed={chosenIndex === index}
+                aria-current={step.status === "current" ? "step" : undefined}
+                onClick={() => select(index)}
               >
                 <span className="rank-path-medal">
-                  <RankIcon index={tier.rankIndex} size={tier.current ? 112 : 88} />
+                  <RankIcon index={step.rankIndex} size={step.status === "current" ? 112 : 88} />
                   <span className="rank-path-mark" aria-hidden="true">
-                    {tier.unlocked ? <Check size={16} strokeWidth={3} /> : <Lock size={14} />}
+                    {step.status === "locked" ? <Lock size={14} /> : <Check size={16} strokeWidth={3} />}
                   </span>
                 </span>
-                <strong>{tier.current ? state.rankLabel : tier.rankName}</strong>
-                <span className="rank-path-status">{tierStatus(tier)}</span>
+                <strong>{step.label}</strong>
+                <span className="rank-path-status">{stepStatus(step, state.totalPoints)}</span>
               </button>
             </li>
           ))}
         </ol>
-        <button type="button" className="rank-path-button rank-path-arrow" aria-label="Следующий ранг" disabled={chosen.rankIndex === state.tiers.length - 1} onClick={() => select(chosen.rankIndex + 1)}>
+        <button type="button" className="rank-path-button rank-path-arrow" aria-label="Следующая ступень" disabled={chosenIndex === steps.length - 1} onClick={() => select(chosenIndex + 1)}>
           <ChevronRight size={24} aria-hidden="true" />
         </button>
       </div>
 
       <footer className="rank-path-foot">
         <p aria-live="polite">
-          <strong>{chosen.current ? state.rankLabel : chosen.rankName}.</strong>{" "}
-          {chosen.current && state.nextStep && state.nextStep.points > state.totalPoints
+          <strong>{chosen.label}.</strong>{" "}
+          {chosen.status === "current" && state.nextStep && state.nextStep.points > state.totalPoints
             ? `До ступени «${state.nextStep.label}» осталось очков: ${state.nextStep.points - state.totalPoints}. `
             : ""}
-          {chosen.cards.length === 0
+          {chosenTier.cards.length === 0
             ? "Роботы для этого ранга пока не добавлены."
-            : chosen.unlocked
-              ? `Ранг открыт. Роботов в нём: ${chosen.cards.length}.`
-              : chosen.pointsNeeded !== null
-                ? `Набери ${chosen.threshold} очков, осталось ${chosen.pointsNeeded}. Роботов в ранге: ${chosen.cards.length}.`
+            : chosen.status !== "locked"
+              ? `${chosen.status === "passed" ? "Ступень получена. " : ""}Роботов в ранге: ${chosenTier.cards.length}.`
+              : chosen.points !== null
+                ? `Набери ${chosen.points} очков, осталось ${Math.max(0, chosen.points - state.totalPoints)}. Роботов в ранге: ${chosenTier.cards.length}.`
                 : "Сначала должны открыться предыдущие ранги."}
         </p>
         <ul aria-label="Уровни навыков">

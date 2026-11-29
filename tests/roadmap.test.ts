@@ -16,7 +16,7 @@ import {
   rankDivision,
 } from "../src/lib/roadmap.ts"
 import { tokenSkills } from "../src/lib/map-kits.ts"
-import { pathProgress } from "../src/lib/rank-path.ts"
+import { roadSteps } from "../src/lib/rank-path.ts"
 
 function makeCard(
   id: string,
@@ -198,11 +198,21 @@ test("the eighth rank unlocks after all earlier tiers", () => {
   assert.equal(state.nextRankIndex, null)
 })
 
-test("the rank path is full behind the student, grows on the current step and empty ahead", () => {
-  const state = { unlockedRank: 2, totalPoints: 15, currentFloor: 10, nextThreshold: 20 }
-  assert.deepEqual([0, 1, 2, 3].map((index) => pathProgress(state, index)), [1, 1, 0.5, 0])
-  assert.equal(pathProgress({ ...state, totalPoints: 2 }, 2), 0)
-  assert.equal(pathProgress({ ...state, nextThreshold: null }, 2), 0)
+test("дорога по ступеням: пройденные, текущая с долей отрезка и закрытые", () => {
+  const tiers = ["Железо", "Бронза", "Серебро"].map((rankName, rankIndex) => ({
+    rankIndex, rankName, numeral: "", cards: [], tierTotal: 0,
+    threshold: [0, 12, 39][rankIndex], stepCost: [12, 27, 0][rankIndex],
+    tierConfigured: rankIndex < 2, unlocked: false, current: false, pointsNeeded: null,
+  }))
+  const steps = roadSteps({ tiers, unlockedRank: 0, division: 2, totalPoints: 6 })
+  assert.deepEqual(steps.slice(0, 4).map((s) => s.label), ["Железо 1", "Железо 2", "Железо 3", "Бронза 1"])
+  assert.deepEqual(steps.slice(0, 4).map((s) => s.status), ["passed", "current", "locked", "locked"])
+  assert.deepEqual(steps.slice(0, 4).map((s) => s.points), [0, 4, 8, 12])
+  assert.deepEqual(steps.slice(0, 3).map((s) => s.filled), [1, 0.5, 0])
+  assert.deepEqual(steps.slice(6).map((s) => s.points), [null, null, null])
+  // Сохранённый ранг выше очков и пустая карта не ломают дорогу.
+  assert.equal(roadSteps({ tiers, unlockedRank: 1, division: 1, totalPoints: 0 })[3].filled, 0)
+  assert.equal(roadSteps({ tiers, unlockedRank: 2, division: 1, totalPoints: 99 })[6].filled, 0)
 })
 
 test("only the owner can edit the roadmap map: write RPCs use require_roadmap_map_editor", () => {
