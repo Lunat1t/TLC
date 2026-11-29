@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server"
 import { listCatalog } from "@/lib/instructions/catalog"
-import { errorResponse, noStoreHeaders, requireLearningAccess } from "@/lib/instructions/access"
+import { errorResponse, noStoreHeaders, requireCatalogViewer } from "@/lib/instructions/access"
 
 export async function GET(request: Request) {
   try {
-    await requireLearningAccess()
+    await requireCatalogViewer()
     const url = new URL(request.url)
     const result = await listCatalog({
       kit: url.searchParams.get("kit"),

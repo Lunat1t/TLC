@@ -148,7 +148,7 @@ export function SchoolPanel() {
       <main className="bs-billing-page">
         <SubscriptionGate
           title="Управление школой и кодами"
-          description="Раздел школы, учебных групп и QR-приглашений доступен по подписке School Mini или School Pro."
+          description="Раздел школы, учебных групп и QR-приглашений доступен по подписке Plus или Pro."
           userId={access.userId}
           nextPath="/teacher/school"
           canJoinSchool={true}
@@ -303,7 +303,7 @@ export function SchoolPanel() {
           <div>
             <h1 className="bs-title">{org.name}</h1>
             <p className="bs-muted" style={{ marginTop: 4 }}>
-              Тариф: <strong>{org.plan === "school_pro" ? "School Pro" : "School Mini"}</strong> ·
+              Тариф: <strong>{org.plan === "school_pro" ? "Pro" : "Plus"}</strong> ·
               Учителей: {teacherCount}/{org.teacher_limit} · Учеников: {studentCount}/{org.student_limit}
             </p>
           </div>

@@ -2,6 +2,7 @@ import Link from "next/link"
 import { SubscriptionGate } from "@/components/billing/subscription-gate"
 import { InstructionCatalogCards } from "@/components/instructions/instruction-catalog-cards"
 import { getServerEntitlements } from "@/lib/billing/server"
+import { catalogView } from "@/lib/instructions/catalog-view"
 import { listCatalog } from "@/lib/instructions/catalog"
 import "./instructions.css"
 
@@ -11,7 +12,8 @@ export default async function InstructionsPage({
   searchParams: Promise<{ kit?: string; q?: string; cursor?: string }>
 }) {
   const { userId, entitlements } = await getServerEntitlements()
-  if (!userId || !entitlements.canAccessLearning) {
+  const view = catalogView(userId, entitlements.canAccessLearning)
+  if (view === "login") {
     return (
       <main className="instruction-page">
         <SubscriptionGate userId={userId} nextPath="/instructions" />
@@ -54,6 +56,12 @@ export default async function InstructionsPage({
         <button type="submit">Найти</button>
         {(kit || q) && <Link href="/instructions">Сбросить</Link>}
       </form>
+      {view === "preview" && (
+        <p role="status" className="instruction-message">
+          Бесплатный просмотр каталога. Чтобы читать инструкции и скачивать PDF, <Link href="/billing">оформите подписку</Link> или{" "}
+          <Link href="/join">введите код школы</Link>.
+        </p>
+      )}
       {error && (
         <p role="alert" className="instruction-message">
           Каталог пока недоступен. Попробуйте позже.
@@ -70,6 +78,7 @@ export default async function InstructionsPage({
         kit={kit}
         query={q}
         totalCount={result.totalCount}
+        previewOnly={view === "preview"}
       />
     </main>
   )

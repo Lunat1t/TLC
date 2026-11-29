@@ -172,7 +172,7 @@ export function mapBillingErrorCode(rawError: unknown): {
     return {
       status: 403,
       code: "school_mini_teacher_limit",
-      message: "На тарифе School Mini может быть только один учитель.",
+      message: "На тарифе Plus может быть только один учитель.",
     }
   }
   if (lower.includes("teacher_limit_reached")) {
@@ -235,7 +235,7 @@ export function mapBillingErrorCode(rawError: unknown): {
     return {
       status: 403,
       code: "school_pro_required",
-      message: "Учебные группы доступны на тарифе School Pro.",
+      message: "Учебные группы доступны на тарифе Pro.",
     }
   }
   if (lower.includes("school_admin_required")) {

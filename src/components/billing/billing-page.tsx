@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { Check, CreditCard, KeyRound, School, Sparkles } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
-import { BILLING_PLANS, formatKzt, type PlanId } from "@/lib/billing/plans"
+import { BILLING_PLANS, FREE_PLAN, SALE_PLANS, formatKzt, type PlanId } from "@/lib/billing/plans"
 import type { EffectiveEntitlements } from "@/lib/billing/entitlements"
 import "./billing.css"
 
@@ -260,7 +260,7 @@ export function BillingPageClient() {
         <section className="bs-card">
           <div className="bs-field">
             <label htmlFor="billing-org-name">
-              Название школы или кружка (необязательно — для тарифов School Mini / Pro)
+              Название школы или кружка (необязательно — для тарифов Plus и Pro)
             </label>
             <input
               id="billing-org-name"
@@ -282,7 +282,43 @@ export function BillingPageClient() {
       )}
 
       <section className="bs-plans-grid" aria-label="Доступные тарифы">
-        {BILLING_PLANS.map((plan) => {
+        <article className="bs-card bs-plan-card">
+          <div>
+            <span className="bs-status-pill">{FREE_PLAN.badge}</span>
+            <h2 className="bs-title" style={{ marginTop: 10 }}>
+              {FREE_PLAN.name}
+            </h2>
+            <p className="bs-muted" style={{ marginTop: 4 }}>
+              {FREE_PLAN.tagline}
+            </p>
+          </div>
+
+          <div className="bs-plan-price">
+            <strong>{formatKzt(FREE_PLAN.amountKzt)}</strong>
+            <span className="bs-muted">{FREE_PLAN.periodLabel}</span>
+          </div>
+
+          <ul className="bs-plan-features">
+            {FREE_PLAN.features.map((feat) => (
+              <li key={feat}>
+                <Check size={16} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>{feat}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div>
+            {access.userId && !ent.canAccessLearning ? (
+              <span className="bs-status-pill">Ваш тариф</span>
+            ) : (
+              <Link href={access.userId ? "/instructions" : "/register"} className="bs-btn-secondary" style={{ width: "100%" }}>
+                {access.userId ? "Смотреть каталог" : "Создать аккаунт"}
+              </Link>
+            )}
+          </div>
+        </article>
+
+        {SALE_PLANS.map((plan) => {
           const isCurrent = ent.canAccessLearning && ent.plan === plan.id
           const teacherBlockedSolo = access.role === "teacher" && plan.id === "solo"
           const studentBlockedSchool = access.role === "student" && plan.subjectType === "org"

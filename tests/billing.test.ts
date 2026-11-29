@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import crypto from "node:crypto"
 import test from "node:test"
-import { BILLING_PLANS, canRolePurchasePlan, formatKzt, getPlanById } from "../src/lib/billing/plans.ts"
+import { BILLING_PLANS, FREE_PLAN, SALE_PLANS, canRolePurchasePlan, formatKzt, getPlanById } from "../src/lib/billing/plans.ts"
 import {
   canUseTestBillingMode,
   EMPTY_ENTITLEMENTS,
@@ -21,8 +21,8 @@ test("BILLING_PLANS define all three KZT plans and limits", () => {
     BILLING_PLANS.map((p) => [p.id, p.amountKzt, p.teacherLimit, p.studentLimit]),
     [
       ["solo", 3900, 0, 1],
-      ["school_mini", 19900, 1, 30],
-      ["school_pro", 49900, 25, 300],
+      ["school_mini", 10000, 1, 10],
+      ["school_pro", 20000, 5, 50],
     ]
   )
   assert.equal(getPlanById("solo")?.supportsSoloCheck, true)
@@ -30,6 +30,10 @@ test("BILLING_PLANS define all three KZT plans and limits", () => {
   assert.equal(getPlanById("school_pro")?.supportsGroups, true)
   assert.equal(getPlanById("unknown"), null)
   assert.match(formatKzt(19900), /19\s?900\s?₸/)
+  // Plus и Pro заменили School Mini и School Pro: внутренние id остаются (они лежат в базе), меняются имя и цена.
+  assert.deepEqual(BILLING_PLANS.map((p) => p.name), ["Solo", "Plus", "Pro"])
+  assert.equal(FREE_PLAN.amountKzt, 0)
+  assert.ok(!BILLING_PLANS.some((p) => (p.id as string) === "free"))
 })
 
 test("verifyCloudPaymentsHmac checks base64 SHA-256 HMAC strictly", () => {
@@ -48,7 +52,7 @@ test("parseCloudPaymentsWebhook parses valid Pay/Recurrent/Cancel KZT payloads a
   const payJson = JSON.stringify({
     TransactionId: 9001,
     SubscriptionId: "sc_123",
-    Amount: 19900,
+    Amount: 10000, // цена Plus (school_mini); вебхук отклоняет платёж с другой суммой (amount_mismatch)
     Currency: "KZT",
     AccountId: TEST_USER_ID,
     Data: JSON.stringify({ plan: "school_mini", userId: TEST_USER_ID, orgName: "Robo Club" }),
@@ -56,7 +60,7 @@ test("parseCloudPaymentsWebhook parses valid Pay/Recurrent/Cancel KZT payloads a
   const parsed = parseCloudPaymentsWebhook(payJson, { now: new Date("2026-11-23T00:00:00Z") })
   assert.equal(parsed.eventId, "pay:9001")
   assert.equal(parsed.plan, "school_mini")
-  assert.equal(parsed.amountKzt, 19900)
+  assert.equal(parsed.amountKzt, 10000)
   assert.equal(parsed.status, "active")
   assert.equal(parsed.orgName, "Robo Club")
   assert.equal(parsed.userId, TEST_USER_ID)
@@ -179,9 +183,14 @@ test("canRolePurchasePlan blocks student->school, teacher->solo, and parent->all
   assert.deepEqual(canRolePurchasePlan("teacher", solo), {
     allowed: false,
     code: "teacher_needs_school_plan",
-    message: "Для учителя выберите тариф School Mini или School Pro.",
+    message: "Для учителя выберите тариф Plus или Pro.",
   })
 
   assert.equal(canRolePurchasePlan("parent", solo).allowed, false)
   assert.equal(canRolePurchasePlan("parent", mini).allowed, false)
+})
+
+test("Solo снят с продажи, но остаётся в таблице для старых подписок", () => {
+  assert.equal(SALE_PLANS.some((plan) => plan.id === "solo"), false)
+  assert.equal(BILLING_PLANS.some((plan) => plan.id === "solo"), true)
 })

@@ -371,7 +371,7 @@ export function TeacherRoadmapAdmin({ initialKit }: { initialKit?: string }) {
       <main className="rm-page">
         <SubscriptionGate
           title="Настройка роадмапа и журнал класса"
-          description="Управление роадмапом, карточками и прогрессом учеников доступно по подписке School Mini или School Pro."
+          description="Управление роадмапом, карточками и прогрессом учеников доступно по подписке Plus или Pro."
           userId={userId}
           nextPath="/teacher/roadmap"
         />

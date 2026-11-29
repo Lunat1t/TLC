@@ -24,9 +24,11 @@ type CatalogProps = {
   kit: string
   query: string
   totalCount: number | null
+  /** Тариф Free: карточки видны, но читать и скачивать PDF нельзя. */
+  previewOnly?: boolean
 }
 
-export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCount }: CatalogProps) {
+export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCount, previewOnly = false }: CatalogProps) {
   const router = useRouter()
   const { canPublish, ready } = useAccess()
   const [cards, setCards] = useState(items)
@@ -165,9 +167,11 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
             <h2 id="instruction-card-dialog-title">{selected.title}</h2>
             {error && <p className="instruction-admin-error" role="alert">{error}</p>}
             <div className="instruction-card-dialog-actions">
-              {downloadUrl
-                ? <><a href={`/instructions/${selected.slug}/read`}>Читать инструкцию</a><a href={downloadUrl} rel="noreferrer" referrerPolicy="no-referrer">Скачать PDF</a></>
-                : <button type="button" disabled>PDF недоступен</button>}
+              {previewOnly
+                ? <><a href="/billing">Оформить подписку</a><a href="/join">У меня есть код школы</a></>
+                : downloadUrl
+                  ? <><a href={`/instructions/${selected.slug}/read`}>Читать инструкцию</a><a href={downloadUrl} rel="noreferrer" referrerPolicy="no-referrer">Скачать PDF</a></>
+                  : <button type="button" disabled>PDF недоступен</button>}
               {ready && canPublish && <button type="button" className="instruction-card-edit-action" onClick={() => void editCard(selected.id)} disabled={loadingId === selected.id}>
                 {loadingId === selected.id ? "Открываю…" : "Изменить"}
               </button>}
