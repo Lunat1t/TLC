@@ -7,11 +7,13 @@
 export type ClassSkill = "mechanics" | "logic" | "creativity"
 export const CLASS_SKILLS: readonly ClassSkill[] = ["mechanics", "logic", "creativity"]
 
-export type ClassTileStatus = "waiting" | "building" | "built" | "offline"
+export type ClassTileStatus = "invited" | "waiting" | "building" | "built" | "offline"
 
 export interface ClassParticipant {
   studentId: string
   nickname: string
+  /** Приглашён на урок и уже вошёл; пока не вошёл, остальные поля пустые. */
+  joined: boolean
   lastSeenAt: string
   instructionId: string | null
   title: string | null
@@ -60,6 +62,7 @@ export function parseBoard(raw: unknown): ClassBoard | null {
     participants.push({
       studentId: p.student_id,
       nickname: text(p.nickname) ?? "Ученик",
+      joined: p.joined === true,
       lastSeenAt: text(p.last_seen_at) ?? "",
       instructionId: text(p.instruction_id),
       title: text(p.title),
@@ -83,6 +86,7 @@ export function parseStudentClass(raw: unknown): StudentClass | null {
 }
 
 export function tileStatus(p: ClassParticipant, now: number): ClassTileStatus {
+  if (!p.joined) return "invited"
   if (p.built) return "built"
   const seen = Date.parse(p.lastSeenAt)
   if (Number.isFinite(seen) && now - seen > CLASS_OFFLINE_MS) return "offline"
@@ -113,8 +117,34 @@ export async function currentClassId(client: ClassRpcClient): Promise<string | n
   return data && typeof data === "object" && typeof (data as { session_id?: unknown }).session_id === "string" ? (data as { session_id: string }).session_id : null
 }
 
-export async function startClass(client: ClassRpcClient, groupId: string | null = null): Promise<string> {
-  const { data, error } = await client.rpc("tlc_class_start", { p_group_id: groupId })
+/** Ученик, которого преподаватель может позвать на урок. */
+export interface TeachableStudent {
+  studentId: string
+  nickname: string
+  groupId: string | null
+  groupName: string | null
+}
+
+export function parseStudents(raw: unknown): TeachableStudent[] {
+  const result: TeachableStudent[] = []
+  for (const item of Array.isArray(raw) ? raw : []) {
+    if (!item || typeof item !== "object") continue
+    const s = item as Record<string, unknown>
+    if (typeof s.student_id !== "string") continue
+    result.push({ studentId: s.student_id, nickname: text(s.nickname) ?? "Ученик", groupId: text(s.group_id), groupName: text(s.group_name) })
+  }
+  return result
+}
+
+export async function loadStudents(client: ClassRpcClient): Promise<TeachableStudent[]> {
+  const { data, error } = await client.rpc("tlc_class_students")
+  if (error) throw error
+  return parseStudents(data)
+}
+
+/** Начать урок для выбранных учеников: у них загорится кнопка входа. Прежний урок преподавателя закрывается. */
+export async function startClassFor(client: ClassRpcClient, studentIds: string[]): Promise<string> {
+  const { data, error } = await client.rpc("tlc_class_start_for", { p_student_ids: studentIds })
   if (error) throw error
   const id = (data as { session_id?: unknown } | null)?.session_id
   if (typeof id !== "string") throw new Error("Не удалось начать урок.")
