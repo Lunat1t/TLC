@@ -13,6 +13,7 @@ import {
   isRoadmapCardCompleted,
   tierStepCost,
   type RoadmapCard,
+  rankDivision,
 } from "../src/lib/roadmap.ts"
 import { tokenSkills } from "../src/lib/map-kits.ts"
 import { pathProgress } from "../src/lib/rank-path.ts"
@@ -244,3 +245,25 @@ test("roadmap card cover comes from the same helper as the instruction catalog",
   // Карточка без инструкции обложки не имеет.
   assert.equal(getRoadmapCardCoverUrl({ ...card, instructionId: null, instructionSlug: null }), null)
 })
+
+test("ступени 1–3 делят очки перехода ранга на трети и не меняют сам ранг", () => {
+  const tiers = [
+    { rankName: "Железо", threshold: 0, stepCost: 12, tierConfigured: true },
+    { rankName: "Бронза", threshold: 12, stepCost: 27, tierConfigured: true },
+  ]
+  const label = (rank: number, points: number) => rankDivision(tiers, rank, points).rankLabel
+  assert.deepEqual([0, 3, 4, 7, 8, 11].map((p) => label(0, p)), ["Железо 1", "Железо 1", "Железо 2", "Железо 2", "Железо 3", "Железо 3"])
+  assert.deepEqual([12, 21, 30, 999].map((p) => label(1, p)), ["Бронза 1", "Бронза 2", "Бронза 3", "Бронза 3"])
+  assert.deepEqual(rankDivision(tiers, 0, 0).nextStep, { label: "Железо 2", points: 4 })
+  assert.deepEqual(rankDivision(tiers, 0, 9).nextStep, { label: "Бронза 1", points: 12 })
+  assert.equal(rankDivision(tiers, 1, 40).nextStep, null)
+  // Сохранённый ранг выше набранных очков: начинаем с первой ступени.
+  assert.equal(label(1, 0), "Бронза 1")
+})
+
+test("ступени на пустом ранге не растут", () => {
+  const tiers = [{ rankName: "Железо", threshold: 0, stepCost: 0, tierConfigured: false }]
+  assert.deepEqual(rankDivision(tiers, 0, 50), { division: 1, rankLabel: "Железо 1", nextStep: null })
+  assert.equal(computeKitRoadmapState("spike", []).rankLabel, "Железо 1")
+})
+

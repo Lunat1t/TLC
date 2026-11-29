@@ -92,7 +92,7 @@ export function RankPathDialog({
                     {tier.unlocked ? <Check size={16} strokeWidth={3} /> : <Lock size={14} />}
                   </span>
                 </span>
-                <strong>{tier.rankName}</strong>
+                <strong>{tier.current ? state.rankLabel : tier.rankName}</strong>
                 <span className="rank-path-status">{tierStatus(tier)}</span>
               </button>
             </li>
@@ -105,7 +105,10 @@ export function RankPathDialog({
 
       <footer className="rank-path-foot">
         <p aria-live="polite">
-          <strong>{chosen.rankName}.</strong>{" "}
+          <strong>{chosen.current ? state.rankLabel : chosen.rankName}.</strong>{" "}
+          {chosen.current && state.nextStep && state.nextStep.points > state.totalPoints
+            ? `До ступени «${state.nextStep.label}» осталось очков: ${state.nextStep.points - state.totalPoints}. `
+            : ""}
           {chosen.cards.length === 0
             ? "Роботы для этого ранга пока не добавлены."
             : chosen.unlocked

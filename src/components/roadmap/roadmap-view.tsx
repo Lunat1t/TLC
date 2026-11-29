@@ -287,11 +287,11 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
               type="button"
               className="rm-rank-button"
               title="Все ранги"
-              aria-label={`Ранг ${rankNames[state.unlockedRank]}. Все ранги`}
+              aria-label={`Ранг ${state.rankLabel}. Все ранги`}
               onClick={() => ranksDialog.current?.showModal()}
             >
               <RankIcon index={state.unlockedRank} size={40} />
-              <strong>{rankNames[state.unlockedRank]}</strong>
+              <strong>{state.rankLabel}</strong>
             </button>
 
             <div

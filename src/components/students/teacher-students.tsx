@@ -176,7 +176,7 @@ export function TeacherStudents() {
                       <div className="st-rank">
                         <RankIcon index={state.unlockedRank} size={32} />
                         <span>
-                          <strong>{state.tiers[state.unlockedRank].rankName}</strong>
+                          <strong>{state.rankLabel}</strong>
                           <small>{state.totalPoints} очк.</small>
                         </span>
                       </div>
