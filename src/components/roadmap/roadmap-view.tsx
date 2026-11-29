@@ -31,13 +31,12 @@ import { rankNames } from "@/lib/student-level"
 import { RankIcon } from "./rank-icon"
 import { RankPathDialog } from "./rank-path"
 import { SKILL_MARKS, SkillMark } from "./skill-mark"
+import { InstructionCardFace } from "@/components/instructions/instruction-card-face"
+import { cardCode } from "@/lib/instructions/card-cover"
 import { createClient } from "@/utils/supabase/client"
+import "@/app/instructions/instructions.css"
+import "@/components/instructions/instruction-catalog-admin.css"
 import "./roadmap.css"
-
-// Номер набора вида «(0132)» нужен только в деталях карточки.
-function shortCardTitle(title: string): string {
-  return title.replace(/\s*\(\d+\)\s*$/, "") || title
-}
 
 export function RoadmapView({ initialKit }: { initialKit?: string }) {
   const router = useRouter()
@@ -404,18 +403,18 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
                       )}
                     </div>
 
-                    <div className="rm-cards-grid">
+                    <div className="instruction-grid instruction-grid--spike">
                       {tier.cards.map((card) => {
                         const cardProgress = payload?.progress[card.id]
                         const completed = isRoadmapCardCompleted(card, cardProgress)
-                        const coverUrl = getRoadmapCardCoverUrl(card)
                         const selected = selectedCardId === card.id
                         const locked = tierLocked
+                        const code = cardCode({ title: card.title, slug: card.instructionSlug ?? "" })
                         return (
                           <button
                             key={card.id}
                             type="button"
-                            className={`rm-card${completed ? " is-completed" : ""}${locked ? " is-locked" : ""}${selected ? " is-selected" : ""}`}
+                            className={`instruction-card rm-pick${completed ? " is-completed" : ""}${locked ? " is-locked" : ""}${selected ? " is-selected" : ""}`}
                             onClick={() => setSelectedCardId(selected ? null : card.id)}
                             aria-pressed={selected}
                           >
@@ -429,46 +428,46 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
                               </span>
                             )}
 
-                            <div className="rm-card-cover">
-                              {coverUrl ? (
-                                <img src={coverUrl} alt="" loading="lazy" decoding="async" />
-                              ) : (
-                                <Wrench size={32} aria-hidden="true" />
-                              )}
-                            </div>
-
-                            <h3 className="rm-card-name">{shortCardTitle(card.title)}</h3>
-
-                            <div className="rm-card-chips">
-                              {tokenSkills.map((skill) => {
-                                const pts =
-                                  skill.id === "mechanics"
-                                    ? card.mechanicsPoints
-                                    : skill.id === "logic"
-                                      ? card.logicPoints
-                                      : card.creativityPoints
-                                if (pts <= 0) return null
-                                const done =
-                                  skill.id === "mechanics"
-                                    ? cardProgress?.mechanicsDone
-                                    : skill.id === "logic"
-                                      ? cardProgress?.logicDone
-                                      : cardProgress?.creativityDone
-                                return (
-                                  <span
-                                    key={skill.id}
-                                    className={`rm-chip${done ? " is-done" : ""}`}
-                                    role="img"
-                                    aria-label={`${skill.label}: ${pts}${done ? ", зачтено" : ""}`}
-                                    title={skill.label}
-                                  >
-                                    <SkillMark id={skill.id} />
-                                    {pts}
-                                    {done && <Check size={12} aria-hidden="true" />}
+                            <InstructionCardFace
+                              title={card.title}
+                              kit={card.kit}
+                              coverUrl={getRoadmapCardCoverUrl(card)}
+                              meta={
+                                <>
+                                  <strong>{code ? "№ " + code : ""}</strong>
+                                  <span className="rm-card-chips">
+                                    {tokenSkills.map((skill) => {
+                                      const pts =
+                                        skill.id === "mechanics"
+                                          ? card.mechanicsPoints
+                                          : skill.id === "logic"
+                                            ? card.logicPoints
+                                            : card.creativityPoints
+                                      if (pts <= 0) return null
+                                      const done =
+                                        skill.id === "mechanics"
+                                          ? cardProgress?.mechanicsDone
+                                          : skill.id === "logic"
+                                            ? cardProgress?.logicDone
+                                            : cardProgress?.creativityDone
+                                      return (
+                                        <span
+                                          key={skill.id}
+                                          className={`rm-chip${done ? " is-done" : ""}`}
+                                          role="img"
+                                          aria-label={`${skill.label}: ${pts}${done ? ", зачтено" : ""}`}
+                                          title={skill.label}
+                                        >
+                                          <SkillMark id={skill.id} />
+                                          {pts}
+                                          {done && <Check size={12} aria-hidden="true" />}
+                                        </span>
+                                      )
+                                    })}
                                   </span>
-                                )
-                              })}
-                            </div>
+                                </>
+                              }
+                            />
                           </button>
                         )
                       })}

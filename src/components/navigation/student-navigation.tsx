@@ -99,6 +99,7 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
   const extraPages = getExtraNavPages({
     role: access.role,
     canPublish: access.canPublish,
+    canPublishCatalog: access.canPublishCatalog,
     isAdmin: access.isAdmin,
     canManageSchool: access.canManageSchool,
   })

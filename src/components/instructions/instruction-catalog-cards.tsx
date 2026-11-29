@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import { useAccess } from "@/components/auth/access-provider"
 import { driveDownloadPath } from "@/lib/instructions/drive-links"
 import { cardCode, catalogCoverUrl } from "@/lib/instructions/card-cover"
+import { InstructionCardFace } from "./instruction-card-face"
 import type { CatalogCard } from "@/lib/instructions/types"
 import "./instruction-catalog-admin.css"
 
@@ -30,7 +31,7 @@ type CatalogProps = {
 
 export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCount, previewOnly = false }: CatalogProps) {
   const router = useRouter()
-  const { canPublish, ready } = useAccess()
+  const { canPublishCatalog, ready } = useAccess()
   const [cards, setCards] = useState(items)
   const [cursor, setCursor] = useState(nextCursor)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -127,17 +128,14 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
       {cards.map((item, index) => {
         const coverUrl = catalogCoverUrl(item)
         const code = cardCode(item)
-        const content = <>
-          <div className="instruction-cover">
-            <div className="instruction-cover-placeholder" aria-hidden="true">
-              <span className="instruction-cover-placeholder-icon">◈</span>
-              <span>{item.kit === "spike" ? "SPIKE Prime" : "LEGO EV3"}</span>
-            </div>
-            {coverUrl && <img src={coverUrl} alt="" width={720} height={480} loading={index < 2 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" onError={(event) => { event.currentTarget.style.display = "none" }} />}
-          </div>
-          <h2 className="instruction-card-title">{item.title}</h2>
-          <div className="instruction-card-meta"><strong>{code ? "№ " + code : item.kit === "spike" ? "SPIKE Prime" : "LEGO EV3"}</strong><span>{item.hasPdf ? "PDF" : "Сборка"}</span></div>
-        </>
+        const content = <InstructionCardFace
+          title={item.title}
+          kit={item.kit}
+          coverUrl={coverUrl}
+          eager={index < 2}
+          priority={index === 0}
+          meta={<><strong>{code ? "№ " + code : item.kit === "spike" ? "SPIKE Prime" : "LEGO EV3"}</strong><span>{item.hasPdf ? "PDF" : "Сборка"}</span></>}
+        />
         return <div className="instruction-admin-shell" key={item.id}>
           <button type="button" className="instruction-card" onClick={() => { setError(""); setSelected(item) }} aria-label={`Открыть инструкцию: ${item.title}`}>
             {content}
@@ -172,7 +170,7 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
                 : downloadUrl
                   ? <><a href={`/instructions/${selected.slug}/read`}>Читать инструкцию</a><a href={downloadUrl} rel="noreferrer" referrerPolicy="no-referrer">Скачать PDF</a></>
                   : <button type="button" disabled>PDF недоступен</button>}
-              {ready && canPublish && <button type="button" className="instruction-card-edit-action" onClick={() => void editCard(selected.id)} disabled={loadingId === selected.id}>
+              {ready && canPublishCatalog && <button type="button" className="instruction-card-edit-action" onClick={() => void editCard(selected.id)} disabled={loadingId === selected.id}>
                 {loadingId === selected.id ? "Открываю…" : "Изменить"}
               </button>}
             </div>

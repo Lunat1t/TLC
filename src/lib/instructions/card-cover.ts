@@ -1,6 +1,6 @@
-import type { CatalogCard } from "./types"
-import { EV3_COVER_CODES } from "./ev3-cover-codes"
-import { SPIKE_COVER_CODES } from "./spike-cover-codes"
+import type { CatalogCard } from "./types.ts"
+import { EV3_COVER_CODES } from "./ev3-cover-codes.ts"
+import { SPIKE_COVER_CODES } from "./spike-cover-codes.ts"
 
 type CoverSource = Pick<CatalogCard, "id" | "slug" | "title" | "kit" | "coverAssetId" | "hasPdf">
 

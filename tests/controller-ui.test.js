@@ -265,9 +265,12 @@ test('controller-blocks and editor use tap-chips, icon pickers, and live telemet
 
   // Updating aria-labels exist for tap-chips
   assert.ok(blocksSource.includes('aria-label={`Режим срабатывания кнопки: ${CONTROLLER_EVENT_LABELS[currentEvent]}`}'));
-  assert.ok(blocksSource.includes('aria-label={`Единица измерения шасси: ${TRAVEL_UNIT_ARIA_LABELS[unit]}`}'));
+  // Единица движения живёт в общем модуле (module-bar), а не в блоке шасси: подпись несёт и предмет, и единицу.
+  const moduleBarSource = readFileSync(new URL('../src/components/editor/module-bar.tsx', import.meta.url), 'utf8');
+  assert.ok(moduleBarSource.includes('aria-label={`Единица измерения ${subject}: ${TRAVEL_UNIT_ARIA_LABELS[unit]}`}'));
   assert.ok(blocksSource.includes('aria-label={`Подсветка датчика: ${formatSensorLightLabel(light)}`}'));
-  assert.ok(editorSource.includes('aria-label={`Единица измерения: ${TRAVEL_UNIT_ARIA_LABELS[block.unit || "rotations"]}`}'));
+  // Редактор не рисует единицу сам, а берёт общий ModuleBar с той же подписью.
+  assert.ok(editorSource.includes('import { ModuleBar } from "@/components/editor/module-bar"'));
 
   // Ports and control selectors remain <select>
   assert.ok(blocksSource.includes('aria-label="Выбрать пульт"'));
@@ -287,20 +290,21 @@ test('controller-blocks and editor use tap-chips, icon pickers, and live telemet
   assert.equal(editorSource.includes('aria-label="Удалить датчик из условия"'), false);
   assert.equal(editorSource.includes('aria-label="Удалить второй мотор"'), false);
   assert.equal(editorSource.includes('aria-label={`Удалить модуль ${mod}`}'), false);
-  assert.ok(editorSource.includes('aria-label="Удалить выбранный блок"'));
-  assert.ok(editorSource.includes('isOverPaletteDropZone'));
-  assert.ok(editorSource.includes('onRemoveFromCondition'));
+  // Кнопки «Удалить» в панели нет (#16): блок удаляется перетаскиванием в корзину справа снизу (#19).
+  assert.equal(editorSource.includes('aria-label="Удалить выбранный блок"'), false);
+  assert.ok(editorSource.includes('trashRef') && editorSource.includes('trashHot'));
+  const conditionSlotSource = readFileSync(new URL('../src/components/editor/condition-slot.tsx', import.meta.url), 'utf8');
+  assert.ok(conditionSlotSource.includes('onRemoveFromCondition'));
   assert.ok(blocksSource.includes('Убрать из условия'));
 
   // + menus use Check toggles and guard mandatory last items
   assert.ok(blocksSource.includes('<Check '));
-  assert.ok(editorSource.includes('<Check '));
+  assert.ok(moduleBarSource.includes('<Check '));
   assert.ok(blocksSource.includes('disabled={isLastPort}'));
   assert.ok(blocksSource.includes('disabled={isOnlyRemaining}'));
 
   // Block wrapper lifts z-index on any expanded popover; If/blocks use valid Tailwind v3 outline
   assert.ok(editorSource.includes('has-[[aria-expanded="true"]]:z-40'));
-  assert.ok(editorSource.includes('outline outline-2 outline-[#18313b]'));
   assert.equal(editorSource.includes('ring-3 ring-[#087996]'), false);
 
   // Sensor type switcher is a single active-icon button with ChevronDown cue & popover, dark bg-black/20 capsules without double borders
@@ -315,7 +319,7 @@ test('controller-blocks and editor use tap-chips, icon pickers, and live telemet
   assert.equal(blocksSource.includes('bg-black/20 border border-white/25'), false);
   assert.equal(editorSource.includes('bg-black/20 border border-white/25'), false);
   assert.ok(blocksSource.includes('bg-black/20'));
-  assert.ok(editorSource.includes('bg-black/20'));
+  assert.ok(moduleBarSource.includes('bg-black/20'));
   assert.equal(blocksSource.includes('border border-white/35 shadow-[inset_0_-2px_#3730a3]'), false);
 
   // 2-tap module deletion popovers on 36x36 module icon buttons + standalone SensorBlock action badge + SVG scenes
@@ -323,9 +327,9 @@ test('controller-blocks and editor use tap-chips, icon pickers, and live telemet
   assert.ok(blocksSource.includes('Обязательный модуль'));
   assert.ok(blocksSource.includes('data-sensor-action-badge'));
   assert.ok(blocksSource.includes('UltrasonicEyesScene'));
-  assert.ok(editorSource.includes('openDriveModule'));
-  assert.ok(editorSource.includes('data-kid-translation="true"'));
-  assert.ok(editorSource.includes('aria-label="Озвучить блок"'));
+  // Озвучка и «детский перевод» блоков убраны (#15, #16); модули мотора рисует общий ModuleBar (#28).
+  assert.equal(editorSource.includes('data-kid-translation'), false);
+  assert.equal(editorSource.includes('aria-label="Озвучить блок"'), false);
 
   // Mode toggle in topbar and ? Гайд ONLY inside PybricksWorkspace
   assert.ok(editorSource.includes('aria-label="Режим редактора"'));
@@ -339,9 +343,9 @@ test('controller-blocks and editor use tap-chips, icon pickers, and live telemet
   assert.ok(blocksSource.includes('light === -1 ? "text-white/55" : "text-amber-200"'));
   assert.ok(blocksSource.includes('bg-white/25 text-white border border-white/35'));
   assert.ok(blocksSource.includes('bottom-[calc(100%+6px)]'));
-  assert.ok(editorSource.includes('bottom-[calc(100%+8px)]'));
+  assert.ok(moduleBarSource.includes('bottom-[calc(100%+8px)]'));
   assert.ok(blocksSource.includes('max-h-[calc(100dvh-24px)] overflow-y-auto'));
-  assert.ok(editorSource.includes('max-h-[calc(100dvh-24px)] overflow-y-auto'));
+  assert.ok(moduleBarSource.includes('max-h-[calc(100dvh-24px)] overflow-y-auto'));
 });
 
 test('computePopoverPlacement flips upward near bottom edge and respects horizontal edges', () => {

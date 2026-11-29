@@ -64,10 +64,11 @@ export function isNavPathActive(currentPath: string, targetPath: string): boolea
 export function getExtraNavPages(access: {
   role: string | null
   canPublish: boolean
+  canPublishCatalog?: boolean
   isAdmin?: boolean
   canManageSchool?: boolean
 }): NavItem[] {
-  const { role, canPublish, canManageSchool } = access
+  const { role, canPublish, canPublishCatalog = false, canManageSchool } = access
   const items: NavItem[] = []
   if (role === "student" || role === "teacher") {
     items.push({ path: "/instructions", label: "Инструкции", iconKey: "instructions" })
@@ -85,19 +86,19 @@ export function getExtraNavPages(access: {
       iconKey: "school",
     })
   }
+  if (canPublishCatalog) {
+    items.push({
+      path: "/admin/instructions/drive",
+      label: "Добавить инструкцию",
+      iconKey: "add-instruction",
+    })
+  }
   if (canPublish) {
-    items.push(
-      {
-        path: "/admin/instructions/drive",
-        label: "Добавить инструкцию",
-        iconKey: "add-instruction",
-      },
-      {
-        path: "/teacher/roadmap",
-        label: "Настроить роадмап",
-        iconKey: "roadmap-admin",
-      }
-    )
+    items.push({
+      path: "/teacher/roadmap",
+      label: "Настроить роадмап",
+      iconKey: "roadmap-admin",
+    })
   }
   return items
 }

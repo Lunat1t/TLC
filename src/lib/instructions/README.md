@@ -14,7 +14,7 @@ This package provides catalog reads, access checks, upload validation, Drive ope
 
 ## Invariants
 
-- `requireAdmin`, `requireCurrentDevice` and `requireInstructionPublisher` require the corresponding RPC to return `true`. A rejected device generation returns `409 stale_device`. An RPC error returns `503 dependency_unavailable`. [access.ts](./access.ts)
+- `requireAdmin`, `requireCurrentDevice` and `requireInstructionPublisher` require the corresponding RPC to return `true`; the publisher check calls `can_publish_to_catalog` (admin or a teacher with an active Pro subscription), while `can_publish_instruction` still covers reading and roadmap checks. A rejected device generation returns `409 stale_device`. An RPC error returns `503 dependency_unavailable`. [access.ts](./access.ts)
 - `listCatalog` trims search to 100 characters and emits up to 20 cards per page. Its base64url cursor carries a publication timestamp and a UUID. `asKit` accepts `spike` or `ev3`. [catalog.ts](./catalog.ts) · [validation.ts](./validation.ts)
 - `validateUpload` accepts nonempty PNG, JPEG, WebP and SVG images up to 8 MiB and PDFs up to 100,000,000 bytes. `validatePublish` requires title, summary, kit, explicit rights attestation and material. [validation.ts](./validation.ts)
 - `listConfiguredPdfs` reports depth and count truncation, with a maximum depth of four below the configured folder and a maximum of 500 returned PDFs. `configuredPdf` accepts a listed PDF with a positive declared size up to 100,000,000 bytes. `ownedUploadPdf` also requires the matching `tlcUploadId` property. `verifyPdfSignature` requires a five-byte partial response beginning with `%PDF-`. [google-drive.ts](./google-drive.ts)
