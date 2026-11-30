@@ -6,7 +6,6 @@ export type NavIconKey =
   | "instructions"
   | "billing"
   | "school"
-  | "lesson"
   | "students"
 
 export interface NavItem {
@@ -29,7 +28,6 @@ const TRANSITION_ROUTE_ORDER: readonly string[] = [
   "/billing",
   "/join",
   "/teacher/school",
-  "/teacher/lesson",
   "/teacher/students",
   "/teacher/roadmap",
   "/admin/instructions/drive",
@@ -79,7 +77,6 @@ export function getExtraNavPages(access: {
   }
   if (canManageSchool) {
     items.push(
-      { path: "/teacher/lesson", label: "Урок", iconKey: "lesson" },
       { path: "/teacher/students", label: "Ученики", iconKey: "students" }
     )
   }

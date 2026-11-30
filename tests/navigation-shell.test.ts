@@ -52,7 +52,7 @@ test('plus menu filters extra pages by role and permissions', () => {
   )
   assert.deepEqual(
     getExtraNavPages({ role: 'teacher', canPublish: true, canManageSchool: true }).map((p) => p.path),
-    ['/instructions', '/billing', '/teacher/school', '/teacher/lesson', '/teacher/students']
+    ['/instructions', '/billing', '/teacher/school', '/teacher/students']
   )
   assert.deepEqual(
     getExtraNavPages({ role: 'parent', canPublish: false }).map((p) => p.path),
@@ -66,7 +66,6 @@ test('plus menu filters extra pages by role and permissions', () => {
     getExtraNavPages({ role: 'parent', canPublish: true, canManageSchool: true }).map((p) => [p.path, p.label]),
     [
       ['/teacher/school', 'Школа и коды'],
-      ['/teacher/lesson', 'Урок'],
       ['/teacher/students', 'Ученики'],
     ]
   )
