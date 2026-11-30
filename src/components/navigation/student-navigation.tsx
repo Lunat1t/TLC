@@ -98,6 +98,7 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
     role: access.role,
     canPublish: access.canPublish,
     canManageSchool: access.canManageSchool,
+    guest: !access.userId,
   })
 
   const nickname = access.profile?.nickname || "Аккаунт"

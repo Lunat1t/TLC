@@ -2,7 +2,7 @@
 
 ## Overview
 
-Renders the published instruction catalog with kit, text and cursor filters.
+Renders the published instruction catalog with kit, text and cursor filters. Guests (not signed in) and Free accounts see the catalog in preview mode: titles, numbers and covers, without reading or downloading PDFs.
 
 ## Interface
 

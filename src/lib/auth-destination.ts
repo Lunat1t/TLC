@@ -74,7 +74,8 @@ export function classifyMiddlewareRoute(path: string, search = ""): MiddlewareRo
 
 export function getAnonymousRedirect(path: string, search = ""): string | null {
   const { authRequiredPage } = classifyMiddlewareRoute(path, search)
-  if (!authRequiredPage) return null
+  // Каталог инструкций открыт гостю для просмотра; страницы отдельных инструкций остаются закрытыми.
+  if (!authRequiredPage || path === "/instructions") return null
   const next = search ? `${path}${search.startsWith("?") ? search : `?${search}`}` : path
   return `/login?${new URLSearchParams({ next })}`
 }

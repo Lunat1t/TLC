@@ -64,11 +64,6 @@ export async function requireInstructionPublisher() {
 
 import { isMissingBillingMigrationError, parseEntitlementsPayload } from "@/lib/billing/entitlements"
 
-/** Каталог (названия, номера, обложки) открыт любому вошедшему, в том числе без подписки (тариф Free). PDF остаются под requireLearningAccess. */
-export async function requireCatalogViewer() {
-  return verifiedUser()
-}
-
 export async function requireLearningAccess() {
   const { client, user } = await verifiedUser()
   const { data, error } = await client.rpc("get_effective_entitlements")
