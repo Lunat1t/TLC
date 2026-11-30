@@ -27,24 +27,16 @@
 .class-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--bs-line); background: var(--bs-card); color: var(--bs-text); font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
 .class-pick.is-picked { background: var(--bs-reward); color: var(--bs-on-reward); border-color: var(--bs-lip-reward); }
 .class-tile.is-invited { opacity: .8; border-style: dashed; }
-/* Кнопка урока в правом нижнем «язычке» рамки. Позиция и фон язычка — от .studio-create-dock.
-   z-index ниже окон страниц (1000), чтобы язычок не лежал поверх открытого диалога. */
-.studio-create-dock.class-dock { left: auto; right: calc(var(--frame-x, 10px) + 28px); transform: none; z-index: 900; }
-/* Место под язычок, чтобы он не закрывал конец страницы и кнопку «Вперёд» в читалке. */
-.os-content:has(> .class-dock) .workshop-section-body > main:not(.pdf-reader)::after { content: ""; display: block; flex: none; height: 76px; grid-column: 1 / -1; }
-.os-content:has(> .class-dock) .pdf-reader:not(.is-fullscreen) .pdf-footer { padding-right: 250px; }
-.os-content:has(.pdf-reader.is-fullscreen) > .class-dock { display: none; }
-.class-dock-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 16px; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; background: var(--bs-card); color: var(--bs-text); box-shadow: 0 4px 0 var(--bs-cover-deep); }
-.class-dock-btn:focus-visible { outline: 3px solid var(--bs-text); outline-offset: 2px; }
-.class-dock-btn.is-idle { background: var(--bs-tint); color: var(--bs-muted); box-shadow: 0 4px 0 var(--bs-lip); cursor: default; }
-.class-dock-btn.is-lit, .class-dock-btn.is-teacher { background: var(--bs-action); color: var(--bs-on-action); box-shadow: 0 4px 0 var(--bs-lip-action); }
-.class-dock-btn.is-joined { background: var(--bs-leaf); color: var(--bs-text); }
+.class-live { display: grid; gap: 12px; padding: 14px; border-radius: 18px; border: 1px solid var(--bs-line); background: var(--bs-card); color: var(--bs-text); }
+.class-live .class-toolbar { margin-bottom: 0; }
+/* Сообщение ученику об уроке: сверху по центру, чтобы не закрывать кнопки читалки внизу. */
+.class-invite { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 900; display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 24px); padding: 10px 12px 10px 16px; border-radius: 18px; background: var(--bs-card); color: var(--bs-text); border: 1px solid var(--bs-line); box-shadow: 0 4px 0 var(--bs-lip-action); }
+.class-invite-text { display: grid; min-width: 0; }
+.class-invite-text span { color: var(--bs-muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
-  .class-dock-btn.is-lit { animation: class-glow 1.6s ease-in-out infinite; }
+  .class-invite { animation: class-invite-in .25s ease-out; }
 }
-@keyframes class-glow { 0%, 100% { box-shadow: 0 4px 0 var(--bs-lip-action), 0 0 0 0 rgba(245, 154, 59, 0); } 50% { box-shadow: 0 4px 0 var(--bs-lip-action), 0 0 0 7px rgba(245, 154, 59, .5); } }
+@keyframes class-invite-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (max-width: 720px) {
-  .class-dock-label { display: none; }
-  .class-dock-btn { padding: 0 12px; }
-  .os-content:has(> .class-dock) .pdf-reader:not(.is-fullscreen) .pdf-footer { padding-right: 104px; }
+  .class-invite { gap: 8px; padding-left: 12px; }
 }

@@ -16,7 +16,7 @@ import {
 } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { useRouteWarmup } from "@/components/auth/app-startup"
-import { ClassDock } from "@/components/class/class-dock"
+import { LessonInvite } from "@/components/class/lesson-invite"
 import { useAccountWorkspace } from "@/components/lab/account-workspace"
 import { useWorkspaceSettings } from "@/components/lab/workspace-settings"
 import { signOutFromSupabase } from "@/lib/auth"
@@ -339,7 +339,7 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
           ) : (
             children
           )}
-          {appPage && <ClassDock />}
+          {appPage && access.role === "student" && <LessonInvite />}
         </div>
       </div>
     </NavigationTransitionContext.Provider>

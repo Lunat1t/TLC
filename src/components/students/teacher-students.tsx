@@ -8,7 +8,8 @@ import { SubscriptionGate } from "@/components/billing/subscription-gate"
 import { rankNames } from "@/lib/student-level"
 import { RankIcon } from "@/components/roadmap/rank-icon"
 import { SkillMark } from "@/components/roadmap/skill-mark"
-import { loadStudents, setSkill, type ClassRpcClient, type ClassSkill, type TeachableStudent } from "@/lib/class-session"
+import { LessonBoard } from "@/components/class/lesson-board"
+import { currentClassId, isMissingClassMigration, loadStudents, setSkill, startClassFor, type ClassRpcClient, type ClassSkill, type TeachableStudent } from "@/lib/class-session"
 import { mapKits, tokenSkills } from "@/lib/map-kits"
 import { computeKitRoadmapState, getRoadmapCardCoverUrl, type RoadmapCard, type RoadmapKitId } from "@/lib/roadmap"
 import { mapRpcCard } from "@/lib/roadmap-client"
@@ -33,6 +34,10 @@ export function TeacherStudents() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  // Урок: кто отмечен, идёт ли урок сейчас и включены ли уроки в базе.
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [sessionId, setSessionId] = useState<string | null>(null)
+  const [lessonsOff, setLessonsOff] = useState(false)
 
   useEffect(() => {
     if (!ready || allowed || accessError) return
@@ -49,6 +54,13 @@ export function TeacherStudents() {
       setCards(Array.isArray(raw) ? raw.map(mapRpcCard).filter((c): c is RoadmapCard => c !== null) : [])
       setStudents(list)
       setRecords(await loadStudentRecords(client, list.map((s) => s.studentId)))
+      try {
+        setSessionId(await currentClassId(client))
+        setLessonsOff(false)
+      } catch (cause) {
+        // Без функций урока в базе страница остаётся списком учеников.
+        if (isMissingClassMigration(cause as { code?: string; message?: string })) setLessonsOff(true)
+      }
     } catch (cause) {
       setError(
         (cause as { code?: string })?.code === "42501"
@@ -91,6 +103,29 @@ export function TeacherStudents() {
     } finally {
       setBusy(false)
     }
+  }
+
+  async function startLesson() {
+    setBusy(true)
+    setError("")
+    try {
+      setSessionId(await startClassFor(client, [...picked]))
+      setPicked(new Set())
+      setOpenId(null)
+    } catch {
+      setError("Не удалось начать урок.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function togglePick(id: string) {
+    setPicked((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   }
 
   const visible = useMemo(() => {
@@ -152,7 +187,23 @@ export function TeacherStudents() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+          {!sessionId && !lessonsOff && students.length > 0 && (
+            <>
+              <button
+                type="button"
+                className="rm-btn-secondary"
+                onClick={() => setPicked(picked.size === visible.length ? new Set() : new Set(visible.map((s) => s.studentId)))}
+              >
+                {picked.size === visible.length && visible.length > 0 ? "Снять выбор" : "Выбрать всех"}
+              </button>
+              <button type="button" className="rm-btn-primary" disabled={busy || picked.size === 0} onClick={() => void startLesson()}>
+                {picked.size === 0 ? "Начать урок" : `Начать урок · ${picked.size}`}
+              </button>
+            </>
+          )}
         </div>
+
+        {sessionId && !lessonsOff && <LessonBoard client={client} sessionId={sessionId} onEnded={() => setSessionId(null)} />}
 
         {error && <div className="rm-banner is-error" role="alert">{error}</div>}
 
@@ -168,6 +219,15 @@ export function TeacherStudents() {
             return (
               <section key={student.studentId} className="rm-admin-tier" aria-label={student.nickname}>
                 <div className="st-row">
+                  {!sessionId && !lessonsOff && (
+                    <input
+                      type="checkbox"
+                      className="st-pick"
+                      aria-label={`На урок: ${student.nickname}`}
+                      checked={picked.has(student.studentId)}
+                      onChange={() => togglePick(student.studentId)}
+                    />
+                  )}
                   <div className="st-name">
                     <strong>{student.nickname}</strong>
                     {student.groupName && <small>{student.groupName}</small>}

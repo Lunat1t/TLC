@@ -11,3 +11,4 @@
 .st-skills > span { display: inline-flex; align-items: center; gap: 5px; }
 .st-failed { margin: 0; font-size: 14px; }
 @media (max-width: 900px) { .st-skill-name { display: none; } }
+.st-pick { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--bs-action); cursor: pointer; }

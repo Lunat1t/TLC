@@ -2,11 +2,12 @@
 
 ## Overview
 
-Страница преподавателя `/teacher/students`: все его ученики, их ранги и очки навыков по выбранному набору, зачёты за собранных роботов.
+Страница преподавателя `/teacher/students`: все его ученики, их ранги и очки навыков по выбранному набору, зачёты за собранных роботов. Здесь же начинают урок: отмечают учеников флажками и нажимают «Начать урок»; пока урок идёт, над списком видна его сетка ([класс](../class/README.md)).
 
 ## Interface
 
 - `TeacherStudents` — список с поиском и выбором набора; кнопка «Зачёт» раскрывает роботов карты с кнопками навыков. `teacher-students.tsx`
+- Флажки выбора и «Начать урок» показываются, когда урока нет и в базе есть функции урока; иначе страница остаётся списком.
 - Загрузка прогресса — [teacher-students.ts](../../lib/teacher-students.ts).
 
 ## Invariants
@@ -17,7 +18,7 @@
 
 ## Side Effects
 
-- RPC `tlc_roadmap_admin_catalog`, `tlc_class_students`, `tlc_roadmap_student_progress` (по запросу на ученика, пачками), `tlc_roadmap_set_student_skill`.
+- RPC `tlc_roadmap_admin_catalog`, `tlc_class_students`, `tlc_roadmap_student_progress` (по запросу на ученика, пачками), `tlc_roadmap_set_student_skill`, `tlc_class_current`, `tlc_class_start_for` (вместе с `tlc_class_*` из сетки урока).
 
 ## Verification
 
