@@ -61,10 +61,13 @@ export function getExtraNavPages(access: {
   role: string | null
   canPublish: boolean
   canManageSchool?: boolean
+  /** Не вошёл в аккаунт: каталог инструкций открыт для просмотра. */
+  guest?: boolean
 }): NavItem[] {
-  const { role, canPublish, canManageSchool } = access
+  const { role, canPublish, canManageSchool, guest } = access
   const member = role === "student" || role === "teacher"
   const items: NavItem[] = []
+  if (guest && !role) items.push({ path: "/instructions", label: "Инструкции", iconKey: "instructions" })
   if (member) {
     items.push(
       { path: "/instructions", label: "Инструкции", iconKey: "instructions" },

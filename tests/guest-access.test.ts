@@ -40,7 +40,8 @@ test("прежний адрес рабочего стола ведёт на ро
 
 test("middleware gate still redirects anonymous visitors on protected routes to /login", () => {
   assert.equal(getAnonymousRedirect("/map"), "/login?next=%2Fmap")
-  assert.equal(getAnonymousRedirect("/instructions"), "/login?next=%2Finstructions")
+  // Каталог открыт гостю по решению владельца (30 ноября 2026); PDF и страницы инструкций закрыты.
+  assert.equal(getAnonymousRedirect("/instructions"), null)
   assert.equal(getAnonymousRedirect("/instructions/abc", "?tab=2"), "/login?next=%2Finstructions%2Fabc%3Ftab%3D2")
   assert.equal(getAnonymousRedirect("/teacher/roadmap"), "/login?next=%2Fteacher%2Froadmap")
   assert.equal(getAnonymousRedirect("/teacher/students"), "/login?next=%2Fteacher%2Fstudents")

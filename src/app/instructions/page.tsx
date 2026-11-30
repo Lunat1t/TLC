@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { SubscriptionGate } from "@/components/billing/subscription-gate"
 import { InstructionCatalogCards } from "@/components/instructions/instruction-catalog-cards"
 import { getServerEntitlements } from "@/lib/billing/server"
 import { catalogView } from "@/lib/instructions/catalog-view"
@@ -13,14 +12,6 @@ export default async function InstructionsPage({
 }) {
   const { userId, entitlements } = await getServerEntitlements()
   const view = catalogView(userId, entitlements.canAccessLearning)
-  if (view === "login") {
-    return (
-      <main className="instruction-page">
-        <SubscriptionGate userId={userId} nextPath="/instructions" />
-      </main>
-    )
-  }
-
   const params = await searchParams
   let result: Awaited<ReturnType<typeof listCatalog>> = { items: [], nextCursor: null, totalCount: null }
   let error = false
@@ -58,8 +49,17 @@ export default async function InstructionsPage({
       </form>
       {view === "preview" && (
         <p role="status" className="instruction-message">
-          Бесплатный просмотр каталога. Чтобы читать инструкции и скачивать PDF, <Link href="/billing">оформите подписку</Link> или{" "}
-          <Link href="/join">введите код школы</Link>.
+          {userId ? (
+            <>
+              Бесплатный просмотр каталога. Чтобы читать инструкции и скачивать PDF, <Link href="/billing">оформите подписку</Link> или{" "}
+              <Link href="/join">введите код школы</Link>.
+            </>
+          ) : (
+            <>
+              Бесплатный просмотр каталога. Чтобы читать инструкции и скачивать PDF, <Link href="/login?next=/instructions">войдите</Link> или{" "}
+              <Link href="/register">зарегистрируйтесь</Link>.
+            </>
+          )}
         </p>
       )}
       {error && (
@@ -79,6 +79,7 @@ export default async function InstructionsPage({
         query={q}
         totalCount={result.totalCount}
         previewOnly={view === "preview"}
+        guest={!userId}
       />
     </main>
   )

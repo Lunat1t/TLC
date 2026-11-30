@@ -29,9 +29,11 @@ type CatalogProps = {
   totalCount: number | null
   /** Тариф Free: карточки видны, но читать и скачивать PDF нельзя. */
   previewOnly?: boolean
+  /** Не вошёл в аккаунт: вместо тарифа предлагаем войти или зарегистрироваться. */
+  guest?: boolean
 }
 
-export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCount, previewOnly = false }: CatalogProps) {
+export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCount, previewOnly = false, guest = false }: CatalogProps) {
   const router = useRouter()
   const { canPublishCatalog, ready } = useAccess()
   const [cards, setCards] = useState(items)
@@ -171,7 +173,9 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
             <h2 id="instruction-card-dialog-title">{selected.title}</h2>
             {error && <p className="instruction-admin-error" role="alert">{error}</p>}
             <div className="instruction-card-dialog-actions">
-              {previewOnly
+              {previewOnly && guest
+                ? <><a href="/login?next=/instructions">Войти</a><a href="/register">Регистрация</a></>
+                : previewOnly
                 ? <><a href="/billing">Оформить подписку</a><a href="/join">У меня есть код школы</a></>
                 : downloadUrl
                   ? <><a href={`/instructions/${selected.slug}/read`}>Читать инструкцию</a><a href={downloadUrl} rel="noreferrer" referrerPolicy="no-referrer">Скачать PDF</a></>
