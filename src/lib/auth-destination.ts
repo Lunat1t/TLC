@@ -1,5 +1,6 @@
-/** Главная вместо прежнего рабочего стола: роадмап; гостю он закрыт, поэтому проекты. */
-export function homePath(userId: string | null | undefined) {
+/** Главная вместо прежнего рабочего стола: роадмап ученика, ученики преподавателя; гостю закрыто, поэтому проекты. */
+export function homePath(userId: string | null | undefined, role?: string | null) {
+  if (userId && role === "teacher") return "/teacher/students"
   return userId ? "/map" : "/projects"
 }
 

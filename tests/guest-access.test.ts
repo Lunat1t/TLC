@@ -34,6 +34,9 @@ test("middleware gate allows anonymous visitors on /dashboard and /editor withou
 
 test("прежний адрес рабочего стола ведёт на роадмап, а гостя в проекты", () => {
   assert.equal(homePath("user-1"), "/map")
+  assert.equal(homePath("user-1", "student"), "/map")
+  assert.equal(homePath("user-1", "teacher"), "/teacher/students")
+  assert.equal(homePath(null, "teacher"), "/projects")
   assert.equal(homePath(null), "/projects")
   assert.equal(homePath(undefined), "/projects")
 })

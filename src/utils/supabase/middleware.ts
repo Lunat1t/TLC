@@ -53,6 +53,7 @@ export const createClient = async (request: NextRequest) => {
   const { data, error } = await supabase.auth.getClaims();
   const userId = error ? null : data?.claims.sub;
   const path = request.nextUrl.pathname;
+  let role: string | null = null;
   const {
     registerPage,
     loginPage,
@@ -68,6 +69,7 @@ export const createClient = async (request: NextRequest) => {
       const { data: profile, error: profileError } = await supabase.from("profiles")
         .select("onboarding_complete,role").eq("id", userId).maybeSingle();
       if (profileError || !profile) return unavailable();
+      role = profile.role;
       if (profile.onboarding_complete) {
         if (protectedPage && profile.role === "parent") return redirect("/settings");
         if (registerPage || loginPage) {
@@ -87,7 +89,7 @@ export const createClient = async (request: NextRequest) => {
     }
   }
 
-  if (path === "/dashboard") return redirect(homePath(userId));
+  if (path === "/dashboard") return redirect(homePath(userId, role));
 
   if (protectedPage || registerPage || loginPage) {
     supabaseResponse.headers.set("Cache-Control", "private, no-store, max-age=0");
