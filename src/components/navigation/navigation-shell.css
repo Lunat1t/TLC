@@ -166,20 +166,6 @@
   white-space: nowrap;
 }
 
-.studio-tab-notch {
-  position: absolute;
-  left: 0;
-  right: 0;
-  margin-inline: auto;
-  top: calc(100% + 9px);
-  width: 34px;
-  height: 8px;
-  color: var(--bar-bg);
-  pointer-events: none;
-  display: flex;
-  justify-content: center;
-}
-
 /* Plus menu (AppLauncher) */
 .studio-plus-wrap {
   position: relative;
@@ -1080,20 +1066,6 @@
   }
 }
 
-@media (max-width: 760px) {
-  .studio-topbar {
-    grid-template-columns: auto 1fr auto;
-    gap: 6px;
-  }
-  .studio-account-meta,
-  .studio-account-chevron {
-    display: none;
-  }
-  .studio-account-trigger {
-    padding: 4px;
-  }
-}
-
 @media (max-width: 600px) {
   .tlc-os.is-app {
     --frame-x: 5px;
@@ -1101,70 +1073,6 @@
   }
   .tlc-os.is-app > .os-content {
     border-radius: 6px;
-  }
-  .studio-topbar {
-    padding-inline: 3px;
-    gap: 4px;
-  }
-  .studio-brand-text {
-    display: none;
-  }
-  .studio-brand {
-    padding: 4px 2px;
-  }
-  .studio-tabs {
-    gap: 2px;
-  }
-  .studio-tab {
-    height: 38px;
-    padding: 0 7px;
-    font-size: 12px;
-    gap: 4px;
-  }
-  .studio-tab[data-active="true"] {
-    padding: 0 9px;
-  }
-  .studio-tab-label {
-    max-width: 84px;
-    text-overflow: ellipsis;
-  }
-  .studio-guest-actions {
-    gap: 3px;
-  }
-  .studio-guest-register {
-    padding: 0 6px;
-    font-size: 11.5px;
-  }
-  .studio-guest-login {
-    padding: 0 10px;
-    font-size: 12px;
-    gap: 4px;
-  }
-  .studio-guest-login svg {
-    width: 14px;
-    height: 14px;
-  }
-  .studio-plus-btn {
-    width: 34px;
-    height: 34px;
-  }
-  .studio-quick-signout {
-    padding: 0;
-    width: 42px;
-    min-width: 42px;
-    height: 42px;
-    min-height: 42px;
-  }
-  .studio-quick-signout span {
-    display: none;
-  }
-  .studio-plus-menu {
-    position: fixed;
-    top: calc(56px + env(safe-area-inset-top) + 8px);
-    left: 10px;
-    right: 10px;
-    max-width: 320px;
-    margin-inline: auto;
   }
   .studio-create-dock {
     padding: 7px 11px 6px;
@@ -1272,3 +1180,132 @@
 .settings-theme-name { font-size: 13px; font-weight: 700; line-height: 1.2; }
 [data-theme="dark"] .settings-theme { background: #821e17; color: #f8eedb; border-color: #f8eedb40; }
 [data-theme="dark"] .settings-theme:hover, [data-theme="dark"] .settings-theme.is-selected { border-color: #f8eedb; }
+
+/* ───────── Боковая панель ─────────
+   Навигация стоит слева внутри рамки-обложки. На узком экране (телефон в книжной
+   ориентации) та же панель идёт внизу. Редактор открыт без панели. */
+.tlc-os.is-app {
+  --rail-w: 76px;
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0;
+}
+.tlc-os.is-app > .studio-topbar {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  min-height: 0;
+  padding: max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+}
+.tlc-os.is-app > .os-content {
+  grid-column: 2;
+  grid-row: 1;
+  margin: max(var(--frame-x), env(safe-area-inset-top)) var(--frame-x) var(--frame-b) 0;
+  min-height: 0;
+}
+.studio-topbar .studio-brand { align-self: center; justify-self: auto; padding: 0; min-height: 0; }
+.studio-topbar .studio-brand-text { display: none; }
+.studio-topbar .studio-nav-center {
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.studio-topbar > .studio-nav-center,
+.studio-topbar > .studio-account { align-self: stretch; }
+.studio-topbar .studio-tabs { flex-direction: column; align-items: stretch; gap: 6px; padding-left: 8px; }
+.studio-topbar .studio-tab {
+  flex-direction: column;
+  gap: 3px;
+  height: auto;
+  min-height: 56px;
+  padding: 7px 4px;
+  font-size: 11px;
+  line-height: 1.1;
+  white-space: normal;
+  text-align: center;
+}
+/* Активная вкладка выходит на страницу: перекрывает её рамку. */
+.studio-topbar .studio-tab[data-active="true"] { position: relative; z-index: 1; margin-right: -2px; padding: 7px 4px; }
+.studio-topbar .studio-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.studio-topbar .studio-plus-wrap { align-self: center; margin: 0; }
+.studio-topbar .studio-account {
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 0;
+}
+.studio-topbar .studio-account-meta,
+.studio-topbar .studio-account-chevron { display: none; }
+.studio-topbar .studio-account-trigger { padding: 4px; min-height: 0; }
+.studio-topbar .studio-quick-signout { width: 42px; min-width: 42px; height: 42px; min-height: 42px; padding: 0; }
+.studio-topbar .studio-quick-signout span { display: none; }
+.studio-topbar .studio-guest-actions { flex-direction: column; gap: 6px; padding-bottom: 0; }
+.studio-topbar .studio-guest-register { display: none; }
+.studio-topbar .studio-guest-login { padding: 0 8px; font-size: 11px; flex-direction: column; gap: 2px; min-height: 48px; }
+/* Меню раскрываются вправо от панели и не выходят за экран. */
+.studio-topbar .studio-plus-menu,
+.studio-topbar .studio-account-menu {
+  position: fixed;
+  top: auto;
+  right: auto;
+  left: calc(var(--rail-w) + 8px);
+  bottom: max(12px, env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+
+/* Низкий экран (телефон в альбомной ориентации): панель компактнее, выход есть в меню аккаунта. */
+@media (max-height: 480px) {
+  .tlc-os.is-app > .studio-topbar { gap: 6px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .studio-topbar .studio-brand,
+  .studio-topbar .studio-quick-signout { display: none; }
+  .studio-topbar .studio-tab { min-height: 50px; }
+  .studio-topbar .studio-tabs { gap: 4px; }
+}
+
+/* Узкий экран: панель внизу. */
+@media (max-width: 600px) {
+  .tlc-os.is-app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .tlc-os.is-app > .studio-topbar {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 4px;
+    padding: 0 max(4px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+  }
+  .tlc-os.is-app > .os-content {
+    grid-column: 1;
+    grid-row: 1;
+    margin: max(var(--frame-x), env(safe-area-inset-top)) var(--frame-x) 0;
+  }
+  .studio-topbar .studio-brand,
+  .studio-topbar .studio-quick-signout { display: none; }
+  .studio-topbar .studio-nav-center { flex: 1 1 auto; flex-direction: row; align-items: stretch; gap: 4px; }
+  .studio-topbar .studio-tabs { flex: 1 1 auto; flex-direction: row; gap: 4px; }
+  .studio-topbar .studio-tabs { padding-left: 0; }
+  .studio-topbar .studio-tab { flex: 1 1 0; min-width: 0; border-radius: 0 0 16px 16px; }
+  .studio-topbar .studio-tab[data-active="true"] { margin-right: 0; margin-top: -2px; }
+  .studio-topbar .studio-plus-wrap { align-self: center; }
+  .studio-topbar .studio-account { flex-direction: row; align-self: center; }
+  .studio-topbar .studio-plus-btn { width: 40px; height: 40px; }
+  .studio-topbar .studio-plus-menu,
+  .studio-topbar .studio-account-menu {
+    left: 10px;
+    right: 10px;
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    max-width: 320px;
+    margin-inline: auto;
+  }
+  .studio-topbar .studio-account-menu { margin-right: 10px; margin-left: auto; }
+}

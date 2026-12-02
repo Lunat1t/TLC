@@ -178,40 +178,8 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
                           onPointerEnter={() => warm(tab.path)}
                           onFocus={() => warm(tab.path)}
                         >
-                          <Icon size={18} aria-hidden="true" />
-                          <AnimatePresence initial={false}>
-                            {active && (
-                              <motion.span
-                                key="label"
-                                className="studio-tab-label"
-                                initial={reduced ? false : { opacity: 0, width: 0 }}
-                                animate={{ opacity: 1, width: "auto" }}
-                                exit={reduced ? { opacity: 0 } : { opacity: 0, width: 0 }}
-                                transition={reduced ? { duration: 0 } : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                              >
-                                {tab.label}
-                              </motion.span>
-                            )}
-                          </AnimatePresence>
-                          {active && (
-                            <motion.span
-                              layoutId={reduced ? undefined : "studio-tab-notch"}
-                              className="studio-tab-notch"
-                              aria-hidden="true"
-                              transition={
-                                reduced
-                                  ? { duration: 0 }
-                                  : { type: "spring", stiffness: 460, damping: 34 }
-                              }
-                            >
-                              <svg width="34" height="8" viewBox="0 0 34 8" fill="none">
-                                <path
-                                  d="M0 0C8 0 12.5 8 17 8C21.5 8 26 0 34 0H0Z"
-                                  fill="currentColor"
-                                />
-                              </svg>
-                            </motion.span>
-                          )}
+                          <Icon size={20} aria-hidden="true" />
+                          <span className="studio-tab-label">{tab.label}</span>
                         </Link>
                       )
                     })}
@@ -273,9 +241,9 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
                         role="menu"
                         aria-label="Меню аккаунта"
                         className="studio-account-menu"
-                        initial={reduced ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.97 }}
+                        initial={reduced ? { opacity: 1 } : { opacity: 0, scale: 0.97 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
                         transition={reduced ? { duration: 0 } : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                       >
                         <div className="studio-account-header">
