@@ -19,6 +19,11 @@ export const MAIN_NAV_TABS: readonly NavItem[] = [
   { path: "/projects", label: "Проекты", iconKey: "projects" },
 ]
 
+/** Преподавателю к вкладкам ученика добавлена первая: ученики, ранги и урок. */
+export const TEACHER_NAV_TABS: readonly NavItem[] = [
+  { path: "/teacher/students", label: "Ученики", iconKey: "students" },
+]
+
 const TRANSITION_ROUTE_ORDER: readonly string[] = [
   "/map",
   "/projects",
@@ -78,7 +83,8 @@ export function getExtraNavPages(access: {
   if (member || canManageSchool || canPublish) {
     items.push({ path: "/teacher/school", label: "Школа и коды", iconKey: "school" })
   }
-  if (canManageSchool) {
+  // Преподавателю «Ученики» открыты главной вкладкой, остальным управляющим школой — в меню.
+  if (canManageSchool && role !== "teacher") {
     items.push(
       { path: "/teacher/students", label: "Ученики", iconKey: "students" }
     )
@@ -113,6 +119,7 @@ export function getVisibleMainNavTabs(access: {
   role: string | null
 }): NavItem[] {
   if (access.role === "parent") return []
+  if (access.userId && access.role === "teacher") return [...TEACHER_NAV_TABS, ...MAIN_NAV_TABS]
   if (access.userId) {
     return access.role ? [...MAIN_NAV_TABS] : []
   }
@@ -125,6 +132,9 @@ export function getTopbarBrandTarget(access: {
 }): { href: string; label: string } {
   if (access.role === "parent" || (access.userId && !access.role)) {
     return { href: "/settings", label: "Brick Studio — Настройки" }
+  }
+  if (access.userId && access.role === "teacher") {
+    return { href: "/teacher/students", label: "Brick Studio — Ученики" }
   }
   return access.userId
     ? { href: "/map", label: "Brick Studio — Роадмап" }

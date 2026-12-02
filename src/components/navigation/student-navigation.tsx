@@ -12,6 +12,7 @@ import {
   Map,
   Settings,
   Sparkles,
+  Users,
   type LucideIcon,
 } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
@@ -38,6 +39,7 @@ const MAIN_ICONS: Partial<Record<NavIconKey, LucideIcon>> = {
   map: Map,
   "battle-pass": Sparkles,
   settings: Settings,
+  students: Users,
 }
 
 export function StudentNavigation({ children }: { children: ReactNode }) {

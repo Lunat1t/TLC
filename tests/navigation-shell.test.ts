@@ -52,6 +52,11 @@ test('plus menu filters extra pages by role and permissions', () => {
   )
   assert.deepEqual(
     getExtraNavPages({ role: 'teacher', canPublish: true, canManageSchool: true }).map((p) => p.path),
+    ['/instructions', '/billing', '/teacher/school']
+  )
+  // Не преподаватель, но управляет школой (например, владелец): «Ученики» в меню.
+  assert.deepEqual(
+    getExtraNavPages({ role: 'student', canPublish: false, canManageSchool: true }).map((p) => p.path),
     ['/instructions', '/billing', '/teacher/school', '/teacher/students']
   )
   assert.deepEqual(
@@ -112,7 +117,7 @@ test('topbar filters workspace tabs and brand target for guest, parent, and stud
   )
   assert.deepEqual(
     getVisibleMainNavTabs({ userId: 'u2', role: 'teacher' }).map((t) => t.path),
-    ['/map', '/projects']
+    ['/teacher/students', '/map', '/projects']
   )
   assert.deepEqual(
     getVisibleMainNavTabs({ userId: 'u3', role: 'parent' }).map((t) => t.path),
@@ -124,7 +129,7 @@ test('topbar filters workspace tabs and brand target for guest, parent, and stud
   )
 
   assert.equal(getTopbarBrandTarget({ userId: 'u1', role: 'student' }).href, '/map')
-  assert.equal(getTopbarBrandTarget({ userId: 'u2', role: 'teacher' }).href, '/map')
+  assert.equal(getTopbarBrandTarget({ userId: 'u2', role: 'teacher' }).href, '/teacher/students')
   assert.equal(getTopbarBrandTarget({ userId: 'u3', role: 'parent' }).href, '/settings')
   assert.equal(getTopbarBrandTarget({ userId: 'u4', role: null }).href, '/settings')
   assert.equal(getTopbarBrandTarget({ userId: null, role: null }).href, '/projects')
