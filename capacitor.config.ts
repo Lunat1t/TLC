@@ -21,6 +21,8 @@ const config: CapacitorConfig = {
     : {}),
   android: {
     allowMixedContent: false,
+    // Метка для сайта: в этом приложении скрыты учительские страницы (src/lib/app-shell.ts).
+    appendUserAgent: "BrickStudioStudent/1",
     backgroundColor: "#f4f8fa",
   },
 };

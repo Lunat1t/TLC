@@ -13,6 +13,8 @@ The Gradle project packages Brick Studio as an Android app that loads the HTTPS 
 - The app is landscape only (`sensorLandscape` in the manifest) and hides the system bars; a swipe from the edge shows them.
 - The Gradle app module uses the same application ID as `capacitor.config.ts`, `com.tlc.robotstudio`.
 
+- The app appends `BrickStudioStudent/1` to the WebView User-Agent (`android.appendUserAgent` in `capacitor.config.ts`), so the site hides teacher pages in it. Apps installed before this change have no mark and see every page.
+
 ## Global Side Effects
 
 - The app asks for Bluetooth permissions (`BLUETOOTH_SCAN` without location, `BLUETOOTH_CONNECT`; location only on Android 11 and older) when the student connects a hub. Inside the app the editor talks to the hub through `@capacitor-community/bluetooth-le` instead of Web Bluetooth. After changing plugins run `npm run android:sync`.
