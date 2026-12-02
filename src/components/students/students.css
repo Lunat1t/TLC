@@ -12,3 +12,21 @@
 .st-failed { margin: 0; font-size: 14px; }
 @media (max-width: 900px) { .st-skill-name { display: none; } }
 .st-pick { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--bs-action); cursor: pointer; }
+
+/* Телефон: шапка и строка ученика в столбик, кнопки во всю ширину, зачёт по навыкам крупно. */
+@media (max-width: 640px) {
+  .st-head { flex-direction: column; align-items: stretch; gap: 10px; }
+  .st-head .st-search { flex: none; width: 100%; box-sizing: border-box; }
+  .st-head .rm-kits { flex-wrap: nowrap; overflow-x: auto; }
+  .st-head .rm-kit-btn { flex: none; }
+  .st-head > .rm-btn-primary, .st-head > .rm-btn-secondary { width: 100%; }
+  .st-row { gap: 10px 14px; }
+  .st-name { flex: 1 1 0; }
+  .st-rank { flex: 1 1 100%; min-width: 0; }
+  .st-skills { flex: 1 1 100%; gap: 10px 18px; }
+  .st-row > .rm-btn-primary, .st-row > .rm-btn-secondary { flex: 1 1 100%; }
+  .st-pick { width: 32px; height: 32px; }
+  .st-shell .rm-admin-controls { gap: 8px; }
+  .st-shell .rm-admin-controls > button { flex: 1 1 calc(50% - 8px); }
+}
+@media (max-width: 640px) { .st-skill-name { display: inline; } }
