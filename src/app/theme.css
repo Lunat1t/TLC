@@ -80,7 +80,9 @@ html body .tlc-os.is-app > .os-content {
 }
 html body .tlc-os.is-app > .os-content:has(.pdf-reader) { background-image: none; }
 
-/* ───────── Верхняя панель: вкладки блокнота ───────── */
+/* ───────── Боковая панель: закладки блокнота ─────────
+   Вкладки торчат из обложки к странице; активная одного цвета со страницей и
+   выходит на неё. Раскладка панели — navigation-shell.css. */
 html body .studio-topbar {
   --bar-bg: var(--bs-cover);
   --bar-ink: var(--bs-cover-ink);
@@ -89,27 +91,21 @@ html body .studio-topbar {
   --bar-surface-hover: rgba(255, 255, 255, .5);
   --bar-active: var(--bs-bg);
   --bar-border: rgba(75, 52, 32, .18);
-  align-items: end;
-  min-height: calc(62px + env(safe-area-inset-top));
 }
-html body .studio-topbar > * { align-self: end; }
-html body .studio-brand { padding-bottom: 10px; color: var(--bs-cover-ink); font-family: var(--font-display); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+html body .studio-brand { color: var(--bs-cover-ink); font-family: var(--font-display); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
 html body .studio-brand-mark {
   background: var(--bs-card); background-image: none; color: var(--bs-text);
-  width: 32px; height: 32px; border-radius: 12px; font-size: 13px; font-weight: 800;
+  width: 36px; height: 36px; border-radius: 12px; font-size: 14px; font-weight: 800;
   box-shadow: 0 3px 0 var(--bs-cover-deep);
 }
-html body .studio-nav-center, html body .studio-tabs { align-items: end; }
-html body .studio-nav-center { align-self: end; }
 html body .studio-tab {
-  height: 40px; border-radius: 16px 16px 0 0; padding: 0 14px;
+  border-radius: 16px 0 0 16px;
   background: rgba(255, 255, 255, .3); color: var(--bs-cover-ink); font-weight: 800;
 }
 html body .studio-tab:hover { background: rgba(255, 255, 255, .52); color: var(--bs-cover-ink); }
-html body .studio-tab[data-active="true"] { height: 48px; padding: 0 18px; background: var(--bs-bg); color: var(--bs-text); }
+html body .studio-tab[data-active="true"] { background: var(--bs-bg); color: var(--bs-text); }
 html body .studio-tab[data-active="true"], html body .studio-tab[data-active="true"] * { color: var(--bs-text); }
 html body .studio-tab[data-active="true"] svg { color: var(--bs-cover-deep); }
-html body .studio-tab-notch { display: none; }
 
 html body .studio-topbar :is(.studio-guest-register) { color: var(--bs-cover-ink); font-weight: 800; border-radius: 999px; }
 html body .studio-topbar .studio-guest-login {
@@ -117,8 +113,6 @@ html body .studio-topbar .studio-guest-login {
   border-radius: 999px; font-weight: 800; box-shadow: 0 3px 0 var(--bs-lip-action);
 }
 html body .studio-topbar .studio-guest-login svg { background: transparent; color: var(--bs-on-action); }
-html body .studio-account { padding-bottom: 8px; }
-html body .studio-guest-actions { padding-bottom: 8px; }
 html body .studio-account-trigger { border-radius: 999px; color: var(--bs-cover-ink); }
 html body .studio-account-avatar { border-radius: 50%; border: 2px solid var(--bs-card); color: var(--bs-cover-ink); font-weight: 800; }
 html body .studio-account-meta small, html body .studio-account-chevron { color: #6b4a28; }

@@ -81,9 +81,9 @@ export function AppLauncher({ apps }: { apps: NavItem[] }) {
             role="menu"
             aria-label="Остальные разделы"
             className="studio-plus-menu"
-            initial={reduced ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.97 }}
+            initial={reduced ? { opacity: 1 } : { opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
             transition={reduced ? { duration: 0 } : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="studio-plus-heading">Разделы</div>
