@@ -35,7 +35,7 @@ Shared logic for TLC accounts, project storage, visual programming, robot contro
 
 ## Side Effects
 
-- Auth helpers use Supabase Auth and `profiles`. Sign-in resolves the login with `resolve_tlc_pin_login` before password sign-in. When a storage object is supplied, session and avatar helpers update `tlc.auth.v2`. [auth.ts](./auth.ts)
+- Auth helpers use Supabase Auth and `profiles`. Sign-in resolves the login with `resolve_tlc_pin_login` before password sign-in; passwords are at least 8 characters, and four-digit PINs are no longer accepted. When a storage object is supplied, session and avatar helpers update `tlc.auth.v2`. [auth.ts](./auth.ts)
 - Project persistence uses `robot-studio-projects-v1` in the supplied browser storage. `prepareEditorProjects` backs up the original array before a migration write and returns a read-only result when Web Locks are unavailable. `saveEditorProjects` requires the `tlc-project-storage` lock, checks the expected stored value and preserves a pre-edit backup. [projects.ts](./projects.ts)
 - `createControllerSession` serializes writes, monitors hub acknowledgements and closes the transport on communication faults. `createBluetoothTransport` requests a device and subscribes to GATT notifications in a secure Web Bluetooth context or, inside the Android app, through `createNativeBluetooth`, which mimics the Web Bluetooth calls the transport uses; the Pybricks protocol code is the same on both. [controller-runtime.ts](./controller-runtime.ts)
 - `createSessionResource` calls the supplied loader and notifies listeners. `createRouteWarmer` calls the supplied prefetch function. [session-resource.ts](./session-resource.ts) · [startup.ts](./startup.ts)

@@ -70,7 +70,7 @@ export function validateLoginInput({
   if (cleanLogin.length > 64) {
     throw new Error("Логин слишком длинный.")
   }
-  if (!/^\d{4}$/.test(cleanPassword)) validateAccountPassword(cleanPassword)
+  validateAccountPassword(cleanPassword)
   return { login: cleanLogin }
 }
 
@@ -238,10 +238,9 @@ export async function signInStudentWithSupabase(
   now: Date = new Date()
 ): Promise<AuthState> {
   const { login } = validateLoginInput(credentials)
-  const rawPassword = String(credentials.password || "")
-  const password = /^\d{4}$/.test(rawPassword) ? pinPassword(rawPassword) : rawPassword
+  const password = String(credentials.password || "")
   const supabase = createSupabaseBrowserClient()
-  const resolved = await supabase.rpc("resolve_tlc_pin_login", { p_login: login, p_pin: String(credentials.password || "") });
+  const resolved = await supabase.rpc("resolve_tlc_pin_login", { p_login: login, p_pin: password });
   if (resolved.error || typeof resolved.data !== "string") throw new Error("Неверный логин или пароль. После нескольких попыток подождите 15 минут.");
   const email = resolved.data
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -403,7 +402,3 @@ export function signInStudent(
   return next
 }
 
-export function pinPassword(pin: string) {
-  if (!/^\d{4}$/.test(pin)) throw new Error("Введите код из четырёх цифр.");
-  return `tlc-pin-v1-${pin}`;
-}
