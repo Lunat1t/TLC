@@ -420,7 +420,39 @@ html body .instruction-card-dialog-actions > :is(a, button):first-child:not(:dis
 }
 html body .instruction-card-dialog-actions > :is(a, button):active:not(:disabled) { transform: translateY(2px); }
 html body .instruction-card-dialog-actions > button:disabled { background: var(--bs-tint); color: var(--bs-muted); box-shadow: none; }
-html body .instruction-card-dialog-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; color: var(--bs-muted); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* Обложки-заглушки каталога: цвет из палитры блоков, мягкие круги и значок. */
+html body .cover-art { position: absolute; inset: 0; overflow: hidden; --tone: #79c3dc; --tone-ink: #12384a; background: linear-gradient(140deg, var(--tone) 0%, color-mix(in srgb, var(--tone) 35%, var(--bs-card)) 70%, var(--bs-card) 100%); }
+html body .cover-art[data-tone="leaf"] { --tone: #9fcf86; --tone-ink: #21421a; }
+html body .cover-art[data-tone="berry"] { --tone: #ee9a9a; --tone-ink: #541231; }
+html body .cover-art[data-tone="sun"] { --tone: #ffd45e; --tone-ink: #4a3300; }
+html body .cover-art[data-tone="lilac"] { --tone: #d9b3ea; --tone-ink: #3d1450; }
+html body .cover-art[data-tone="orange"] { --tone: #ffaa63; --tone-ink: #4a2400; }
+html body .cover-art-ring { position: absolute; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--bs-card) 55%, transparent); background: color-mix(in srgb, var(--bs-card) 18%, transparent); }
+html body .cover-art-ring.is-a { width: 160px; height: 160px; right: -40px; top: -48px; }
+html body .cover-art-ring.is-b { width: 140px; height: 140px; left: -40px; bottom: -64px; }
+html body .cover-art-ring.is-c { width: 96px; height: 96px; left: 50%; top: 50%; translate: -50% -50%; }
+html body .cover-art-icon { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 48px; height: 48px; color: var(--tone-ink); opacity: .75; }
+html body .cover-art.is-large .cover-art-ring.is-a { width: 240px; height: 240px; }
+html body .cover-art.is-large .cover-art-ring.is-b { width: 220px; height: 220px; }
+html body .cover-art.is-large .cover-art-ring.is-c { width: 160px; height: 160px; }
+html body .cover-art.is-large .cover-art-icon { width: 84px; height: 84px; }
+html body .instruction-cover { overflow: hidden; }
+html body .instruction-cover > :is(img, .instruction-cover-placeholder) { transition: transform 300ms ease; }
+html body .instruction-card:hover .instruction-cover > :is(img, .instruction-cover-placeholder) { transform: scale(1.04); }
+html body .instruction-cover-badge {
+  position: absolute; left: 10px; bottom: 10px; z-index: 2; padding: 3px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--bs-card) 88%, transparent); color: var(--bs-text); font-size: 11px; font-weight: 800;
+}
+html body .instruction-card { position: relative; }
+html body .instruction-card-expand {
+  position: absolute; top: 10px; right: 10px; z-index: 3; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--bs-card); color: var(--bs-deep); box-shadow: 0 2px 0 var(--bs-lip); opacity: 0; transition: opacity 150ms;
+}
+html body .instruction-card:is(:hover, :focus-visible) .instruction-card-expand { opacity: 1; }
+html body .instruction-card-dialog-kit { display: block; margin-bottom: 4px; color: var(--bs-muted); font-size: 12px; font-weight: 800; }
+html body .instruction-card-dialog-summary { margin: 6px 0 0; color: var(--bs-muted); font-size: 14px; line-height: 1.5; }
+html body .instruction-modal-placeholder { position: absolute; inset: 0; }
+html body .instruction-card-dialog-nav { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 2px solid var(--bs-tint); color: var(--bs-muted); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
 html body .instruction-card-dialog-nav button {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
   background: var(--bs-tint); color: var(--bs-deep); box-shadow: 0 3px 0 var(--bs-lip); transition: transform 120ms, box-shadow 120ms;

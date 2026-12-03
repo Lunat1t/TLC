@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { CoverArt } from "./cover-art"
 
 /**
  * Лицо карточки инструкции: обложка, название и строка под ними.
@@ -22,9 +23,8 @@ export function InstructionCardFace({
   return (
     <>
       <div className="instruction-cover">
-        <div className="instruction-cover-placeholder" aria-hidden="true">
-          <span className="instruction-cover-placeholder-icon">◈</span>
-          <span>{kit === "spike" ? "SPIKE Prime" : "LEGO EV3"}</span>
+        <div className="instruction-cover-placeholder">
+          <CoverArt seed={title} />
         </div>
         {coverUrl && (
           <img
@@ -40,6 +40,7 @@ export function InstructionCardFace({
             }}
           />
         )}
+        <span className="instruction-cover-badge">{kit === "spike" ? "SPIKE Prime" : "EV3"}</span>
       </div>
       <h2 className="instruction-card-title">{title}</h2>
       <div className="instruction-card-meta">{meta}</div>

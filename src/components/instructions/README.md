@@ -6,6 +6,8 @@
 
 ## Interface
 
+- Cards without a cover image show `CoverArt`: a block-palette colour, soft rings and an icon chosen by title (`coverStyle`), plus a kit badge; tiles zoom slightly on hover. The preview window shows the kit, summary, and counter with arrows at the bottom right. `cover-art.tsx`
+
 - The card preview window browses loaded cards with arrows, ←/→ keys and a counter, locks page scroll and returns focus to the card on close. `instruction-catalog-cards.tsx`
 
 - `InstructionCatalogCards` принимает `CatalogCard[]` и открывает выбранную карточку с действиями чтения, скачивания и редактирования. [instruction-catalog-cards.tsx](./instruction-catalog-cards.tsx)

@@ -2,12 +2,13 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, Maximize2, Plus, X } from "lucide-react"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { useAccess } from "@/components/auth/access-provider"
 import { driveDownloadPath } from "@/lib/instructions/drive-links"
 import { cardCode, catalogCoverUrl } from "@/lib/instructions/card-cover"
 import { InstructionCardFace } from "./instruction-card-face"
+import { CoverArt } from "./cover-art"
 import type { CatalogCard } from "@/lib/instructions/types"
 import "./instruction-catalog-admin.css"
 
@@ -191,6 +192,7 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
             aria-label={`Открыть инструкцию: ${item.title}`}
           >
             {content}
+            <span className="instruction-card-expand" aria-hidden="true"><Maximize2 size={14} /></span>
           </button>
         </div>
       })}
@@ -210,11 +212,13 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
         <section className="instruction-card-dialog" role="dialog" aria-modal="true" aria-labelledby="instruction-card-dialog-title">
           <button ref={closeRef} type="button" className="instruction-card-dialog-close" onClick={() => setSelected(null)} aria-label="Закрыть"><X size={18} aria-hidden="true" /></button>
           <div className="instruction-card-dialog-cover">
-            <span className="instruction-modal-placeholder" aria-hidden="true">◈</span>
+            <span className="instruction-modal-placeholder"><CoverArt seed={selected.title} large /></span>
             {coverUrl && <img src={coverUrl} alt={selected.title} onError={(event) => { event.currentTarget.style.display = "none" }} />}
           </div>
           <div className="instruction-card-dialog-content">
+            <span className="instruction-card-dialog-kit">{selected.kit === "spike" ? "SPIKE Prime" : "LEGO EV3"}</span>
             <h2 id="instruction-card-dialog-title">{selected.title}</h2>
+            {selected.summary && <p className="instruction-card-dialog-summary">{selected.summary}</p>}
             {error && <p className="instruction-admin-error" role="alert">{error}</p>}
             <div className="instruction-card-dialog-actions">
               {previewOnly && guest
