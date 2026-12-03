@@ -10,7 +10,7 @@ Resolves the original PDF download for a published instruction.
 
 ## Invariants
 
-- Validates slug syntax and requires `published_instruction_drive_file` to return a string. The redirect is private and non-cacheable with a no-referrer policy. `route.ts:GET`
+- Validates slug syntax and requires `instruction_document_file` to return a string; the function repeats the access check in the database. The redirect is private and non-cacheable with a no-referrer policy. `route.ts:GET`
 
 ## Side Effects
 

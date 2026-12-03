@@ -33,6 +33,7 @@ import './pdf-reader.test.ts';
 import './roadmap-gate.test.ts';
 import './billing.test.ts';
 import './publish-requires-pro.test.ts';
+import './instruction-document-access.test.ts';
 import './native-bluetooth.test.ts';
 import './class-session.test.ts';
 import './catalog-view.test.ts';

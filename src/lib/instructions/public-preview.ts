@@ -1,12 +1,14 @@
 import { unstable_cache } from "next/cache"
-import { createPublicClient } from "@/utils/supabase/public"
+import { createAdminClient } from "@/utils/supabase/admin"
 import { publicDriveDownloadUrl } from "./google-drive"
 import { MAX_AUTO_PREVIEW_PDF_BYTES, renderFirstPagePreview } from "./pdf-preview"
 
 const pending = new Map<string, Promise<string>>()
 
 const cachedPreview = unstable_cache(async (slug: string) => {
-  const client = createPublicClient()
+  // ID файла Drive открыт только service_role: иначе PDF скачивали бы в обход доступа.
+  // Без ключа сервиса createAdminClient бросит ошибку, и маршрут покажет запасную обложку.
+  const client = createAdminClient()
   const { data: fileId, error } = await client.rpc("published_instruction_drive_file", { p_slug: slug })
   if (error || typeof fileId !== "string") throw new Error("Published PDF unavailable")
   const response = await fetch(await publicDriveDownloadUrl(fileId), {

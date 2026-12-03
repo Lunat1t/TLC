@@ -6,7 +6,7 @@ Supplies the same-origin PDF response used by the instruction reader with HTTP R
 
 ## Interface
 
-- `GET /api/instructions/[slug]/document` and `HEAD /api/instructions/[slug]/document` verify `requireInstructionGate(slug)`, resolve `published_instruction_drive_file`, and serve `application/pdf` bytes with `Accept-Ranges: bytes`. `route.ts:GET`, `route.ts:HEAD`
+- `GET /api/instructions/[slug]/document` and `HEAD /api/instructions/[slug]/document` verify `requireInstructionGate(slug)`, resolve `instruction_document_file` (which repeats the access check in the database), and serve `application/pdf` bytes with `Accept-Ranges: bytes`. `route.ts:GET`, `route.ts:HEAD`
 
 ## Invariants
 

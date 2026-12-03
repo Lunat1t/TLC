@@ -51,7 +51,7 @@ async function resolveDriveUrl(slug: string): Promise<string> {
   }
   await requireInstructionGate(slug)
   const client = await serverClient()
-  const { data: fileId, error } = await client.rpc("published_instruction_drive_file", { p_slug: slug })
+  const { data: fileId, error } = await client.rpc("instruction_document_file", { p_slug: slug })
   if (error || typeof fileId !== "string") throw new InstructionError(404, "not_found", "PDF не найден.")
   return publicDriveDownloadUrl(fileId)
 }

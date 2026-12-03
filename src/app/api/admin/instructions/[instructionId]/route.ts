@@ -45,7 +45,7 @@ export async function GET(_request: Request, context: { params: Promise<{ instru
       .eq("id", instructionId).eq("status", "published").maybeSingle()
     if (error) throw new InstructionError(503, "instruction_unavailable", "Не удалось загрузить карточку инструкции.")
     if (!instruction) throw new InstructionError(404, "instruction_not_found", "Карточка инструкции не найдена.")
-    const { data: fileId, error: documentError } = await client.rpc("published_instruction_drive_file", { p_slug: instruction.slug })
+    const { data: fileId, error: documentError } = await client.rpc("instruction_document_file", { p_slug: instruction.slug })
     if (documentError) throw new InstructionError(503, "assets_unavailable", "Не удалось загрузить файл карточки.")
     return NextResponse.json({
       instruction,
@@ -76,7 +76,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ instr
       .select("id,slug").eq("id", instructionId).eq("status", "published").maybeSingle()
     if (currentError) throw new InstructionError(503, "instruction_unavailable", "Не удалось загрузить карточку инструкции.")
     if (!current) throw new InstructionError(404, "instruction_not_found", "Карточка инструкции не найдена.")
-    const { data: currentFileId, error: documentError } = await client.rpc("published_instruction_drive_file", { p_slug: current.slug })
+    const { data: currentFileId, error: documentError } = await client.rpc("instruction_document_file", { p_slug: current.slug })
     if (documentError || !currentFileId) {
       throw new InstructionError(503, "document_unavailable", "У этой карточки нет действующей ссылки на PDF.")
     }

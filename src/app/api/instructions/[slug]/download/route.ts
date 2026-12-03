@@ -13,7 +13,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     }
     await requireInstructionGate(slug)
     const client = await serverClient()
-    const { data: fileId, error } = await client.rpc("published_instruction_drive_file", { p_slug: slug })
+    const { data: fileId, error } = await client.rpc("instruction_document_file", { p_slug: slug })
     if (error) throw new InstructionError(503, "catalog_unavailable", "Каталог временно недоступен.")
     if (typeof fileId !== "string") throw new InstructionError(404, "not_found", "PDF этой опубликованной инструкции не найден.")
     const downloadUrl = await publicDriveDownloadUrl(fileId)
