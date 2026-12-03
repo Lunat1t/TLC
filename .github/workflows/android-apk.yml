@@ -1,7 +1,9 @@
 name: Android APK
 
-# Собирает отладочный APK приложения Brick Studio. В pull request файл доступен как артефакт запуска,
-# после слияния в main и при ручном запуске он ещё попадает в релиз android-latest: на него ведёт кнопка в настройках.
+# Собирает APK приложения Brick Studio. В pull request — отладочный файл как артефакт запуска.
+# После слияния в main и при ручном запуске — release-сборка, подписанная постоянным ключом из секретов
+# ANDROID_KEYSTORE_*: она попадает в релиз android-latest, на него ведёт кнопка в настройках.
+# Постоянный ключ и растущий versionCode нужны, чтобы новая версия ставилась поверх старой.
 on:
   workflow_dispatch:
   pull_request:
@@ -45,20 +47,42 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx cap sync android
-      - run: ./gradlew assembleDebug
+      - name: Отладочная сборка (pull request)
+        if: github.event_name == 'pull_request'
+        run: |
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../brick-studio.apk
         working-directory: android
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk brick-studio.apk
+      - name: Release-сборка с постоянным ключом
+        if: github.event_name != 'pull_request'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # 100 + номер запуска: всегда больше прежнего versionCode 1 у отладочных сборок.
+          export ANDROID_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
+          export ANDROID_VERSION_NAME="1.$GITHUB_RUN_NUMBER"
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Нет секрета ANDROID_KEYSTORE_BASE64"; exit 1; }
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_FILE"
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../brick-studio.apk
+          rm -f "$ANDROID_KEYSTORE_FILE"
+        working-directory: android
       - uses: actions/upload-artifact@v4
         with:
           name: brick-studio-apk
           path: brick-studio.apk
           retention-days: 14
       - name: Publish to the android-latest release
-        if: github.event_name != 'pull_request'
+        # Публикуется только сборка из main: ручной запуск на ветке даёт лишь артефакт.
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view android-latest >/dev/null 2>&1 || gh release create android-latest \
             --prerelease --title "Android APK (последняя сборка)" \
-            --notes "Отладочная сборка приложения Brick Studio для Android. Файл brick-studio.apk обновляется при каждой сборке из main."
+            --notes "Сборка приложения Brick Studio для Android. Файл brick-studio.apk обновляется при каждой сборке из main."
           gh release upload android-latest brick-studio.apk --clobber
