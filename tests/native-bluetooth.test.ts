@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 import { createNativeBluetooth, isNativeApp, type BleClientLike } from '../src/lib/native-bluetooth.ts'
 
 const SERVICE = 'c5f50001-8280-46da-89f4-6d8051e4aeef'
@@ -77,4 +78,14 @@ test('native bluetooth asks to turn Bluetooth on and only inside the app', async
   await createNativeBluetooth(fake.client).requestDevice({ filters: [{ services: [SERVICE] }] })
   assert.ok(fake.calls.includes('requestEnable'))
   assert.equal(isNativeApp(), false)
+})
+
+test('android manifest keeps location permissions the plugin requests on Android 11 and older', () => {
+  const manifest = readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8')
+  for (const name of ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION']) {
+    const line = manifest.split('\n').find((l) => l.includes(`android.permission.${name}"`))
+    assert.ok(line, `${name} объявлено`)
+    assert.ok(!line.includes('tools:node="remove"'), `${name} не удалено`)
+    assert.ok(line.includes('android:maxSdkVersion="30"'), `${name} только до Android 11`)
+  }
 })

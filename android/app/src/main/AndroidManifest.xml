@@ -43,12 +43,14 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Bluetooth для хаба: поиск и подключение. Положение устройства по сканированию не определяем (neverForLocation).
-         Плагин объявляет ещё и геолокацию для Android 11 и старше; на новых версиях она не нужна. -->
+         На Android 11 и старше система без геолокации не даёт искать BLE, и плагин при initialize запрашивает
+         ACCESS_COARSE_LOCATION и ACCESS_FINE_LOCATION. Если убрать одно из них, запрос сразу отклоняется
+         и хаб не ищется. На Android 12+ геолокация не нужна, поэтому maxSdkVersion="30". -->
     <uses-permission
         android:name="android.permission.BLUETOOTH_SCAN"
         android:usesPermissionFlags="neverForLocation"
         tools:targetApi="s" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="30" tools:node="replace" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" tools:node="replace" />
 </manifest>

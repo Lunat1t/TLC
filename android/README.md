@@ -15,7 +15,7 @@ The Gradle project packages Brick Studio as an Android app that loads the HTTPS 
 
 ## Global Side Effects
 
-- The app asks for Bluetooth permissions (`BLUETOOTH_SCAN` without location, `BLUETOOTH_CONNECT`; location only on Android 11 and older) when the student connects a hub. Inside the app the editor talks to the hub through `@capacitor-community/bluetooth-le` instead of Web Bluetooth. After changing plugins run `npm run android:sync`.
+- The app asks for Bluetooth permissions (`BLUETOOTH_SCAN` without location, `BLUETOOTH_CONNECT`; location only on Android 11 and older) when the student connects a hub. On Android 11 and older the plugin requests both `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`, so both stay in the manifest with `maxSdkVersion="30"`: a missing one makes the request fail with "Permission denied." Inside the app the editor talks to the hub through `@capacitor-community/bluetooth-le` instead of Web Bluetooth. After changing plugins run `npm run android:sync`.
 - The app can access the network. `npm run android:apk` synchronizes Capacitor and builds the debug APK.
 
 ## System Verification
