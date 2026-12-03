@@ -116,8 +116,6 @@ html body .studio-topbar .studio-guest-login svg { background: transparent; colo
 html body .studio-account-trigger { border-radius: 999px; color: var(--bs-cover-ink); }
 html body .studio-account-avatar { border-radius: 50%; border: 2px solid var(--bs-card); color: var(--bs-cover-ink); font-weight: 800; }
 html body .studio-account-meta small, html body .studio-account-chevron { color: #6b4a28; }
-html body .studio-quick-signout { border-radius: 999px; background: rgba(255, 255, 255, .3); color: #8a2f1f; font-weight: 800; }
-html body .studio-quick-signout:hover { background: rgba(255, 255, 255, .55); color: #7a2415; }
 html body .studio-plus-btn { border-radius: 14px; background: rgba(255, 255, 255, .3); color: var(--bs-cover-ink); }
 html body .studio-plus-btn[data-route-active="true"] { border-color: transparent; background: var(--bs-bg); color: var(--bs-text); }
 html body :is(.studio-topbar, .studio-create-dock) :is(a, button):focus-visible { outline-color: var(--bs-text); }

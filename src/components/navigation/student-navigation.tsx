@@ -222,17 +222,6 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
                     </span>
                     <ChevronDown size={15} className="studio-account-chevron" aria-hidden="true" />
                   </button>
-                  <button
-                    type="button"
-                    className="studio-quick-signout"
-                    aria-label="Выйти из аккаунта"
-                    title="Выйти"
-                    disabled={signOutBusy}
-                    onClick={() => void handleSignOut()}
-                  >
-                    <LogOut size={15} aria-hidden="true" />
-                    <span>{signOutBusy ? "Сохраняем…" : "Выйти"}</span>
-                  </button>
 
                   <AnimatePresence>
                     {accountOpen && (

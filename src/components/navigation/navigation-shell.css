@@ -257,28 +257,6 @@
   gap: 6px;
 }
 
-.studio-quick-signout {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  min-width: 40px;
-  padding: 0 10px;
-  border-radius:6px;
-  background: var(--bar-surface);
-  color: #fda4af;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  transition: background-color 160ms ease, color 160ms ease;
-}
-
-.studio-quick-signout:hover {
-  background: rgba(244, 63, 94, 0.22);
-  color: #ffe4e6;
-}
-
 .studio-guest-actions {
   display: inline-flex;
   align-items: center;
@@ -1247,8 +1225,6 @@
 .studio-topbar .studio-account-meta,
 .studio-topbar .studio-account-chevron { display: none; }
 .studio-topbar .studio-account-trigger { padding: 4px; min-height: 0; }
-.studio-topbar .studio-quick-signout { width: 42px; min-width: 42px; height: 42px; min-height: 42px; padding: 0; }
-.studio-topbar .studio-quick-signout span { display: none; }
 .studio-topbar .studio-guest-actions { flex-direction: column; gap: 6px; padding-bottom: 0; }
 .studio-topbar .studio-guest-register { display: none; }
 .studio-topbar .studio-guest-login { padding: 0 8px; font-size: 11px; flex-direction: column; gap: 2px; min-height: 48px; }
@@ -1270,7 +1246,6 @@
 @media (max-height: 480px) {
   .tlc-os.is-app > .studio-topbar { gap: 6px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .studio-topbar .studio-brand,
-  .studio-topbar .studio-quick-signout { display: none; }
   .studio-topbar .studio-tab { min-height: 50px; }
   .studio-topbar .studio-tabs { gap: 4px; }
 }
@@ -1302,7 +1277,6 @@
     align-self: center;
     margin: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px 0;
   }
-  .studio-topbar .studio-quick-signout { display: none; }
   .studio-topbar .studio-guest-login { flex-direction: row; gap: 6px; min-height: 40px; padding: 0 14px; font-size: 13px; }
   .studio-topbar > .studio-nav-center {
     grid-column: 1 / -1;
