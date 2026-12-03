@@ -3,7 +3,7 @@ import pathlib
 import unittest
 
 
-SOURCE = pathlib.Path(__file__).parents[1] / "dist" / "one_motor_A.py"
+SOURCE = pathlib.Path(__file__).parents[1] / "public" / "one_motor_A.py"
 
 
 class FakeMotor:

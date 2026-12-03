@@ -193,7 +193,7 @@ test('import sanitizes cycles, missing links, duplicate IDs and forks', async ()
 
 test('sheets migrate legacy projects and preserve isolated blocks on export/import', async () => {
   const {readSheets,addSheet,renameSheet,deleteSheet,attachChain} = await import('../src/lib/workspace.ts');
-  const {makeProject,importProject,saveProjects,loadProjects} = await import('../dist/projects.js');
+  const {makeProject,importProject,saveProjects,loadProjects} = await import('../src/lib/projects.ts');
   let b=addBlock([], 'a',0,0); b=addBlock(b,'b',20,300); b=attachChain(b,'b','a');
   let state=readSheets({blocks:b});
   assert.equal(state.sheets[0].name,'Основная');

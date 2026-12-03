@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {HUBS, STORAGE_KEY, importProject, loadProjects, makeProject, saveProjects} from '../dist/projects.js';
+import {HUBS, STORAGE_KEY, importProject, loadProjects, makeProject, saveProjects} from '../src/lib/projects.ts';
 
 function storage() {
   const values = new Map();

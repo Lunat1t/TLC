@@ -3,7 +3,7 @@ import pathlib
 import unittest
 
 
-SOURCE = pathlib.Path(__file__).parents[1] / "dist" / "socer_full.py"
+SOURCE = pathlib.Path(__file__).parents[1] / "public" / "socer_full.py"
 
 
 class FakeBase:
