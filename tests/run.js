@@ -37,6 +37,7 @@ import './csp.test.ts';
 import './publish-requires-pro.test.ts';
 import './instruction-document-access.test.ts';
 import './remove-pin-login.test.ts';
+import './pdf-range-stream.test.ts';
 import './native-bluetooth.test.ts';
 import './class-session.test.ts';
 import './catalog-view.test.ts';

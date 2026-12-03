@@ -188,3 +188,81 @@ export function createBoundedRangeReadableStream(
     },
   })
 }
+
+/**
+ * Поток байтов [start, end] из ответа, который пришёл целиком (источник проигнорировал Range и не
+ * назвал размер). Байты до start пропускаются, после end чтение прекращается: файл не держится в
+ * памяти. Клиент не получает ни байта, пока первые пять байтов файла не совпали с %PDF-; весь путь
+ * ограничен maxBytes. Если файл кончился раньше end, поток просто закрывается: размер ответа заранее
+ * не объявлен.
+ */
+export function createSkippingRangeReadableStream(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  start: number,
+  end: number,
+  maxBytes: number,
+): ReadableStream<Uint8Array> {
+  let offset = 0
+  let prefix = ""
+  let held: Uint8Array[] = []
+  let finished = false
+
+  /** Отдаёт часть куска, попавшую в диапазон; true — диапазон закончился. */
+  const emit = (controller: ReadableStreamDefaultController<Uint8Array>, chunk: Uint8Array, chunkStart: number) => {
+    const chunkEnd = chunkStart + chunk.byteLength - 1
+    if (chunkEnd < start) return false
+    const from = Math.max(0, start - chunkStart)
+    const to = Math.min(chunk.byteLength, end - chunkStart + 1)
+    if (to > from) controller.enqueue(chunk.subarray(from, to))
+    return chunkEnd >= end
+  }
+
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        while (!finished) {
+          const { done, value } = await reader.read()
+          if (done) {
+            if (prefix.length < 5) throw new Error("truncated_pdf")
+            controller.close()
+            return
+          }
+          if (!value || value.byteLength === 0) continue
+          const chunkStart = offset
+          offset += value.byteLength
+          if (offset > maxBytes) throw new Error("large_pdf")
+
+          if (prefix.length < 5) {
+            for (let i = 0; i < value.byteLength && prefix.length < 5; i++) prefix += String.fromCharCode(value[i])
+            held.push(value)
+            if (prefix.length < 5) continue
+            if (prefix !== "%PDF-") throw new Error("invalid_pdf")
+            let heldStart = 0
+            let emitted = false
+            for (const chunk of held) {
+              if (emit(controller, chunk, heldStart)) { finished = true; break }
+              heldStart += chunk.byteLength
+              emitted = true
+            }
+            held = []
+            if (finished) break
+            if (emitted && offset - 1 >= start) return
+            continue
+          }
+
+          finished = emit(controller, value, chunkStart)
+          if (finished) break
+          if (offset - 1 >= start) return
+        }
+        controller.close()
+        void reader.cancel().catch(() => {})
+      } catch (cause) {
+        controller.error(cause)
+        void reader.cancel(cause).catch(() => {})
+      }
+    },
+    cancel(reason) {
+      void reader.cancel(reason).catch(() => {})
+    },
+  })
+}

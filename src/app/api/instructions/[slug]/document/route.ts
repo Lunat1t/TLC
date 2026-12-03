@@ -4,6 +4,7 @@ import { requireInstructionGate } from "@/lib/instructions/roadmap-gate"
 import { publicDriveDownloadUrl, MAX_PDF_BYTES } from "@/lib/instructions/google-drive"
 import {
   createBoundedRangeReadableStream,
+  createSkippingRangeReadableStream,
   formatUpstreamRangeHeader,
   parseContentRangeHeader,
   parseHttpRangeHeader,
@@ -308,42 +309,28 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
       }
     }
 
-    // Unknown Content-Length on 200 fallback: read bounded buffer up to MAX_PDF_BYTES.
+    // Drive ignored Range and gave no size. Stream instead of buffering up to 100 MB in memory.
+    if (parsedRange.kind === "bounded") {
+      // RFC 9110 allows "*" when the complete length is unknown. The reader (PDF.js) asks only
+      // for bounded ranges, and only after the full response told it the size.
+      return new NextResponse(
+        createSkippingRangeReadableStream(reader, parsedRange.start, parsedRange.end, MAX_PDF_BYTES),
+        {
+          status: 206,
+          headers: pdfBaseHeaders({
+            "Content-Type": "application/pdf",
+            "Content-Range": `bytes ${parsedRange.start}-${parsedRange.end}/*`,
+          }),
+        },
+      )
+    }
+    // Open ("bytes=N-") and suffix ("bytes=-N") ranges need the size; HTTP lets a server ignore
+    // Range and send the whole file with 200.
     try {
-      const chunks: Uint8Array[] = []
-      let total = 0
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        if (!value?.byteLength) continue
-        total += value.byteLength
-        if (total > MAX_PDF_BYTES) {
-          await reader.cancel().catch(() => {})
-          throw new InstructionError(413, "large_pdf", "PDF превышает лимит 100 МБ.")
-        }
-        chunks.push(value)
-      }
-      const full = Buffer.concat(chunks, total)
-      if (total < 5 || full.subarray(0, 5).toString("ascii") !== "%PDF-") {
-        throw new InstructionError(503, "pdf_unavailable", "Google Drive не отдал корректный PDF.")
-      }
-      const resolved = resolveRangeForTotalSize(parsedRange, total, MAX_PDF_BYTES)
-      if (!resolved.ok) {
-        if (resolved.status === 413) throw new InstructionError(413, "large_pdf", "PDF превышает лимит 100 МБ.")
-        return rangeNotSatisfiableResponse(resolved.totalSize)
-      }
-      const slice = full.subarray(resolved.start, resolved.end + 1)
-      return new NextResponse(slice, {
-        status: 206,
-        headers: pdfBaseHeaders({
-          "Content-Type": "application/pdf",
-          "Content-Range": `bytes ${resolved.start}-${resolved.end}/${total}`,
-          "Content-Length": String(slice.byteLength),
-        }),
-      })
-    } catch (error) {
+      const { prefix, totalRead } = await readPrefixAndVerifyPdf(reader, 5)
+      return streamFullVerifiedPdf(reader, prefix, totalRead, null)
+    } catch {
       await reader.cancel().catch(() => {})
-      if (error instanceof InstructionError) throw error
       throw new InstructionError(503, "pdf_unavailable", "Google Drive не отдал корректный PDF.")
     }
   } catch (error) {
