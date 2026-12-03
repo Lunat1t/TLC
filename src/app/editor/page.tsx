@@ -11,6 +11,7 @@ import {
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
+  Play,
   Trash2,
   Waves,
 } from "lucide-react"
@@ -1785,6 +1786,28 @@ function EditorWorkspace() {
               gesture?.kind === "pan" ? "cursor-grabbing" : "cursor-grab"
             }`}
           >
+            {/* Пустое поле подсказывает первый шаг: без этого новичок не знает, с чего начать. */}
+            {!checking && blocks.length === 0 && !controlLayout.areas.some(a => a.sheetId === currentSheet.id) && (
+              <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center p-6">
+                <div className="flex flex-col items-center gap-3 text-center">
+                  <span className="grid size-16 place-items-center rounded-full bg-[var(--bs-reward)] text-[var(--bs-on-reward)] shadow-[0_4px_0_var(--bs-lip-reward)]" aria-hidden="true">
+                    <Play size={30} />
+                  </span>
+                  <p className="m-0 text-base font-extrabold text-[var(--bs-text)]">Начните с блока «При запуске»</p>
+                  <Button
+                    type="button"
+                    className="pointer-events-auto"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => {
+                      setBlockCategory("events")
+                      setPaletteExpanded(true)
+                    }}
+                  >
+                    Открыть «События»
+                  </Button>
+                </div>
+              </div>
+            )}
             <div
               style={{
                 "--row-width": `calc((100cqw - 24px) / ${zoom})`,
