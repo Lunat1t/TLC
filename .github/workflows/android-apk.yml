@@ -71,6 +71,15 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk ../brick-studio.apk
           rm -f "$ANDROID_KEYSTORE_FILE"
         working-directory: android
+      - name: Подпись release-сборки совпадает с постоянным ключом
+        if: github.event_name != 'pull_request'
+        env:
+          # SHA-256 сертификата ключа brick-studio. Отпечаток публичный; другой означает чужой ключ.
+          EXPECTED_CERT_SHA256: 0332464f37396853e9d0d9e6d950905ff5c1cb6e3ff35021add0882aec9cbc61
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs brick-studio.apk | tee signer.txt
+          grep -qi "certificate SHA-256 digest: $EXPECTED_CERT_SHA256" signer.txt
       - uses: actions/upload-artifact@v4
         with:
           name: brick-studio-apk
