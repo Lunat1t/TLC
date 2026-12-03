@@ -14,7 +14,7 @@
   --rank-7: #8f5cf0; --rank-7-light: #d3bbff; --rank-7-ink: #43218c;
 }
 
-:root, [data-skin="pocket"] {
+:root {
   --bs-bg: #fbf5e8;          /* страница блокнота */
   --bs-card: #fffdf7;        /* карточка, лист поверх страницы */
   --bs-deep: #7a5230;        /* тёмная заливка: переплёт, плашки */
@@ -47,48 +47,6 @@
 }
 
 html body :focus-visible { outline-color: var(--bs-action); }
-
-/* ───────── Цветовые темы ─────────
-   Ученик выбирает тему в «Настройки → Оформление», она хранится в профиле.
-   Тема меняет только цвета страниц с панелью; редактор остаётся в «Блокноте»
-   (правило — src/lib/skins.ts). Тема красит рамку, страницу, карточки, кнопки
-   и акценты; награды, ошибки и цвета блоков остаются общими. */
-[data-skin="teal"] { /* Бирюзовая */
-  --bs-cover: #3cbfb4; --bs-cover-deep: #23968c; --bs-cover-ink: #073a36; --bs-cover-muted: #08443f;
-  --bs-bg: #cfeee9; --bs-card: #ebf8f6; --bs-line: #a5d8d1; --bs-lip: #8fcbc3; --bs-tint: #bde6e0;
-  --bs-text: #0f3b37; --bs-muted: #355f5b; --bs-deep: #16766e; --bs-shadow: #16766e; --bs-dot: rgba(35, 150, 140, .28);
-  --bs-action: #2cc0b2; --bs-lip-action: #1a9488; --bs-on-action: #05302c; --bs-action-text: #0c6b63;
-}
-[data-skin="pink"] { /* Розовая */
-  --bs-cover: #f59ab0; --bs-cover-deep: #de7290; --bs-cover-ink: #4d0f22; --bs-cover-muted: #6e2338;
-  --bs-bg: #fad6e0; --bs-card: #fdeef2; --bs-line: #f0b5c5; --bs-lip: #e8a1b5; --bs-tint: #f6c4d2;
-  --bs-text: #4a1726; --bs-muted: #74404f; --bs-deep: #a8344f; --bs-shadow: #a8344f; --bs-dot: rgba(222, 114, 144, .3);
-  --bs-action: #f0809d; --bs-lip-action: #d25c7c; --bs-on-action: #3f0a1b; --bs-action-text: #a12f4b;
-}
-[data-skin="yellow"] { /* Жёлтая */
-  --bs-cover: #f6c445; --bs-cover-deep: #d9a21f; --bs-cover-ink: #4a3300; --bs-cover-muted: #614600;
-  --bs-bg: #f9e6a8; --bs-card: #fdf5d9; --bs-line: #ead07a; --bs-lip: #dfc061; --bs-tint: #f4da86;
-  --bs-text: #42300a; --bs-muted: #6b5320; --bs-deep: #8a6100; --bs-shadow: #8a6100; --bs-dot: rgba(217, 162, 31, .32);
-  --bs-action: #f6c032; --bs-lip-action: #d39e12; --bs-on-action: #3d2b00; --bs-action-text: #7f5800;
-}
-[data-skin="green"] { /* Зелёная */
-  --bs-cover: #5ccf8f; --bs-cover-deep: #36ad6d; --bs-cover-ink: #06381c; --bs-cover-muted: #0f5530;
-  --bs-bg: #cdeeda; --bs-card: #ebf8f0; --bs-line: #a5dbb9; --bs-lip: #8fcfa7; --bs-tint: #bbe6cb;
-  --bs-text: #123c24; --bs-muted: #38614a; --bs-deep: #1e7a48; --bs-shadow: #1e7a48; --bs-dot: rgba(54, 173, 109, .28);
-  --bs-action: #4cc883; --bs-lip-action: #2fa462; --bs-on-action: #05331a; --bs-action-text: #156539;
-}
-[data-skin="sky"] { /* Голубая */
-  --bs-cover: #5fd0e2; --bs-cover-deep: #33aec3; --bs-cover-ink: #053743; --bs-cover-muted: #0b5363;
-  --bs-bg: #ccecf4; --bs-card: #eaf7fb; --bs-line: #a2d7e4; --bs-lip: #8bcbdb; --bs-tint: #b8e3ee;
-  --bs-text: #103a44; --bs-muted: #365f69; --bs-deep: #1a6f82; --bs-shadow: #1a6f82; --bs-dot: rgba(51, 174, 195, .28);
-  --bs-action: #4ccbe0; --bs-lip-action: #28a6bd; --bs-on-action: #033440; --bs-action-text: #136578;
-}
-[data-skin="blue"] { /* Синяя */
-  --bs-cover: #7aaef0; --bs-cover-deep: #4f8ee6; --bs-cover-ink: #0a2550; --bs-cover-muted: #173a70;
-  --bs-bg: #d2e2fa; --bs-card: #edf3fd; --bs-line: #adc8f1; --bs-lip: #97b8ec; --bs-tint: #bfd5f6;
-  --bs-text: #14284a; --bs-muted: #3d5276; --bs-deep: #2d5fb8; --bs-shadow: #2d5fb8; --bs-dot: rgba(79, 142, 230, .28);
-  --bs-action: #6aa2ee; --bs-lip-action: #4683dc; --bs-on-action: #0a224a; --bs-action-text: #2857aa;
-}
 
 /* ───────── Мир за блокнотом: небо и луг (вход, регистрация) ───────── */
 html body .tlc-os.is-public > .os-content { background: transparent; }

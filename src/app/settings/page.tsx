@@ -2,15 +2,13 @@
 
 import Link from "next/link"
 import { useEffect, useState, type FormEvent } from "react"
-import { ArrowLeft, Palette, UserRound } from "lucide-react"
+import { ArrowLeft, UserRound } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useAccess } from "@/components/auth/access-provider"
 import { signOutFromSupabase } from "@/lib/auth"
 import { NICKNAME_MAX_LENGTH, validateNickname } from "@/lib/account-credentials"
 import { useAccountProjects } from "@/components/lab/account-projects"
 import { useAccountWorkspace } from "@/components/lab/account-workspace"
-import { useWorkspaceSettings } from "@/components/lab/workspace-settings"
-import { SkinPicker } from "@/components/lab/skin-picker"
 import { createClient } from "@/utils/supabase/client"
 import { JoinSchoolForm } from "@/components/billing/join-school-form"
 import { BILLING_PLANS } from "@/lib/billing/plans"
@@ -28,13 +26,12 @@ function downloadBackupFile(raw: string | null, filename: string) {
 }
 
 export default function SettingsPage() {
-  const { error } = useWorkspaceSettings()
   const workspace = useAccountWorkspace()
   const library = useAccountProjects()
   const access = useAccess()
   const router = useRouter()
 
-  const [tab, setTab] = useState<"appearance" | "account">("appearance")
+  const [tab, setTab] = useState<"account">("account")
   // Внутри самого приложения кнопка не нужна; пока не знаем, где мы, её не показываем.
   const [offerApk, setOfferApk] = useState(false)
   useEffect(() => setOfferApk(!isNativeApp()), [])
@@ -51,7 +48,6 @@ export default function SettingsPage() {
   }, [currentNickname])
 
   const categories = [
-    { id: "appearance" as const, label: "Оформление", icon: Palette },
     { id: "account" as const, label: "Аккаунт", icon: UserRound },
   ]
 
@@ -156,10 +152,6 @@ export default function SettingsPage() {
         <h2 className="settings-title">
           {categories.find((category) => category.id === tab)?.label}
         </h2>
-
-        <section hidden={tab !== "appearance"}>
-          <SkinPicker />
-        </section>
 
         <section hidden={tab !== "account"} className="settings-account-section">
           {access.userId ? (
@@ -314,8 +306,6 @@ export default function SettingsPage() {
             </a>
           </section>
         )}
-
-        {error && tab === "appearance" && <p role="alert" className="settings-feedback is-error">{error}</p>}
       </div>
     </main>
   )

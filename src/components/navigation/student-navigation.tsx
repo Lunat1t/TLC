@@ -21,7 +21,6 @@ import { LessonInvite } from "@/components/class/lesson-invite"
 import { useAccountWorkspace } from "@/components/lab/account-workspace"
 import { useWorkspaceSettings } from "@/components/lab/workspace-settings"
 import { signOutFromSupabase } from "@/lib/auth"
-import { DEFAULT_SKIN, skinForPage } from "@/lib/skins"
 import {
   getExtraNavPages,
   getRoleLabel,
@@ -91,14 +90,6 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
 
   const preferences = path === "/settings"
   const appPage = isNavigableAppPath(path)
-  const skin = skinForPage(settings.skin, appPage)
-
-  // Тема ставится на <html>, чтобы её цвета видели и всплывающие окна вне панели.
-  useEffect(() => {
-    const root = document.documentElement
-    if (skin === DEFAULT_SKIN) delete root.dataset.skin
-    else root.dataset.skin = skin
-  }, [skin])
 
   const visibleTabs = getVisibleMainNavTabs({ userId: access.userId, role: access.role })
   const brandTarget = getTopbarBrandTarget({
