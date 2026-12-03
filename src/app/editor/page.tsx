@@ -1517,7 +1517,7 @@ function EditorWorkspace() {
           inert={checking || undefined}
           className={`relative z-50 flex shrink-0 ${checking ? "opacity-50 max-md:invisible" : ""}`}
         >
-          <div className="flex w-[68px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-[#1d1b1a73] bg-[#faf5ec] py-2">
+          <div className="flex w-[76px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-[#1d1b1a73] bg-[#faf5ec] py-2">
             <div className="flex flex-col items-center gap-1" role="group" aria-label="Категории блоков">
               {PALETTE_FILTERS.map(({ id, label, icon: Icon, color }) => (
                 <button
@@ -1532,7 +1532,7 @@ function EditorWorkspace() {
                     setBlockCategory(id)
                     setPaletteExpanded(true)
                   }}
-                  className="flex w-[60px] shrink-0 flex-col items-center gap-0.5 rounded-xl px-0.5 py-1.5 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-current aria-pressed:bg-white aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-current"
+                  className="flex w-[70px] shrink-0 flex-col items-center gap-0.5 rounded-xl px-0.5 py-1.5 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-current aria-pressed:bg-white aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-current"
                 >
                   <Icon size={20} aria-hidden="true" />
                   {/* Подпись под значком: ребёнок не должен угадывать категорию по картинке. */}
