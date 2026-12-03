@@ -14,6 +14,10 @@
 - `ControlAreaView` отображает и редактирует область пульта и её элементы. При работе пульта передаёт события через `onInput` и `onCancel`. [control-area.tsx](./control-area.tsx)
 - `HubPortsPanel` показывает порты хаба A–F: мотор, тип датчика или «Пусто». Данные берёт из состояния сессии через `describeHubPorts` (`@/lib/hub-ports`). Пока хаб не на связи, порты помечены «—», а не «Пусто». Панель стоит в меню робота и в настройках шасси. [hub-ports.tsx](./hub-ports.tsx)
 - `useRobotSession` возвращает наблюдаемое состояние `state` и ссылку `ref` на сессию контроллера. [robot-session.tsx](./robot-session.tsx)
+- `RunPromptDialog`, `ChassisDialog`, `PanelErrorDialog`, `CodeDialog` и `LandscapeOverlay` — диалоги редактора: запуск без робота, настройки шасси, недоступная кнопка, код Pybricks и просьба повернуть экран. Только разметка: состояние и сохранение остаются в `src/app/editor/page.tsx`. [editor-dialogs.tsx](./editor-dialogs.tsx)
+- `BoardToolbar` рисует панель над доской (шасси и масштаб), `RobotStatusBar` — строку состояния робота с переподключением. [board-toolbar.tsx](./board-toolbar.tsx)
+- `BLOCK_CATEGORIES` и `PALETTE_FILTERS` описывают категории и блоки палитры с подписями, значками и цветами. [palette-catalog.ts](./palette-catalog.ts)
+- `pointerOver`, `pointerInRect`, `panelOverlapsControls` и тип `DragGesture` описывают попадание указателя и жесты перетаскивания на доске. [editor-pointer.ts](./editor-pointer.ts)
 
 ## Invariants
 
