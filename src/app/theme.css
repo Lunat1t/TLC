@@ -410,6 +410,16 @@ html body .instruction-search input { flex: 1; min-width: 0; border: 0; border-r
 html body .instruction-search button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--bs-action); color: var(--bs-on-action); box-shadow: 0 2px 0 var(--bs-lip-action); }
 html body .instruction-search button:active { transform: translateY(2px); box-shadow: none; }
 html body .instruction-card-dialog-close { display: grid; place-items: center; width: 40px; height: 40px; background: var(--bs-card); color: var(--bs-deep); box-shadow: 0 3px 0 var(--bs-lip); }
+/* Действия в окне инструкции: первое — главное (оранжевое), остальные — мягкие. */
+html body .instruction-card-dialog-actions > :is(a, button) {
+  border: 0; border-radius: 999px; background: var(--bs-card); color: var(--bs-deep); font-weight: 800;
+  box-shadow: 0 3px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line); transition: transform 120ms, box-shadow 120ms;
+}
+html body .instruction-card-dialog-actions > :is(a, button):first-child:not(:disabled) {
+  background: var(--bs-action); color: var(--bs-on-action); box-shadow: 0 4px 0 var(--bs-lip-action);
+}
+html body .instruction-card-dialog-actions > :is(a, button):active:not(:disabled) { transform: translateY(2px); }
+html body .instruction-card-dialog-actions > button:disabled { background: var(--bs-tint); color: var(--bs-muted); box-shadow: none; }
 html body .instruction-card-dialog-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; color: var(--bs-muted); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
 html body .instruction-card-dialog-nav button {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
