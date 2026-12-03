@@ -156,11 +156,19 @@ export function BillingPageClient() {
               kind: "info",
               text: "Оплата принята, обновляем статус подписки…",
             })
-            await Promise.all([access.refreshEntitlements(), refreshState()])
-            setFeedback({
-              kind: "ok",
-              text: "Оплата прошла успешно. Доступ открыт!",
-            })
+            // Доступ открывает уведомление CloudPayments, оно может прийти на несколько секунд позже виджета.
+            let opened = false
+            for (let attempt = 0; attempt < 8 && !opened; attempt++) {
+              if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 2000))
+              const next = await access.refreshEntitlements().catch(() => null)
+              opened = next?.status === "active" && next.plan === planId
+            }
+            await refreshState()
+            setFeedback(
+              opened
+                ? { kind: "ok", text: "Оплата прошла успешно. Доступ открыт!" }
+                : { kind: "info", text: "Оплата прошла. Доступ откроется в течение пары минут — обновите страницу позже." }
+            )
           },
           onFail: () => {
             setFeedback({

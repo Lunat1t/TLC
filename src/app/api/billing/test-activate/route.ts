@@ -1,7 +1,7 @@
 import crypto from "node:crypto"
 import { NextResponse } from "next/server"
 import { canUseTestBillingMode } from "@/lib/billing/entitlements"
-import { canRolePurchasePlan, getPlanById } from "@/lib/billing/plans"
+import { canRolePurchasePlan, getSalePlanById } from "@/lib/billing/plans"
 import { errorResponse, InstructionError, noStoreHeaders, verifiedUser } from "@/lib/instructions/access"
 import { BillingAdminConfigError, createAdminClient } from "@/utils/supabase/admin"
 
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => null)) as
       | { planId?: unknown; orgName?: unknown }
       | null
-    const plan = getPlanById(body?.planId)
+    const plan = getSalePlanById(body?.planId)
     if (!plan) {
       throw new InstructionError(400, "invalid_plan", "Выберите корректный тариф.")
     }

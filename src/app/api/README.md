@@ -12,6 +12,6 @@ Groups JSON APIs, publication endpoints, and instruction media and document resp
 - [Instruction catalog API](./instructions/README.md) — Exposes filtered, paginated instruction catalog reads.
 - [Account workspace API](./workspace/README.md) — Loads and saves account-scoped workspace sections with revision checks.
 
-- Billing APIs (`billing/entitlements`, `billing/checkout`, `billing/test-activate`, `billing/webhook/cloudpayments`) — Handle entitlements, CloudPayments KZ `Content-HMAC` webhooks, and gated test activations.
+- Billing APIs (`billing/entitlements`, `billing/checkout`, `billing/test-activate`, `billing/webhook/cloudpayments`) — Handle entitlements, CloudPayments KZ `Content-HMAC` webhooks, and gated test activations. `checkout` sells only plans in `SALE_PLANS` and records a server invoice (`tlc_billing_create_invoice`); the webhook trusts that invoice, not the widget data. Configure each CloudPayments notification URL with `?type=check|pay|fail|refund|recurrent`: Check refuses a mismatched invoice or role before the card is charged, Pay applies only a completed payment, Fail changes nothing, Refund/Cancel closes only the subscription that payment opened, Recurrent and Authorized are acknowledged without changes.
 - School APIs (`school`, `school/groups`, `school/invites`, `school/invites/[inviteId]/revoke`, `school/members/remove`, `school/join`) — Manage org groups, invites, and memberships.
 - Solo roadmap check (`roadmap/solo-check`) — Server-verified Solo card completion.

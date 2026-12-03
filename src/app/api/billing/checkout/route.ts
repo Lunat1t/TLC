@@ -1,9 +1,9 @@
 import crypto from "node:crypto"
 import { NextResponse } from "next/server"
 import { canUseTestBillingMode } from "@/lib/billing/entitlements"
-import { canRolePurchasePlan, getPlanById } from "@/lib/billing/plans"
+import { canRolePurchasePlan, getSalePlanById } from "@/lib/billing/plans"
 import { errorResponse, InstructionError, noStoreHeaders, verifiedUser } from "@/lib/instructions/access"
-import { isBillingAdminConfigured } from "@/utils/supabase/admin"
+import { BillingAdminConfigError, createAdminClient, isBillingAdminConfigured } from "@/utils/supabase/admin"
 
 export async function POST(request: Request) {
   try {
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => null)) as
       | { planId?: unknown; orgName?: unknown }
       | null
-    const plan = getPlanById(body?.planId)
+    const plan = getSalePlanById(body?.planId)
     if (!plan) {
       throw new InstructionError(400, "invalid_plan", "Выберите корректный тариф.")
     }
@@ -47,6 +47,25 @@ export async function POST(request: Request) {
     const apiSecret = process.env.CLOUDPAYMENTS_API_SECRET?.trim()
 
     if (publicId && apiSecret) {
+      // Счёт на сервере — источник правды для вебхука: данные виджета можно подменить в браузере.
+      const invoiceId = `bs-${crypto.randomUUID()}`
+      let admin
+      try {
+        admin = createAdminClient()
+      } catch (err) {
+        if (err instanceof BillingAdminConfigError) throw new InstructionError(503, "billing_unconfigured", err.message)
+        throw err
+      }
+      const { error: invoiceError } = await admin.rpc("tlc_billing_create_invoice", {
+        p_invoice_id: invoiceId,
+        p_user_id: user.id,
+        p_plan: plan.id,
+        p_amount_kzt: plan.amountKzt,
+        p_org_name: orgName || null,
+      })
+      if (invoiceError) {
+        throw new InstructionError(503, "billing_unavailable", "Не удалось подготовить оплату. Попробуйте ещё раз.")
+      }
       return NextResponse.json(
         {
           mode: "cloudpayments_kz",
@@ -56,7 +75,7 @@ export async function POST(request: Request) {
             amount: plan.amountKzt,
             currency: "KZT",
             accountId: user.id,
-            invoiceId: `bs-${plan.id}-${crypto.randomUUID().slice(0, 8)}`,
+            invoiceId,
             data: {
               plan: plan.id,
               userId: user.id,

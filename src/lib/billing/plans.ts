@@ -78,6 +78,11 @@ export const BILLING_PLANS: readonly BillingPlan[] = [
  */
 export const SALE_PLANS: readonly BillingPlan[] = BILLING_PLANS.filter((plan) => plan.id !== "solo")
 
+/** Тариф, который можно оформить сейчас; снятый с продажи Solo не возвращается. */
+export function getSalePlanById(id: unknown): BillingPlan | null {
+  return SALE_PLANS.find((plan) => plan.id === id) ?? null
+}
+
 /**
  * Бесплатный доступ без подписки: редактор и каталог инструкций (названия, номера, обложки) для вошедших в
  * аккаунт. Читать и скачивать PDF, открывать роадмап нельзя. Не входит в BILLING_PLANS: подписки на Free нет,
