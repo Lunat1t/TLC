@@ -10,6 +10,7 @@ import { NICKNAME_MAX_LENGTH, validateNickname } from "@/lib/account-credentials
 import { useAccountProjects } from "@/components/lab/account-projects"
 import { useAccountWorkspace } from "@/components/lab/account-workspace"
 import { useWorkspaceSettings } from "@/components/lab/workspace-settings"
+import { SkinPicker } from "@/components/lab/skin-picker"
 import { createClient } from "@/utils/supabase/client"
 import { JoinSchoolForm } from "@/components/billing/join-school-form"
 import { BILLING_PLANS } from "@/lib/billing/plans"
@@ -157,7 +158,7 @@ export default function SettingsPage() {
         </h2>
 
         <section hidden={tab !== "appearance"}>
-          <p>Включена тема «Pocket Lab».</p>
+          <SkinPicker />
         </section>
 
         <section hidden={tab !== "account"} className="settings-account-section">

@@ -9,11 +9,13 @@
 - `AccountWorkspaceProvider` и `useAccountWorkspace` предоставляют значения секций `settings`, `layout`, `board` и совместимый снимок `projects`, а также операцию `update`. [account-workspace.tsx](./account-workspace.tsx)
 - `useAccountProjects` читает и сохраняет программы. [account-projects.ts](./account-projects.ts)
 - `WorkspaceSettings` и `useWorkspaceSettings` нормализуют и обновляют настройки. [workspace-settings.ts](./workspace-settings.ts)
+- `SkinPicker` показывает цветовые темы папками и сохраняет выбранную в профиль через `save` из `useWorkspaceSettings`. [skin-picker.tsx](./skin-picker.tsx)
 - `HubIllustration` рисует хаб в окне выбора робота. [hub-illustrations.tsx](./hub-illustrations.tsx)
 
 ## Invariants
 
 - `AccountWorkspaceProvider` пересоздаёт состояние при смене `userId` и отправляет обновления последовательно.
+- `settings.skin` — одна из тем `SKINS`; неизвестное значение превращается в «Блокнот».
 
 ## Side Effects
 

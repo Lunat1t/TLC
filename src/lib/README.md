@@ -21,6 +21,7 @@ Shared logic for TLC accounts, project storage, visual programming, robot contro
 - `createSessionResource` exposes an in-memory account display snapshot with subscription, identity selection, refresh, update and cancellation. `cn` merges conditional class names with Tailwind conflict handling. [session-resource.ts](./session-resource.ts) · [utils.ts](./utils.ts)
 - `suggestPlacements` предлагает ранг и очки роботов по числу страниц инструкции (равные части набора по числу рангов; очки растут со сложностью: 2, 3, 4, 6, 8, 10, 13 и 16 на робота). `RANK_UNLOCK_PERCENT` и `tierStepCost(total, rank)` задают долю очков ранга, нужную для перехода дальше. `placementsFromCards`, `changedRows`, `toBulkItems`, `placementsToText` и `parsePlacementText` обслуживают таблицу роботов учителя: изменения, пачка для сервера, копирование и вставка из таблиц.
 - [Instruction services](./instructions/README.md) provides the catalog, publishing access checks, Drive PDF integration and previews.
+- `skins.ts` хранит список цветовых тем (`SKINS`), `cleanSkin` и `skinForPage`: тема красит только страницы с панелью, редактор всегда в «Блокноте». Цвета тем — `[data-skin]` в [theme.css](../app/theme.css). [skins.ts](./skins.ts)
 
 ## Invariants
 

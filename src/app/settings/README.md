@@ -11,6 +11,7 @@ Exposes workspace appearance settings and minimal account controls (nickname edi
 ## Invariants
 
 - Appearance inputs wait for settings readiness and wallpaper work to finish.
+- The appearance tab shows `SkinPicker`: the student picks a color theme, it is saved to the profile right away.
 - Back-link to `/dashboard` is hidden for `parent` and anonymous users.
 - The account tab shows an Android APK download link (`ANDROID_APK_URL`, the `android-latest` release built by `.github/workflows/android-apk.yml`); the card is hidden inside the Android app. `page.tsx:SettingsPage`
 - Signed-in users can update `profiles.nickname` (trimmed, 1–60 characters) and sign out; anonymous users see only the `/login` link. `page.tsx:SettingsPage`
