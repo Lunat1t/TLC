@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next"
+import { headers } from "next/headers"
 import localFont from "next/font/local"
 import "./globals.css"
 import "./theme.css"
@@ -50,15 +51,19 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  // Разовый ключ CSP из middleware. Чтение заголовков делает страницы динамическими: nonce
+  // должен быть свой в каждом ответе, заранее собранная страница его не получит.
+  const nonce = (await headers()).get("x-nonce") ?? undefined
   return (
     <html lang="ru" className={`${nunito.variable} ${lora.variable} ${jetbrainsMono.variable}`}>
       <head>
         <script
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html:
               "try{var n=navigator,c=n.connection||{};if((n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(n.deviceMemory&&n.deviceMemory<=4)||c.saveData)document.documentElement.setAttribute('data-lite','')}catch(e){}",

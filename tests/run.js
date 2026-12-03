@@ -35,6 +35,7 @@ import './billing.test.ts';
 import './billing-invoices.test.ts';
 import './profile-role-lock.test.ts';
 import './security-headers.test.ts';
+import './csp.test.ts';
 import './publish-requires-pro.test.ts';
 import './instruction-document-access.test.ts';
 import './remove-pin-login.test.ts';

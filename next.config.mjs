@@ -36,8 +36,8 @@ const nextConfig = {
         source: '/(.*)',
         headers: [
           // Сайт нельзя встроить в чужую страницу: иначе ребёнка можно заставить нажать кнопку
-          // (оплата, «Выйти», удаление проекта) под прозрачной подложкой. Скрипты CSP пока не
-          // ограничивает: Next.js вставляет встроенные скрипты, для них нужен nonce.
+          // (оплата, «Выйти», удаление проекта) под прозрачной подложкой. Это базовая политика для
+          // всех ответов; страницам middleware добавляет полную CSP с nonce (src/lib/csp.ts).
           { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
         ],
