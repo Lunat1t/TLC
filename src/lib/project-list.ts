@@ -29,3 +29,14 @@ export function filterProjects(
   if (options.sort === "name") return result.sort((a, b) => a.name.localeCompare(b.name, "ru"))
   return result.sort(byDate(options.sort === "created" ? "createdAt" : "updatedAt"))
 }
+
+/**
+ * Name for a new project: «Программа N», where N follows the project count and
+ * skips names already taken, so a fresh list never shows identical cards.
+ */
+export function nextProjectName(projects: readonly Pick<RobotProject, "name">[]): string {
+  const taken = new Set(projects.map((p) => p.name.trim().toLocaleLowerCase("ru-RU")))
+  let n = projects.length + 1
+  while (taken.has(`программа ${n}`)) n++
+  return `Программа ${n}`
+}

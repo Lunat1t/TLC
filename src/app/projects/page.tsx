@@ -17,7 +17,7 @@ import {
   type HubType,
   type RobotProject,
 } from "@/lib/projects"
-import { countLabel, filterProjects, type HubFilter, type ProjectSort } from "@/lib/project-list"
+import { countLabel, filterProjects, nextProjectName, type HubFilter, type ProjectSort } from "@/lib/project-list"
 import { playUiSound } from "@/lib/ui-sound"
 
 function createId() {
@@ -44,6 +44,7 @@ export default function ProjectsPage() {
   const [renameId, setRenameId] = React.useState<string | null>(null)
   const [renameValue, setRenameValue] = React.useState("")
   const [pickerOpen, setPickerOpen] = React.useState(false)
+  const [newName, setNewName] = React.useState("")
   const [busy, setBusy] = React.useState(false)
   const pickerRef = React.useRef<HTMLDialogElement>(null)
   const renameRef = React.useRef<HTMLDialogElement>(null)
@@ -112,6 +113,7 @@ export default function ProjectsPage() {
   }
 
   function openPicker() {
+    setNewName(nextProjectName(projects))
     playUiSound("open")
     setPickerOpen(true)
   }
@@ -121,7 +123,7 @@ export default function ProjectsPage() {
     if (!library.ready) { setNotice({ text: library.error || "Дождитесь загрузки программ.", error: true }); return }
     setBusy(true)
     try {
-      const created = makeProject("Новая программа", type, createId())
+      const created = makeProject(newName.trim().slice(0, 64) || nextProjectName(projects), type, createId())
       await commit([...projects, created])
       playUiSound("stamp")
       setPickerOpen(false)
@@ -249,10 +251,10 @@ export default function ProjectsPage() {
                   </span>
                 </Link>
                 <div className="projects-card-menu" onPointerDown={e => e.stopPropagation()}>
+                  <button type="button" className="home-project-menu" aria-label={`Переименовать проект ${project.name}`} title="Переименовать" onClick={() => { setMenuId(null); setRenameValue(project.name); setRenameId(project.id) }}><Pencil size={16} aria-hidden="true" /></button>
                   <button type="button" className="home-project-menu" aria-haspopup="menu" aria-expanded={menuId === project.id} aria-label={`Действия с проектом ${project.name}`} onClick={() => setMenuId(menuId === project.id ? null : project.id)}><MoreHorizontal size={18} aria-hidden="true" /></button>
                   {menuId === project.id && (
                     <div className="projects-menu" role="menu">
-                      <button role="menuitem" type="button" onClick={() => { setMenuId(null); setRenameValue(project.name); setRenameId(project.id) }}><Pencil size={15} aria-hidden="true" /> Переименовать</button>
                       <button role="menuitem" type="button" onClick={() => { setMenuId(null); exportProject(project) }}><Download size={15} aria-hidden="true" /> Скачать файл</button>
                       <button role="menuitem" type="button" className="is-danger" onClick={() => { setMenuId(null); void remove(project) }}><Trash2 size={15} aria-hidden="true" /> Удалить</button>
                     </div>
@@ -269,6 +271,14 @@ export default function ProjectsPage() {
           <h2 id="projects-picker-title">Выберите робота</h2>
           <button type="button" className="program-picker-close" disabled={busy} onClick={() => setPickerOpen(false)} aria-label="Закрыть выбор робота"><X size={20} aria-hidden="true" /></button>
         </div>
+        <input
+          className="projects-name-input"
+          value={newName}
+          onChange={e => setNewName(e.target.value)}
+          maxLength={64}
+          disabled={busy}
+          aria-label="Название проекта"
+        />
         <div className="program-picker-grid">
           {(["ev3", "spike"] as const).map(type => (
             <button type="button" key={type} autoFocus={type === "ev3"} disabled={busy} className="program-picker-card" onClick={() => void create(type)}>

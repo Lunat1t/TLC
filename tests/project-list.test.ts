@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { countLabel, filterProjects } from '../src/lib/project-list.ts'
+import { countLabel, filterProjects, nextProjectName } from '../src/lib/project-list.ts'
 import type { RobotProject } from '../src/lib/projects.ts'
 
 function project(id: string, name: string, hub: 'spike' | 'ev3', createdAt: string, updatedAt = createdAt): RobotProject {
@@ -34,4 +34,12 @@ test('filterProjects sorts by update date, creation date and name without mutati
   assert.deepEqual(ids('created'), ['c', 'b', 'a'])
   assert.deepEqual(ids('name'), ['c', 'a', 'b'])
   assert.deepEqual(list, copy)
+})
+
+test('nextProjectName gives a new project a distinct numbered name', () => {
+  assert.equal(nextProjectName([]), 'Программа 1')
+  assert.equal(nextProjectName(list), 'Программа 4')
+  const taken = [...list, project('d', 'Программа 5', 'ev3', '2026-04-01T00:00:00Z')]
+  assert.equal(nextProjectName(taken), 'Программа 6')
+  assert.equal(nextProjectName([{ name: ' программа 2 ' }]), 'Программа 3')
 })

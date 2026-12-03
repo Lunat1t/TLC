@@ -310,6 +310,13 @@ html body .projects-empty button > span {
 html body .projects-empty button:hover > span { transform: translateY(-2px); box-shadow: 0 6px 0 var(--bs-lip-action); }
 html body .projects-empty button:active > span { transform: translateY(3px); box-shadow: 0 1px 0 var(--bs-lip-action); }
 
+html body .projects-name-input {
+  width: 100%; min-height: 48px; margin-bottom: 16px; padding: 0 18px; border: 0; border-radius: 999px;
+  background: var(--bs-card); color: var(--bs-text); font: inherit; font-size: 17px; font-weight: 800;
+  box-shadow: 0 3px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line);
+}
+html body .projects-name-input:focus { outline: none; box-shadow: 0 3px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-action); }
+html body .projects-card-menu { display: flex; gap: 2px; }
 html body .program-picker[open] { animation: bs-pop .32s cubic-bezier(.34, 1.56, .64, 1); }
 html body :is(.program-picker-head h2, .projects-rename h2) {
   display: inline-block; align-self: flex-start; padding: 6px 18px; border-radius: 999px;
