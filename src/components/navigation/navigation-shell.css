@@ -1182,8 +1182,9 @@
 [data-theme="dark"] .settings-theme:hover, [data-theme="dark"] .settings-theme.is-selected { border-color: #f8eedb; }
 
 /* ───────── Боковая панель ─────────
-   Навигация стоит слева внутри рамки-обложки. На узком экране (телефон в книжной
-   ориентации) та же панель идёт внизу. Редактор открыт без панели. */
+   Навигация стоит слева внутри рамки-обложки: профиль сверху, разделы, логотип внизу.
+   На узком экране (телефон в книжной ориентации) логотип и профиль идут строкой сверху,
+   разделы — внизу. Редактор открыт без панели. */
 .tlc-os.is-app {
   --rail-w: 76px;
   display: grid;
@@ -1208,6 +1209,8 @@
   min-height: 0;
 }
 .studio-topbar .studio-brand { align-self: center; justify-self: auto; padding: 0; min-height: 0; }
+.studio-topbar > .studio-account { order: -1; }
+.studio-topbar > .studio-brand { order: 1; }
 .studio-topbar .studio-brand-text { display: none; }
 .studio-topbar .studio-nav-center {
   flex: 1 1 auto;
@@ -1260,6 +1263,8 @@
   max-height: calc(100dvh - 24px);
   overflow-y: auto;
 }
+/* Профиль сверху, поэтому его меню открывается от верхнего края. */
+.studio-topbar .studio-account-menu { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
 
 /* Низкий экран (телефон в альбомной ориентации): панель компактнее, выход есть в меню аккаунта. */
 @media (max-height: 480px) {
@@ -1270,42 +1275,59 @@
   .studio-topbar .studio-tabs { gap: 4px; }
 }
 
-/* Узкий экран: панель внизу. */
+/* Узкий экран: строка с логотипом и профилем сверху, разделы внизу.
+   Панель раскладывается прямо в сетку страницы. */
 @media (max-width: 600px) {
   .tlc-os.is-app {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
   }
-  .tlc-os.is-app > .studio-topbar {
-    grid-column: 1;
+  .tlc-os.is-app > .studio-topbar { display: contents; }
+  .tlc-os.is-app > .os-content {
+    grid-column: 1 / -1;
     grid-row: 2;
+    margin: 0 var(--frame-x);
+  }
+  .studio-topbar > .studio-brand {
+    grid-column: 1;
+    grid-row: 1;
+    display: inline-flex;
+    margin: max(6px, env(safe-area-inset-top)) 0 6px max(10px, env(safe-area-inset-left));
+  }
+  .studio-topbar .studio-brand-text { display: inline; }
+  .studio-topbar > .studio-account {
+    grid-column: 3;
+    grid-row: 1;
+    flex-direction: row;
+    align-self: center;
+    margin: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px 0;
+  }
+  .studio-topbar .studio-quick-signout { display: none; }
+  .studio-topbar .studio-guest-login { flex-direction: row; gap: 6px; min-height: 40px; padding: 0 14px; font-size: 13px; }
+  .studio-topbar > .studio-nav-center {
+    grid-column: 1 / -1;
+    grid-row: 3;
     flex-direction: row;
     align-items: stretch;
     gap: 4px;
     padding: 0 max(4px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
   }
-  .tlc-os.is-app > .os-content {
-    grid-column: 1;
-    grid-row: 1;
-    margin: max(var(--frame-x), env(safe-area-inset-top)) var(--frame-x) 0;
-  }
-  .studio-topbar .studio-brand,
-  .studio-topbar .studio-quick-signout { display: none; }
-  .studio-topbar .studio-nav-center { flex: 1 1 auto; flex-direction: row; align-items: stretch; gap: 4px; }
-  .studio-topbar .studio-tabs { flex: 1 1 auto; flex-direction: row; gap: 4px; }
-  .studio-topbar .studio-tabs { padding-left: 0; }
+  .studio-topbar .studio-tabs { flex: 1 1 auto; flex-direction: row; gap: 4px; padding-left: 0; }
   .studio-topbar .studio-tab { flex: 1 1 0; min-width: 0; border-radius: 0 0 16px 16px; }
   .studio-topbar .studio-tab[data-active="true"] { margin-right: 0; margin-top: -2px; }
   .studio-topbar .studio-plus-wrap { align-self: center; }
-  .studio-topbar .studio-account { flex-direction: row; align-self: center; }
   .studio-topbar .studio-plus-btn { width: 40px; height: 40px; }
-  .studio-topbar .studio-plus-menu,
-  .studio-topbar .studio-account-menu {
+  .studio-topbar .studio-plus-menu {
     left: 10px;
     right: 10px;
     bottom: calc(66px + env(safe-area-inset-bottom));
     max-width: 320px;
     margin-inline: auto;
   }
-  .studio-topbar .studio-account-menu { margin-right: 10px; margin-left: auto; }
+  .studio-topbar .studio-account-menu {
+    top: calc(56px + env(safe-area-inset-top));
+    bottom: auto;
+    left: auto;
+    right: max(10px, env(safe-area-inset-right));
+  }
 }
