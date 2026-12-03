@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Download, FileCode2, MoreHorizontal, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react"
+import { ArrowDownUp, Clock3, Download, MoreHorizontal, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react"
 import "../home.css"
 import "./projects.css"
 import { useAccountProjects } from "@/components/lab/account-projects"
@@ -18,6 +18,7 @@ import {
   type RobotProject,
 } from "@/lib/projects"
 import { countLabel, filterProjects, type HubFilter, type ProjectSort } from "@/lib/project-list"
+import { playUiSound } from "@/lib/ui-sound"
 
 function createId() {
   return globalThis.crypto?.randomUUID?.() || `project-${Date.now()}-${Math.random().toString(36).slice(2)}`
@@ -110,6 +111,11 @@ export default function ProjectsPage() {
     setNotice({ text: error instanceof Error ? error.message : fallback, error: true })
   }
 
+  function openPicker() {
+    playUiSound("open")
+    setPickerOpen(true)
+  }
+
   async function create(type: HubType) {
     if (busy) return
     if (!library.ready) { setNotice({ text: library.error || "Дождитесь загрузки программ.", error: true }); return }
@@ -117,6 +123,7 @@ export default function ProjectsPage() {
     try {
       const created = makeProject("Новая программа", type, createId())
       await commit([...projects, created])
+      playUiSound("stamp")
       setPickerOpen(false)
       router.push(`/editor?id=${encodeURIComponent(created.id)}`)
     } catch (error) { fail(error, "Не удалось сохранить проект.") } finally { setBusy(false) }
@@ -175,9 +182,9 @@ export default function ProjectsPage() {
               <p>{countLabel(projects.length)}{shown.length !== projects.length ? ` · найдено ${shown.length}` : ""}</p>
             </div>
             <div className="projects-actions">
-              <button type="button" className="home-new-button" onClick={() => setPickerOpen(true)}><Plus size={19} aria-hidden="true" /> Новый проект</button>
+              <button type="button" className="home-new-button" onClick={openPicker}><Plus size={19} aria-hidden="true" /> Новый</button>
               <InstallAppButton />
-              <button type="button" className="home-import" onClick={() => fileRef.current?.click()}><Upload size={17} aria-hidden="true" /> Открыть файл</button>
+              <button type="button" className="home-import projects-icon-button" onClick={() => fileRef.current?.click()} aria-label="Открыть файл" title="Открыть файл"><Upload size={18} aria-hidden="true" /></button>
               <input ref={fileRef} type="file" accept=".json,.robotproj.json,application/json" onChange={importFile} hidden />
             </div>
           </header>
@@ -209,12 +216,12 @@ export default function ProjectsPage() {
             </label>
             <div className="projects-chips" role="group" aria-label="Тип робота">
               {([["all", "Все"], ["spike", HUBS.spike], ["ev3", HUBS.ev3]] as const).map(([value, label]) => (
-                <button key={value} type="button" className="projects-chip" aria-pressed={hub === value} onClick={() => setHub(value)}>{label}</button>
+                <button key={value} type="button" className="projects-chip" aria-pressed={hub === value} onClick={() => { playUiSound("tap"); setHub(value) }}>{label}</button>
               ))}
             </div>
             <label className="projects-sort">
-              <span>Сортировка</span>
-              <select value={sort} onChange={e => setSort(e.target.value as ProjectSort)}>
+              <ArrowDownUp size={16} aria-hidden="true" />
+              <select aria-label="Сортировка" value={sort} onChange={e => setSort(e.target.value as ProjectSort)}>
                 <option value="updated">Недавно изменённые</option>
                 <option value="created">Новые сверху</option>
                 <option value="name">По названию</option>
@@ -226,17 +233,19 @@ export default function ProjectsPage() {
             {!library.ready && projects.length === 0 ? (
               <li className="home-empty">Загружаем проекты…</li>
             ) : projects.length === 0 ? (
-              <li className="home-empty">Здесь появятся ваши проекты. Создайте первый, чтобы начать.</li>
+              <li className="projects-empty"><button type="button" onClick={openPicker}><span aria-hidden="true"><Plus size={28} /></span>Первый проект</button></li>
             ) : shown.length === 0 ? (
               <li className="home-empty">Ничего не найдено. Измените запрос или фильтр.</li>
-            ) : shown.map(project => (
-              <li key={project.id} className="projects-card">
-                <Link prefetch={false} href={`/editor?id=${encodeURIComponent(project.id)}`} className="projects-card-link" title={`Открыть проект ${project.name}`}>
-                  <span className={`projects-card-icon is-${project.hub}`} aria-hidden="true"><FileCode2 size={26} /></span>
-                  <span className="projects-card-copy">
-                    <strong>{project.name}</strong>
-                    <small>{HUBS[project.hub]}</small>
-                    <small>Изменён {formatDate(project.updatedAt)}</small>
+            ) : shown.map((project, index) => (
+              <li key={project.id} className="projects-card" style={{ "--i": Math.min(index, 8) } as React.CSSProperties}>
+                <Link prefetch={false} href={`/editor?id=${encodeURIComponent(project.id)}`} className="projects-card-link" title={`Открыть проект ${project.name}`} onClick={() => playUiSound("tap")}>
+                  <span className={`projects-card-strip is-${project.hub}`}>{HUBS[project.hub]}</span>
+                  <span className="projects-card-body">
+                    <span className="projects-card-photo" aria-hidden="true"><HubIllustration hub={project.hub} /></span>
+                    <span className="projects-card-copy">
+                      <strong>{project.name}</strong>
+                      <small><Clock3 size={13} aria-hidden="true" /> {formatDate(project.updatedAt)}</small>
+                    </span>
                   </span>
                 </Link>
                 <div className="projects-card-menu" onPointerDown={e => e.stopPropagation()}>

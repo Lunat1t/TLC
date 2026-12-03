@@ -17,9 +17,6 @@
 .projects-card { position: relative; display: flex; border: 1.5px solid var(--home-line); border-radius: 14px; background: #fff; transition: border-color 150ms, box-shadow 150ms; }
 .projects-card:hover, .projects-card:focus-within { border-color: #d0ccc7; box-shadow: 0 3px 0 rgba(29,27,26,.16); }
 .projects-card-link { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding: 16px; color: var(--home-ink); border-radius: 14px; }
-.projects-card-icon { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 16px; color: #3a2a00; }
-.projects-card-icon.is-spike { background: #f6d34c; box-shadow: 0 4px 0 #d4ae1f; }
-.projects-card-icon.is-ev3 { background: #ef8566; box-shadow: 0 4px 0 #cf6342; color: #4a1608; }
 .projects-card-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .projects-card-copy strong { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .projects-card-copy small { font-size: 12px; color: var(--home-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -36,6 +33,5 @@
   .projects-head { align-items: stretch; }
   .projects-actions .home-new-button { flex: 1; }
   .projects-grid { grid-template-columns: 1fr; gap: 10px; }
-  .projects-sort span { display: none; }
 }
 .projects-search input:focus-visible { outline: none; }

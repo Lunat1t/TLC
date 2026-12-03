@@ -48,5 +48,5 @@ export function InstallAppButton() {
       : "Откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран».")
   }
 
-  return <button type="button" onClick={() => void install()} className="home-install"><Download size={17} aria-hidden="true" /> Установить на главный экран</button>
+  return <button type="button" onClick={() => void install()} className="home-install projects-icon-button" aria-label="Установить на главный экран" title="Установить на главный экран"><Download size={18} aria-hidden="true" /></button>
 }

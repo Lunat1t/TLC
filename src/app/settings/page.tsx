@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useEffect, useState, type FormEvent } from "react"
-import { ArrowLeft, UserRound } from "lucide-react"
+import { ArrowLeft, UserRound, Volume2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useAccess } from "@/components/auth/access-provider"
 import { signOutFromSupabase } from "@/lib/auth"
@@ -14,6 +14,7 @@ import { JoinSchoolForm } from "@/components/billing/join-school-form"
 import { BILLING_PLANS } from "@/lib/billing/plans"
 import { ANDROID_APK_URL } from "@/lib/android-app"
 import { isNativeApp } from "@/lib/native-bluetooth"
+import { playUiSound, setSoundsEnabled, soundsEnabled } from "@/lib/ui-sound"
 
 function downloadBackupFile(raw: string | null, filename: string) {
   if (raw === null) return
@@ -31,7 +32,10 @@ export default function SettingsPage() {
   const access = useAccess()
   const router = useRouter()
 
-  const [tab, setTab] = useState<"account">("account")
+  const [tab, setTab] = useState<"account" | "sound">("account")
+  // Выключатель звука хранится на устройстве; читаем после монтирования, чтобы не расходиться с сервером.
+  const [sounds, setSounds] = useState(true)
+  useEffect(() => setSounds(soundsEnabled()), [])
   // Внутри самого приложения кнопка не нужна; пока не знаем, где мы, её не показываем.
   const [offerApk, setOfferApk] = useState(false)
   useEffect(() => setOfferApk(!isNativeApp()), [])
@@ -49,6 +53,7 @@ export default function SettingsPage() {
 
   const categories = [
     { id: "account" as const, label: "Аккаунт", icon: UserRound },
+    { id: "sound" as const, label: "Звук", icon: Volume2 },
   ]
 
   const trimmedDraft = nicknameDraft.trim()
@@ -152,6 +157,23 @@ export default function SettingsPage() {
         <h2 className="settings-title">
           {categories.find((category) => category.id === tab)?.label}
         </h2>
+
+        <section hidden={tab !== "sound"}>
+          <label>
+            <span>Звуки кнопок</span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="settings-switch"
+              checked={sounds}
+              onChange={(e) => {
+                setSoundsEnabled(e.target.checked)
+                setSounds(e.target.checked)
+                if (e.target.checked) playUiSound("tap")
+              }}
+            />
+          </label>
+        </section>
 
         <section hidden={tab !== "account"} className="settings-account-section">
           {access.userId ? (
@@ -290,7 +312,7 @@ export default function SettingsPage() {
           )}
         </section>
 
-        {offerApk && (
+        {offerApk && tab === "account" && (
           <section hidden={tab !== "account"} className="settings-subscription-card" style={{ display: "grid", gap: 8, paddingTop: 14, marginTop: 14, borderTop: "1px solid rgba(162,155,146,0.22)" }}>
             <strong style={{ display: "block", fontSize: 15 }}>Приложение для Android</strong>
             <span style={{ fontSize: 13, opacity: 0.8 }}>
