@@ -411,6 +411,26 @@ html body .settings-sidebar button[aria-current="page"] { background: var(--bs-d
 html body .settings-sidebar button[aria-current="page"] * { color: var(--bs-on-dark); }
 html body .settings-sidebar button:active { transform: translateY(2px); }
 
+/* Учительские страницы: загрузка инструкции, конструктор роадмапа, путь по рангам. */
+html body .teacher-upload-card { border: 0; border-radius: 28px; background: var(--bs-card); box-shadow: 0 5px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line); }
+html body :is(.teacher-upload-field input:not([type="file"]), .teacher-upload-field select) {
+  border: 0; border-radius: 999px; background: var(--bs-card); color: var(--bs-text); box-shadow: 0 3px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line);
+}
+html body .teacher-upload-field input[type="file"] { border: 0; border-radius: 999px; background: var(--bs-tint); }
+html body .teacher-upload-field input[type="file"]::file-selector-button {
+  margin-right: 12px; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--bs-card); color: var(--bs-deep);
+  font: inherit; font-weight: 800; box-shadow: 0 3px 0 var(--bs-lip); cursor: pointer;
+}
+html body .teacher-upload-submit {
+  border: 0; border-radius: 999px; background: var(--bs-action); color: var(--bs-on-action); font-weight: 800;
+  box-shadow: 0 4px 0 var(--bs-lip-action); transition: transform 120ms, box-shadow 120ms;
+}
+html body .teacher-upload-submit:hover:not(:disabled) { background: var(--bs-action); transform: translateY(-2px); box-shadow: 0 6px 0 var(--bs-lip-action); }
+html body .teacher-upload-submit:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--bs-lip-action); }
+html body .rm-admin-tier { border: 0; border-radius: 24px; background: var(--bs-card); box-shadow: 0 4px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line); }
+html body .rank-path-ranks > button { transition: transform 120ms, box-shadow 120ms; }
+html body .rank-path-ranks > button:active { transform: translateY(2px); }
+
 /* ───────── Мелочи: поля, подсказки, выделение ───────── */
 html body ::selection { background: #ffd45e; color: var(--bs-text); }
 html body ::placeholder { color: #a08a6e; opacity: 1; }

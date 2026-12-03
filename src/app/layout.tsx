@@ -62,8 +62,10 @@ export default async function RootLayout({
   return (
     <html lang="ru" className={`${nunito.variable} ${lora.variable} ${jetbrainsMono.variable}`}>
       <head>
+        {/* Браузер прячет значение nonce от скриптов, поэтому React видит пустой атрибут — это не ошибка. */}
         <script
           nonce={nonce}
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html:
               "try{var n=navigator,c=n.connection||{};if((n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(n.deviceMemory&&n.deviceMemory<=4)||c.saveData)document.documentElement.setAttribute('data-lite','')}catch(e){}",
