@@ -1,0 +1,43 @@
+name: Проверки
+
+# Те же проверки, что требует STANDARD.md §9: типы, тесты (вместе с симуляцией хаба) и сборка.
+# Запускаются на каждый pull request и на каждую отправку в main, до и после выкладки сайта.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - name: Типы
+        run: npx tsc --noEmit
+      - name: Тесты и симуляция хаба
+        run: npm test
+      - name: Программа хаба на одном моторе
+        run: npm run test:hub
+      - name: Сборка
+        # Сборке нужны только адрес и публичный ключ Supabase; настоящие ключи в CI не нужны.
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://127.0.0.1:9
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+        run: npm run build
