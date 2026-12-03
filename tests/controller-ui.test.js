@@ -23,7 +23,9 @@ test('an editor project dispatches its own control events to the safe session',a
 
 test('motor-buttons panel stays interactive while checking and dispatches all four colors', async () => {
   const { readFileSync } = await import('node:fs');
-  const editorSource = readFileSync(new URL('../src/app/editor/page.tsx', import.meta.url), 'utf8');
+  // Разметка редактора разделена: доска в page.tsx, отдельный блок в canvas-block.tsx.
+  const editorSource = readFileSync(new URL('../src/app/editor/page.tsx', import.meta.url), 'utf8')
+    + readFileSync(new URL('../src/components/editor/canvas-block.tsx', import.meta.url), 'utf8');
   assert.equal(editorSource.includes('<div inert={checking || undefined}>\n              {blocks.map'), false);
   assert.ok(editorSource.includes('inert={checking && !isMotorButtons ? true : undefined}'));
 
@@ -255,7 +257,9 @@ test('formatSensorLiveBadge formats all sensor types including IMU and guards nu
 test('controller-blocks and editor use tap-chips, icon pickers, and live telemetry badges', async () => {
   const { readFileSync } = await import('node:fs');
   const blocksSource = readFileSync(new URL('../src/components/editor/controller-blocks.tsx', import.meta.url), 'utf8');
-  const editorSource = readFileSync(new URL('../src/app/editor/page.tsx', import.meta.url), 'utf8');
+  // Разметка редактора разделена: доска в page.tsx, отдельный блок в canvas-block.tsx.
+  const editorSource = readFileSync(new URL('../src/app/editor/page.tsx', import.meta.url), 'utf8')
+    + readFileSync(new URL('../src/components/editor/canvas-block.tsx', import.meta.url), 'utf8');
 
   // Tap-chips replaced the target selects
   assert.equal(blocksSource.includes('aria-label="Единица измерения шасси"'), false);
