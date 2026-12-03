@@ -6,6 +6,8 @@ This package provides catalog reads, access checks, upload validation, Drive ope
 
 ## Interface
 
+- `catalogCounts` returns cached published counts for all kits, SPIKE Prime and EV3 (60 s, tag `instruction-catalog`); a failed count is `null`. `catalog.ts`
+
 - `InstructionError`, `errorResponse` and `noStoreHeaders` provide status and error codes, a JSON error envelope and private no-store headers. `serverClient` uses the request cookies. `verifiedUser`, `requireAdmin`, `requireCurrentDevice` and `requireInstructionPublisher` verify identity and check the named permission or current device. [access.ts](./access.ts)
 - `listCatalog` returns `{ items, nextCursor }` for an optional kit, search query and cursor. `publishedCard` reads a published item by slug and reports whether the published Drive file lookup returned a string. `driveDownloadPath` returns the download API path for a valid slug with a PDF. [catalog.ts](./catalog.ts) · [detail.ts](./detail.ts) · [drive-links.ts](./drive-links.ts)
 - `listConfiguredPdfs`, `configuredPdf` and `ownedUploadPdf` discover or check files in the configured Drive tree. `verifyPdfSignature` checks the first five bytes. `createPdfUploadSession` returns a resumable session URL, upload ID and expected size. `publicDriveDownloadUrl` builds the public download URL. `ensurePublicDriveRead` and `deleteDriveFile` manage access and deletion. [google-drive.ts](./google-drive.ts)

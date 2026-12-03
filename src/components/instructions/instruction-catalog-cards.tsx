@@ -2,8 +2,8 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Plus } from "lucide-react"
-import { useEffect, useState, type FormEvent } from "react"
+import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { useAccess } from "@/components/auth/access-provider"
 import { driveDownloadPath } from "@/lib/instructions/drive-links"
 import { cardCode, catalogCoverUrl } from "@/lib/instructions/card-cover"
@@ -78,16 +78,54 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
 
+  const triggerRefs = useRef(new Map<string, HTMLButtonElement>())
+  const closeRef = useRef<HTMLButtonElement | null>(null)
+  const lastOpenRef = useRef<string | null>(null)
+  const selectedIndex = selected ? cards.findIndex((card) => card.id === selected.id) : -1
+
+  function openCard(item: CatalogCard) {
+    setError("")
+    lastOpenRef.current = item.id
+    setSelected(item)
+  }
+
+  // Листаем загруженные карточки по кругу, как страницы альбома.
+  function showRelative(offset: number) {
+    if (cards.length === 0) return
+    const base = selectedIndex >= 0 ? selectedIndex : 0
+    const next = cards[(base + offset + cards.length) % cards.length]
+    if (next) { setError(""); lastOpenRef.current = next.id; setSelected(next) }
+  }
+
   useEffect(() => {
     if (!selected && !editor) return
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key !== "Escape" || saving) return
-      if (editor) setEditor(null)
-      else setSelected(null)
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape" && !saving) {
+        if (editor) setEditor(null)
+        else setSelected(null)
+      } else if (selected && !editor && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        event.preventDefault()
+        showRelative(event.key === "ArrowLeft" ? -1 : 1)
+      }
     }
-    window.addEventListener("keydown", closeOnEscape)
-    return () => window.removeEventListener("keydown", closeOnEscape)
-  }, [editor, saving, selected])
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  })
+
+  // Окно открыто — страница под ним не прокручивается; после закрытия фокус возвращается на карточку.
+  const isOpen = selected !== null
+  useEffect(() => {
+    if (!isOpen) {
+      const id = lastOpenRef.current
+      lastOpenRef.current = null
+      if (id) triggerRefs.current.get(id)?.focus()
+      return
+    }
+    closeRef.current?.focus()
+    const previous = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => { document.body.style.overflow = previous }
+  }, [isOpen])
 
   async function editCard(id: string) {
     setError(""); setNotice(""); setLoadingId(id)
@@ -145,7 +183,13 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
           meta={<><strong>{code ? "№ " + code : item.kit === "spike" ? "SPIKE Prime" : "LEGO EV3"}</strong><span>{item.hasPdf ? "PDF" : "Сборка"}</span></>}
         />
         return <div className="instruction-admin-shell" key={item.id}>
-          <button type="button" className="instruction-card" onClick={() => { setError(""); setSelected(item) }} aria-label={`Открыть инструкцию: ${item.title}`}>
+          <button
+            type="button"
+            className="instruction-card"
+            ref={(element) => { if (element) triggerRefs.current.set(item.id, element); else triggerRefs.current.delete(item.id) }}
+            onClick={() => openCard(item)}
+            aria-label={`Открыть инструкцию: ${item.title}`}
+          >
             {content}
           </button>
         </div>
@@ -164,7 +208,7 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
       const coverUrl = catalogCoverUrl(selected)
       return <div className="instruction-admin-backdrop instruction-card-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setSelected(null) }}>
         <section className="instruction-card-dialog" role="dialog" aria-modal="true" aria-labelledby="instruction-card-dialog-title">
-          <button type="button" className="instruction-card-dialog-close" onClick={() => setSelected(null)} aria-label="Закрыть">×</button>
+          <button ref={closeRef} type="button" className="instruction-card-dialog-close" onClick={() => setSelected(null)} aria-label="Закрыть"><X size={18} aria-hidden="true" /></button>
           <div className="instruction-card-dialog-cover">
             <span className="instruction-modal-placeholder" aria-hidden="true">◈</span>
             {coverUrl && <img src={coverUrl} alt={selected.title} onError={(event) => { event.currentTarget.style.display = "none" }} />}
@@ -184,6 +228,11 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
                 {loadingId === selected.id ? "Открываю…" : "Изменить"}
               </button>}
             </div>
+            {cards.length > 1 && <nav className="instruction-card-dialog-nav" aria-label="Другие инструкции">
+              <button type="button" onClick={() => showRelative(-1)} aria-label="Предыдущая инструкция"><ChevronLeft size={20} aria-hidden="true" /></button>
+              <span>{selectedIndex + 1} / {cards.length}</span>
+              <button type="button" onClick={() => showRelative(1)} aria-label="Следующая инструкция"><ChevronRight size={20} aria-hidden="true" /></button>
+            </nav>}
           </div>
         </section>
       </div>

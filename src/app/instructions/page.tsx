@@ -1,8 +1,9 @@
 import Link from "next/link"
+import { Search } from "lucide-react"
 import { InstructionCatalogCards } from "@/components/instructions/instruction-catalog-cards"
 import { getServerEntitlements } from "@/lib/billing/server"
 import { catalogView } from "@/lib/instructions/catalog-view"
-import { listCatalog } from "@/lib/instructions/catalog"
+import { catalogCounts, listCatalog } from "@/lib/instructions/catalog"
 import "./instructions.css"
 
 export default async function InstructionsPage({
@@ -22,31 +23,42 @@ export default async function InstructionsPage({
   }
   const kit = params.kit === "spike" || params.kit === "ev3" ? params.kit : ""
   const q = String(params.q || "").slice(0, 100)
+  const counts = await catalogCounts().catch(() => ({ all: null, spike: null, ev3: null }))
+  const chips = [
+    { id: "", label: "Все", count: counts.all },
+    { id: "spike", label: "SPIKE Prime", count: counts.spike },
+    { id: "ev3", label: "EV3", count: counts.ev3 },
+  ] as const
+  const chipHref = (id: string) => {
+    const query = new URLSearchParams()
+    if (id) query.set("kit", id)
+    if (q) query.set("q", q)
+    const text = query.toString()
+    return text ? `/instructions?${text}` : "/instructions"
+  }
   return (
     <main className="instruction-page">
       <header className="instruction-catalog-heading">
         <div>
-          <p>БИБЛИОТЕКА СБОРОК</p>
           <h1>{kit === "spike" ? "LEGO SPIKE Prime" : kit === "ev3" ? "LEGO EV3" : "Инструкции LEGO"}</h1>
         </div>
         {result.totalCount !== null && <strong className="instruction-catalog-total">{result.totalCount} инструкций</strong>}
       </header>
-      <form action="/instructions" className="instruction-filters">
-        <label>
-          Набор
-          <select name="kit" defaultValue={kit}>
-            <option value="">Все наборы</option>
-            <option value="spike">SPIKE Prime</option>
-            <option value="ev3">EV3</option>
-          </select>
-        </label>
-        <label>
-          Поиск
-          <input name="q" type="search" defaultValue={q} placeholder="Название или тема" />
-        </label>
-        <button type="submit">Найти</button>
-        {(kit || q) && <Link href="/instructions">Сбросить</Link>}
-      </form>
+      <div className="instruction-toolbar">
+        <nav className="instruction-chips" aria-label="Набор LEGO">
+          {chips.map((chip) => (
+            <Link key={chip.id || "all"} href={chipHref(chip.id)} className="instruction-chip" aria-current={kit === chip.id ? "page" : undefined}>
+              {chip.label}
+              {chip.count !== null && <span>{chip.count}</span>}
+            </Link>
+          ))}
+        </nav>
+        <form action="/instructions" className="instruction-search" role="search">
+          {kit && <input type="hidden" name="kit" value={kit} />}
+          <input name="q" type="search" defaultValue={q} placeholder="Найти сборку" aria-label="Найти сборку" />
+          <button type="submit" aria-label="Найти"><Search size={18} aria-hidden="true" /></button>
+        </form>
+      </div>
       {view === "preview" && (
         <p role="status" className="instruction-message">
           {userId ? (

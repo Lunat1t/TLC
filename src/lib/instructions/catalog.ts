@@ -59,3 +59,16 @@ const cachedCatalog = unstable_cache(async (kit: Kit | null, q: string, afterTim
   }
   return { items, nextCursor, totalCount }
 }, ["published-instruction-catalog-v1"], { revalidate: 60, tags: ["instruction-catalog"] })
+
+/** Published card counts for the kit chips; cached like the catalogue itself. */
+export const catalogCounts = unstable_cache(async () => {
+  const client = createPublicClient()
+  const count = async (kit: Kit | null) => {
+    let query = client.from("instructions").select("id", { count: "exact", head: true }).eq("status", "published")
+    if (kit) query = query.eq("kit", kit)
+    const { count: value, error } = await query
+    return !error && typeof value === "number" ? value : null
+  }
+  const [all, spike, ev3] = await Promise.all([count(null), count("spike"), count("ev3")])
+  return { all, spike, ev3 }
+}, ["instruction-catalog-counts-v1"], { revalidate: 60, tags: ["instruction-catalog"] })

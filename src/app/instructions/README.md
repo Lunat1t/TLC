@@ -6,6 +6,8 @@ Renders the published instruction catalog with kit, text and cursor filters. Gue
 
 ## Interface
 
+- The catalogue shows kit chips with counts (`catalogCounts`) as links that keep the search, and a compact search field. `page.tsx`
+
 - `InstructionsPage` renders `/instructions`, calls `listCatalog` with search parameters and displays the result with `InstructionCatalogCards`. `page.tsx:InstructionsPage`
 - `Loading` renders the route's pending catalog view. `loading.tsx:Loading`
 - [Instruction detail page](./[slug]/README.md) — Displays a published catalog card with its cover and available PDF actions.
