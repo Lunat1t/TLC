@@ -15,7 +15,7 @@ import { LoopBlock } from "@/components/editor/loop-block"
 import { ModuleBar } from "@/components/editor/module-bar"
 import { SoundBlock } from "@/components/editor/sound-block"
 import { VariableCheckBlock, VariableSetBlock, WaitBlock } from "@/components/editor/variable-blocks"
-import { isConditionType } from "@/lib/block-registry"
+import { isConditionType, sensorPortsFor } from "@/lib/block-registry"
 import { type ControlInstance, type ControlLayout } from "@/lib/control-workspace"
 import { type DriveSettings } from "@/lib/controller-program"
 import { type SessionState } from "@/lib/controller-runtime"
@@ -623,6 +623,7 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
               liveReady={robotState.transport === "ready"}
               sensorDistances={robotState.sensorDistances}
               sensorTelemetry={robotState.sensorTelemetry}
+              sensorPorts={sensorPortsFor(project?.hub)}
               onChange={(changes) => {
                 if (!project || !conditionBlock) return
                 saveBlocks(
@@ -764,6 +765,7 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
           liveReady={robotState.transport === "ready"}
           sensorDistances={robotState.sensorDistances}
           sensorTelemetry={robotState.sensorTelemetry}
+          ports={sensorPortsFor(project?.hub)}
           errorMessage={blockError}
           onChange={(changes) => {
             if (!project) return

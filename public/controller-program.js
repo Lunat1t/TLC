@@ -419,11 +419,8 @@ export function compileControllerProgram(project) {
 
   const hub = String(project.hub || 'spike');
   result.hub = hub;
-  if (hub === 'ev3') {
-    result.errors.push({
-      code: 'unsupported-hub',
-      message: 'Пульт поддерживает только SPIKE Prime',
-    });
+  if (hub !== 'spike' && hub !== 'ev3') {
+    result.errors.push({ code: 'unsupported-hub', message: 'Пульт поддерживает SPIKE Prime и EV3' });
     return result;
   }
 
@@ -523,7 +520,7 @@ export function compileControllerProgram(project) {
             condition = variableCondition(condBlock);
           } else {
             visited.add(condBlock.id);
-            const compiled = compileSensorBlock(condBlock, { button: btn, inCondition: true });
+            const compiled = compileSensorBlock(condBlock, { hub, button: btn, inCondition: true });
             result.errors.push(...compiled.errors);
             for (const port of compiled.usedSensorPorts) allUsedSensorPorts.add(port);
             if (compiled.condition) {
@@ -556,7 +553,7 @@ export function compileControllerProgram(project) {
               condition = variableCondition(condBlock);
             } else {
               visited.add(condBlock.id);
-              const compiled = compileSensorBlock(condBlock, { button: btn, inCondition: true });
+              const compiled = compileSensorBlock(condBlock, { hub, button: btn, inCondition: true });
               result.errors.push(...compiled.errors);
               for (const port of compiled.usedSensorPorts) allUsedSensorPorts.add(port);
               if (compiled.condition) {

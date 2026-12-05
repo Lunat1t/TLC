@@ -21,6 +21,8 @@ type Props = {
   isLiveRobot?: boolean
   sensorPorts?: readonly string[]
   sensorPortsKnown?: boolean
+  /** Порты, которые можно выбрать для дальномера: SPIKE — C–F, EV3 — 1–4. */
+  sensorPortOptions?: readonly string[]
   sensorDistances?: Record<string, number | null>
   onSimulateDistance?: (port: string, cm: number | null) => void
   onAreaChange: (area: ControlArea) => void
@@ -32,7 +34,7 @@ type Props = {
 }
 
 /** Visual container only: controls emit input events and never send motor commands. */
-export function ControlAreaView({area,controls,attachedPanels,editing,inputActive,zoom,errors={},isLiveRobot=false,sensorPorts=[],sensorPortsKnown=false,sensorDistances={},onSimulateDistance,onAreaChange,onControlChange,onDeleteControl,onDeleteArea,onInput,onCancel}:Props) {
+export function ControlAreaView({area,controls,attachedPanels,editing,inputActive,zoom,errors={},isLiveRobot=false,sensorPorts=[],sensorPortsKnown=false,sensorPortOptions=SENSOR_PORTS,sensorDistances={},onSimulateDistance,onAreaChange,onControlChange,onDeleteControl,onDeleteArea,onInput,onCancel}:Props) {
   const errorDialog = React.useRef<HTMLDialogElement>(null)
   const [selectedError, setSelectedError] = React.useState('')
   const errorTitleId = React.useId()
@@ -103,7 +105,7 @@ export function ControlAreaView({area,controls,attachedPanels,editing,inputActiv
         const directionKind = isDirectionControl(control.kind) ? control.kind : null
         const isDisplay = control.kind === 'display'
         const isDistanceGauge = control.kind === 'distance-gauge'
-        const gaugePort = control.port || 'C'
+        const gaugePort = control.port || sensorPortOptions[0]
         const gaugeError = isDistanceGauge && isLiveRobot && sensorPortsKnown && !sensorPorts.includes(gaugePort)
           ? `Подключите датчик ${gaugePort}`
           : undefined
@@ -176,7 +178,7 @@ export function ControlAreaView({area,controls,attachedPanels,editing,inputActiv
                   onChange={e => onControlChange({ ...control, port: e.target.value })}
                   className="min-h-[36px] h-[36px] rounded-lg border border-[#1d1b1a73] bg-white px-2 text-xs font-bold text-[#252221] cursor-pointer disabled:cursor-default disabled:opacity-90"
                 >
-                  {SENSOR_PORTS.map(p => (
+                  {sensorPortOptions.map(p => (
                     <option key={p} value={p}>{p}</option>
                   ))}
                 </select>

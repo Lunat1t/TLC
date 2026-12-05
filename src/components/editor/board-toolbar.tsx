@@ -97,7 +97,7 @@ export function RobotStatusBar({
           </div>
         )}
       </div>
-      {robotState.transport === "fault" && hub === "spike" && (
+      {robotState.transport === "fault" && (hub === "spike" || hub === "ev3") && (
         <div className="flex items-center gap-2 shrink-0">
           {robotState.needsManualHubProgram && (
             <a
@@ -129,7 +129,7 @@ export function RobotStatusBar({
           )}
         </div>
       )}
-      {checking && robotState.program === "trial-running" && robotState.transport !== "fault" && hub === "spike" && bleAvailable && (
+      {checking && robotState.program === "trial-running" && robotState.transport !== "fault" && (hub === "spike" || hub === "ev3") && bleAvailable && (
         <button
           type="button"
           disabled={starting}

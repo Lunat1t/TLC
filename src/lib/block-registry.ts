@@ -2,7 +2,7 @@ import * as RawRegistry from "../../public/block-registry.js"
 
 export type HubId = "spike" | "ev3"
 export type DrivePort = "A" | "B" | "C" | "D" | "E" | "F"
-export type SensorPort = "C" | "D" | "E" | "F"
+export type SensorPort = "C" | "D" | "E" | "F" | "1" | "2" | "3" | "4"
 export type SensorType = "ultrasonic" | "color" | "force" | "imu"
 export type SensorOp = "lt" | "gt"
 export type SensorModule =
@@ -30,6 +30,9 @@ export interface DriveSettings {
 export const HUB_PORTS = RawRegistry.HUB_PORTS as Readonly<Record<HubId, readonly string[]>>
 export const DRIVE_PORTS = RawRegistry.DRIVE_PORTS as readonly DrivePort[]
 export const SENSOR_PORTS = RawRegistry.SENSOR_PORTS as readonly SensorPort[]
+export const HUB_SENSOR_PORTS = RawRegistry.HUB_SENSOR_PORTS as Readonly<Record<HubId, readonly SensorPort[]>>
+export const sensorPortsFor = RawRegistry.sensorPortsFor as (hub: string | undefined) => readonly SensorPort[]
+export const defaultSensorPort = RawRegistry.defaultSensorPort as (hub: string | undefined) => SensorPort
 export const SENSOR_TYPES = RawRegistry.SENSOR_TYPES as readonly SensorType[]
 export const SENSOR_MODULES = RawRegistry.SENSOR_MODULES as readonly SensorModule[]
 export const SENSOR_MODULES_BY_TYPE = RawRegistry.SENSOR_MODULES_BY_TYPE as Readonly<Record<SensorType, readonly SensorModule[]>>

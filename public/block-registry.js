@@ -5,7 +5,18 @@ export const HUB_PORTS = Object.freeze({
 });
 
 export const DRIVE_PORTS = HUB_PORTS.spike;
-export const SENSOR_PORTS = Object.freeze(['C', 'D', 'E', 'F']);
+export const HUB_SENSOR_PORTS = Object.freeze({
+  spike: Object.freeze(['C', 'D', 'E', 'F']),
+  ev3: Object.freeze(['1', '2', '3', '4']),
+});
+export const SENSOR_PORTS = HUB_SENSOR_PORTS.spike;
+/** Порты датчиков хаба: SPIKE — C–F, EV3 — 1–4. */
+export function sensorPortsFor(hub) {
+  return HUB_SENSOR_PORTS[hub] || HUB_SENSOR_PORTS.spike;
+}
+export function defaultSensorPort(hub) {
+  return sensorPortsFor(hub)[0];
+}
 export const SENSOR_TYPES = Object.freeze(['ultrasonic', 'color', 'force', 'imu']);
 export const SENSOR_MODULES = Object.freeze(['threshold', 'lights']);
 export const SENSOR_MODULES_BY_TYPE = Object.freeze({
@@ -290,15 +301,16 @@ export function compileSensorBlock(block, context = {}) {
   }
 
   const isImu = sensorType === 'imu';
-  const port = isImu ? 'IMU' : String(block?.sensorPort || 'C');
+  const hubPorts = sensorPortsFor(context.hub);
+  const port = isImu ? 'IMU' : String(block?.sensorPort || hubPorts[0]);
   if (isImu) {
     usesImu = true;
-  } else if (!SENSOR_PORTS.includes(port)) {
+  } else if (!hubPorts.includes(port)) {
     errors.push({
       button: btn,
       blockId: block?.id,
       code: 'invalid-sensor-port',
-      message: 'Выберите порт C–F',
+      message: `Выберите порт ${hubPorts[0]}–${hubPorts[hubPorts.length - 1]}`,
     });
   } else {
     usedSensorPorts.push(port);
@@ -426,7 +438,7 @@ export function expandActionBlock(child, context = {}) {
   }
 
   if (child.type === 'sensor') {
-    const compiled = compileSensorBlock(child, { button: btn, inCondition: false });
+    const compiled = compileSensorBlock(child, { hub, button: btn, inCondition: false });
     errors.push(...compiled.errors);
     actions.push(...compiled.preActions);
     if (compiled.waitAction) actions.push(compiled.waitAction);
