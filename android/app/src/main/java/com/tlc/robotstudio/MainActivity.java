@@ -9,6 +9,8 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Свои плагины регистрируются до создания моста; плагины из npm Capacitor находит сам.
+        registerPlugin(Ev3SerialPlugin.class);
         super.onCreate(savedInstanceState);
         hideSystemBars();
     }

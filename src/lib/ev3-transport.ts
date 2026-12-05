@@ -13,6 +13,8 @@ import {
   readFloat, readSi, runForDegrees, runForTime, sensorTypeFor, speedPercent, splitReplies, stopMotors, stopSound,
   type Reply, type TlcSensorType,
 } from './ev3-direct.ts'
+import {isNativeApp} from './native-bluetooth.ts'
+import {createNativeEv3Port, loadEv3SerialPlugin} from './native-ev3-serial.ts'
 
 export type SerialLike = {
   open(options: {baudRate: number}): Promise<void>
@@ -274,7 +276,7 @@ export function createEv3BluetoothTransport(options: Ev3Options = {}) {
         throw new Error('EV3 не ответил. Включите Bluetooth на EV3 и выберите его в списке.')
       }
       timer = every(() => { void tick() }, 50)
-      return {hubName: 'LEGO EV3'}
+      return {hubName: (port as SerialLike & {name?: string | null}).name || 'LEGO EV3'}
     },
     async startHub() { /* На стоковой прошивке запускать нечего. */ },
     async write(line: string) { await process(line.trim()) },
@@ -302,6 +304,8 @@ function pingOps(): number[] {
 }
 
 async function defaultRequestPort(): Promise<SerialLike> {
+  // В приложении Brick Studio Web Serial нет: EV3 подключается через нативный плагин.
+  if (isNativeApp()) return createNativeEv3Port(await loadEv3SerialPlugin())
   const serial = (navigator as Navigator & {serial?: {requestPort(o: unknown): Promise<SerialLike>}}).serial
   if (!serial || !window.isSecureContext) {
     throw new Error('Нужен свежий Chrome с Web Serial (Android или компьютер) и HTTPS.')

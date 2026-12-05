@@ -192,3 +192,63 @@ test('EV3 workspace: new sensors default to port 1, Python uses Port.S1 and Touc
   assert.match(code, /sensor_3 = TouchSensor\(Port\.S3\)/)
   assert.doesNotMatch(code, /Port\.3\b/)
 })
+
+/** Поддельный нативный плагин Ev3Serial: отвечает как EV3 через события `data`. */
+function fakePlugin(options: {pick?: () => Promise<{address: string; name?: string}>; unimplemented?: boolean} = {}) {
+  const listeners: Record<string, ((event: any) => void)[]> = {data: [], disconnected: []}
+  const calls: string[] = []
+  const plugin = {
+    async pickDevice() {
+      if (options.unimplemented) throw Object.assign(new Error('"Ev3Serial" plugin is not implemented on android'), {code: 'UNIMPLEMENTED'})
+      calls.push('pick'); return options.pick ? options.pick() : {address: '00:16:53:00:00:01', name: 'EV3'}
+    },
+    async connect({address}: {address: string}) { calls.push('connect ' + address) },
+    async disconnect() { calls.push('disconnect') },
+    async write({data}: {data: string}) {
+      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0))
+      calls.push('write ' + bytes[7].toString(16))
+      if (bytes[4] !== 0x00) return
+      const globals = bytes[5]
+      const payload = new Uint8Array(globals)
+      if (bytes[7] === 0x99) payload[8] = DEVICE.LARGE_MOTOR // мотор на порту A
+      const body = [bytes[2], bytes[3], 0x02, ...payload]
+      const reply = Uint8Array.from([body.length & 0xff, body.length >> 8, ...body])
+      // Ответ приходит кусками, как из Bluetooth-сокета.
+      for (const part of [reply.slice(0, 3), reply.slice(3)]) {
+        const text = btoa(String.fromCharCode(...part))
+        queueMicrotask(() => listeners.data.forEach(fn => fn({data: text})))
+      }
+    },
+    async addListener(event: string, fn: (event: any) => void) {
+      listeners[event].push(fn)
+      return {remove: async () => { listeners[event] = listeners[event].filter(x => x !== fn) }}
+    },
+  }
+  return {plugin, calls, drop: () => listeners.disconnected.forEach(fn => fn({}))}
+}
+
+test('app: EV3 connects through the native plugin and keeps the device name', async () => {
+  const {createNativeEv3Port} = await import('../src/lib/native-ev3-serial.ts')
+  const fake = fakePlugin({pick: async () => ({address: '00:16:53:00:00:01', name: 'Robot-7'})})
+  const lines: string[] = []
+  let lost = false
+  const transport = createEv3BluetoothTransport({requestPort: async () => createNativeEv3Port(fake.plugin as any), setInterval: () => 1, clearInterval: () => {}})
+  assert.deepEqual(await transport.connect(line => lines.push(line), () => { lost = true }), {hubName: 'Robot-7'})
+  assert.deepEqual(fake.calls.slice(0, 2), ['pick', 'connect 00:16:53:00:00:01'])
+  await transport.write('h\n')
+  assert.equal(lines[1], 'SOCER3_READY|A')
+  fake.drop()
+  await new Promise(r => setTimeout(r, 5))
+  assert.equal(lost, true, 'disconnected event reaches the session')
+  await transport.disconnect()
+  assert.ok(fake.calls.includes('disconnect'))
+})
+
+test('app: cancel in the picker is a cancel, old app asks to update', async () => {
+  const {createNativeEv3Port} = await import('../src/lib/native-ev3-serial.ts')
+  const cancelled = fakePlugin({pick: async () => { throw Object.assign(new Error('Подключение отменено.'), {code: 'CANCELLED'}) }})
+  const port = createNativeEv3Port(cancelled.plugin as any)
+  await assert.rejects(port.open({baudRate: 115200}), (error: Error) => error.name === 'AbortError')
+  const old = createNativeEv3Port(fakePlugin({unimplemented: true}).plugin as any)
+  await assert.rejects(old.open({baudRate: 115200}), /Обновите приложение Brick Studio/)
+})
