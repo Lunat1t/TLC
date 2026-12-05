@@ -50,7 +50,7 @@ import {
   type TravelUnit,
   type WorkspaceBlock,
 } from "@/lib/workspace"
-import { bluetoothAvailable } from "@/lib/native-bluetooth"
+import { bluetoothAvailable, isNativeApp } from "@/lib/native-bluetooth"
 import {
   DEFAULT_DRIVE_SETTINGS,
   compileControllerProgram,
@@ -219,7 +219,8 @@ function EditorWorkspace() {
       setBleSupport({ checked: true, available: false, reason: "Для Bluetooth нужен адрес по HTTPS." })
     } else if (project?.hub === "ev3") {
       // EV3 со стоковой прошивкой: Bluetooth Classic через Web Serial.
-      if ("serial" in navigator) setBleSupport({ checked: true, available: true, reason: "" })
+      // В приложении Brick Studio — нативный плагин, в Chrome — Web Serial.
+      if (isNativeApp() || "serial" in navigator) setBleSupport({ checked: true, available: true, reason: "" })
       else setBleSupport({ checked: true, available: false, reason: "Для EV3 нужен Chrome на Android или Chrome и Edge на компьютере." })
     } else if (!bluetoothAvailable()) {
       setBleSupport({ checked: true, available: false, reason: "Нужно приложение Brick Studio или Chrome и Edge на компьютере." })
