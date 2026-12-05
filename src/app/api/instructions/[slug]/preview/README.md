@@ -10,7 +10,7 @@ Returns a published PDF's rendered preview or the fallback cover.
 
 ## Invariants
 
-- Malformed slugs and rendering failures use the fallback SVG. The SVG has a shorter public cache lifetime than the JPEG. `route.ts:GET`, `route.ts:fallbackResponse`
+- Malformed slugs and rendering failures return the coloured placeholder from `coverSvg` (colour by build number, same as the catalogue tile). The SVG has a shorter public cache lifetime than the JPEG. `route.ts:GET`, `route.ts:fallbackResponse`
 
 ## Side Effects
 
