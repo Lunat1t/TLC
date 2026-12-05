@@ -28,7 +28,8 @@ import {
   IMU_AXES,
   SENSOR_COLORS,
   SENSOR_MODULES_BY_TYPE,
-  SENSOR_PORTS,
+  sensorPortsFor,
+  defaultSensorPort,
   SENSOR_TYPES,
   WHEEL_DIRECTIONS,
   getStopPorts,
@@ -526,9 +527,9 @@ export function readBlocks(
         const isImu = sensorType === "imu"
         const sensorPort = isImu
           ? "IMU"
-          : (SENSOR_PORTS as readonly string[]).includes(String(block.sensorPort))
+          : (sensorPortsFor(hub) as readonly string[]).includes(String(block.sensorPort))
             ? String(block.sensorPort)
-            : "C"
+            : defaultSensorPort(hub)
         const sensorOp: SensorOp = block.sensorOp === "gt" ? "gt" : "lt"
         const sensorDistance = Number.isFinite(block.sensorDistance)
           ? Math.max(1, Math.min(200, Math.round(Number(block.sensorDistance))))
@@ -749,7 +750,8 @@ export function addBlock(
   id: string,
   x: number,
   y: number,
-  type: BlockType = "start"
+  type: BlockType = "start",
+  hub: HubType = "spike"
 ): WorkspaceBlock[] {
   if (blocks.length >= MAX_BLOCKS)
     throw new Error("На доске слишком много блоков.")
@@ -807,7 +809,7 @@ export function addBlock(
   if (type === "sensor") {
     Object.assign(block, {
       sensorType: "ultrasonic",
-      sensorPort: "C",
+      sensorPort: defaultSensorPort(hub),
       sensorOp: "lt",
       sensorDistance: DEFAULT_SENSOR_DISTANCE,
       sensorLight: DEFAULT_SENSOR_LIGHT,
@@ -920,7 +922,7 @@ export function updateDrive(
             if (nextType === "imu") {
               merged.sensorPort = "IMU"
             } else if (prevType === "imu" || merged.sensorPort === "IMU") {
-              merged.sensorPort = "C"
+              merged.sensorPort = defaultSensorPort(hub)
             }
           }
         }
@@ -1169,7 +1171,7 @@ export function generatePybricks(
       usesImu = true
       return
     }
-    const p = b.sensorPort || "C"
+    const p = b.sensorPort || defaultSensorPort(hub)
     explicitSensors.set(p, st)
     if (st === "color" && (b.sensorModules || ["color"]).includes("color")) {
       usesColorEnum = true
@@ -1210,8 +1212,11 @@ export function generatePybricks(
   const sensorClassMap: Record<Exclude<SensorType, "imu">, string> = {
     ultrasonic: "UltrasonicSensor",
     color: "ColorSensor",
-    force: "ForceSensor",
+    // На EV3 вместо датчика силы — датчик касания.
+    force: hub === "ev3" ? "TouchSensor" : "ForceSensor",
   }
+  // Порты датчиков EV3 в Pybricks называются S1–S4.
+  const pyPort = (port: string) => (/^[1-4]$/.test(port) ? `S${port}` : port)
   const sensorImports = [...new Set(usedSensors.map(([, st]) => st === "imu" ? "" : sensorClassMap[st]).filter(Boolean))]
   const imports = [
     ...(used.length > 0 ? ["Motor"] : []),
@@ -1233,7 +1238,7 @@ export function generatePybricks(
       (port) => `motor_${port.toLowerCase()} = Motor(Port.${port})`
     ),
     ...usedSensors.map(
-      ([port, st]) => `sensor_${port.toLowerCase()} = ${st === "imu" ? "UltrasonicSensor" : sensorClassMap[st]}(Port.${port})`
+      ([port, st]) => `sensor_${port.toLowerCase()} = ${st === "imu" ? "UltrasonicSensor" : sensorClassMap[st]}(Port.${pyPort(port)})`
     ),
     ...(hub === "spike" && used.length > 0
       ? [

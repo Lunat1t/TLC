@@ -22,11 +22,12 @@ test('CONTROLLER_BUTTONS defines all 10 expected buttons', () => {
   assert.equal(BUTTON_KEYS.KeyQ, 'l');
 });
 
-test('compileControllerProgram rejects unsupported EV3 hub', () => {
-  const project = { id: 'p1', name: 'EV3 test', hub: 'ev3', workspace: { blocks: [] } };
-  const prog = compileControllerProgram(project);
-  assert.equal(prog.errors.length, 1);
-  assert.equal(prog.errors[0].code, 'unsupported-hub');
+test('compileControllerProgram accepts EV3 and rejects unknown hubs', () => {
+  const ev3 = compileControllerProgram({ id: 'p1', name: 'EV3 test', hub: 'ev3', workspace: { blocks: [] } });
+  assert.equal(ev3.hub, 'ev3');
+  assert.ok(!ev3.errors.some(error => error.code === 'unsupported-hub'));
+  const other = compileControllerProgram({ id: 'p2', name: 'NXT', hub: 'nxt', workspace: { blocks: [] } });
+  assert.equal(other.errors[0].code, 'unsupported-hub');
 });
 
 test('compileControllerProgram parses button pressed/released and simple run/stop', () => {

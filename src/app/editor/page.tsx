@@ -61,6 +61,7 @@ import { ControlAreaView } from "@/components/editor/control-area"
 import { PybricksWorkspace } from "@/components/editor/pybricks-workspace"
 import { DirectionPalettePreview, DistanceGaugePalettePreview, MotorButtonsPalettePreview } from "@/components/editor/direction-control"
 import { useRobotSession } from "@/components/editor/robot-session"
+import { sensorPortsFor } from "@/lib/block-registry"
 import { HubPortsPanel } from "@/components/editor/hub-ports"
 import { ChassisDialog, CodeDialog, LandscapeOverlay, PanelErrorDialog, RunPromptDialog } from "@/components/editor/editor-dialogs"
 import { BoardToolbar, RobotStatusBar } from "@/components/editor/board-toolbar"
@@ -174,7 +175,7 @@ function EditorWorkspace() {
   const moreMenuRef = React.useRef<HTMLDivElement | null>(null)
   const runButtonRef = React.useRef<HTMLButtonElement | null>(null)
   const wasRunPromptOpen = React.useRef(false)
-  const {state: robotState, ref: sessionRef} = useRobotSession()
+  const {state: robotState, ref: sessionRef} = useRobotSession(project?.hub)
   const editorRootRef = React.useRef<HTMLDivElement | null>(null)
   const rotateButtonRef = React.useRef<HTMLButtonElement | null>(null)
   const [landscapeBlocked, setLandscapeBlocked] = React.useState(false)
@@ -216,12 +217,16 @@ function EditorWorkspace() {
     const isSecure = typeof window !== "undefined" && window.isSecureContext
     if (!isSecure) {
       setBleSupport({ checked: true, available: false, reason: "Для Bluetooth нужен адрес по HTTPS." })
+    } else if (project?.hub === "ev3") {
+      // EV3 со стоковой прошивкой: Bluetooth Classic через Web Serial.
+      if ("serial" in navigator) setBleSupport({ checked: true, available: true, reason: "" })
+      else setBleSupport({ checked: true, available: false, reason: "Для EV3 нужен Chrome на Android или Chrome и Edge на компьютере." })
     } else if (!bluetoothAvailable()) {
       setBleSupport({ checked: true, available: false, reason: "Нужно приложение Brick Studio или Chrome и Edge на компьютере." })
     } else {
       setBleSupport({ checked: true, available: true, reason: "" })
     }
-  }, [])
+  }, [project?.hub])
 
   React.useEffect(() => {
     if (wasRunPromptOpen.current && !runPromptOpen) {
@@ -614,7 +619,7 @@ function EditorWorkspace() {
       void startProgram()
       return
     }
-    if (project.hub === 'spike' && (robotState.transport === 'disconnected' || robotState.transport === 'fault')) {
+    if (robotState.transport === 'disconnected' || robotState.transport === 'fault') {
       setPendingPybricksRun(false)
       setStartError("")
       setRunPromptOpen(true)
@@ -930,7 +935,7 @@ function EditorWorkspace() {
           }
         }
         const id = newId()
-        let next = addBlock(blocks, id, x, y, type)
+        let next = addBlock(blocks, id, x, y, type, project?.hub)
         if (initialOverrides) {
           next = next.map((b) =>
             b.id === id ? { ...b, ...initialOverrides } : b
@@ -1418,14 +1423,13 @@ function EditorWorkspace() {
                   <p role="status" className="mt-0.5 text-xs font-medium text-[#252221]">{robotState.message}</p>
                 </div>
               </div>
-              {project?.hub !== "ev3" && (
-                <HubPortsPanel state={robotState} portList={motorPorts} />
-              )}
-              {project?.hub === "ev3" ? (
+              <HubPortsPanel state={robotState} portList={project?.hub === "ev3" ? [...motorPorts, ...sensorPortsFor("ev3")] : motorPorts} />
+              {project?.hub === "ev3" && robotState.transport === "disconnected" && bleSupport.available && (
                 <p className="rounded-lg bg-[#faf5ec] px-2.5 py-2 text-xs font-semibold text-[#5f5951]">
-                  Bluetooth в браузере доступен только для SPIKE Prime. Для EV3 используйте «Код Pybricks».
+                  Включите Bluetooth на EV3 и один раз соедините его с планшетом в настройках Bluetooth (код 1234). Нужна стандартная прошивка LEGO.
                 </p>
-              ) : bleSupport.checked && !bleSupport.available ? (
+              )}
+              {bleSupport.checked && !bleSupport.available ? (
                 <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-xs font-semibold text-amber-900">
                   {bleSupport.reason} Доступны «Пробный режим» и «Код Pybricks».
                 </p>
@@ -1818,7 +1822,7 @@ function EditorWorkspace() {
             >
               {controlLayout.areas.filter(a=>a.sheetId===currentSheet.id).map(area=>{
                 const displayArea = projectChassis.configured ? {...area, drive: projectChassis.settings} : area
-                return <ControlAreaView key={area.id} area={displayArea} controls={controlLayout.controls.filter(c=>c.areaId===area.id)} attachedPanels={blocks.filter(b=>b.type==="motor-buttons"&&b.controlAreaId===area.id)} editing={!checking} inputActive={(robotState.program === "trial-running" || robotState.program === "live-running") && robotState.transport !== "fault"} zoom={zoom} errors={inputErrors} isLiveRobot={robotState.transport === "ready"} sensorPorts={robotState.sensorPorts} sensorPortsKnown={robotState.sensorPortsKnown} sensorDistances={robotState.sensorDistances} onSimulateDistance={(port, cm) => sessionRef.current?.setSensorDistance(port, cm)} onAreaChange={changed=>{
+                return <ControlAreaView key={area.id} area={displayArea} controls={controlLayout.controls.filter(c=>c.areaId===area.id)} attachedPanels={blocks.filter(b=>b.type==="motor-buttons"&&b.controlAreaId===area.id)} editing={!checking} inputActive={(robotState.program === "trial-running" || robotState.program === "live-running") && robotState.transport !== "fault"} zoom={zoom} errors={inputErrors} isLiveRobot={robotState.transport === "ready"} sensorPorts={robotState.sensorPorts} sensorPortsKnown={robotState.sensorPortsKnown} sensorPortOptions={sensorPortsFor(project?.hub)} sensorDistances={robotState.sensorDistances} onSimulateDistance={(port, cm) => sessionRef.current?.setSensorDistance(port, cm)} onAreaChange={changed=>{
                 const dx=changed.x-area.x,dy=changed.y-area.y
                 const nextBlocks=dx||dy?blocks.map(b=>b.type==="motor-buttons"&&b.controlAreaId===area.id?{...b,x:b.x+dx,y:b.y+dy}:b):blocks
                 const displayedDrive = projectChassis.configured ? projectChassis.settings : area.drive

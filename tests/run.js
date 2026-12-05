@@ -14,6 +14,7 @@ import './control-workspace.test.js';
 
 import './controller-runtime.test.js';
 import './hub-ports.test.js';
+import './ev3.test.ts';
 
 import './account-credentials.test.ts';
 import './navigation-layout.test.ts';

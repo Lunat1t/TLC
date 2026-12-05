@@ -61,7 +61,7 @@ export function validateControlLayout(raw: unknown, sheetIds: readonly string[])
     }
     let port: string | undefined
     if (c.port !== undefined) {
-      if (!['C', 'D', 'E', 'F'].includes(String(c.port))) throw new Error('Неверный порт дальномера.')
+      if (!['C', 'D', 'E', 'F', '1', '2', '3', '4'].includes(String(c.port))) throw new Error('Неверный порт дальномера.')
       port = String(c.port)
     }
     return {id:c.id as string,areaId:c.areaId as string,kind,label:(c.label as string).trim(),x:c.x as number,y:c.y as number,width:c.width as number,height:c.height as number,...(keyBindings?{keyBindings}:{}),...(port?{port}:{})}

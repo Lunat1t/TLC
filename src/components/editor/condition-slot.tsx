@@ -18,6 +18,7 @@ export function ConditionSlot({
   liveReady,
   sensorDistances,
   sensorTelemetry,
+  sensorPorts,
   onChange,
   onRemove,
   onStartDrag,
@@ -31,6 +32,7 @@ export function ConditionSlot({
   liveReady: boolean
   sensorDistances: SensorBlockProps["sensorDistances"]
   sensorTelemetry: SensorBlockProps["sensorTelemetry"]
+  sensorPorts?: SensorBlockProps["ports"]
   onChange: (changes: Partial<WorkspaceBlock>) => void
   onRemove: () => void
   onStartDrag: NonNullable<SensorBlockProps["onStartDrag"]>
@@ -61,6 +63,7 @@ export function ConditionSlot({
           liveReady={liveReady}
           sensorDistances={sensorDistances}
           sensorTelemetry={sensorTelemetry}
+          ports={sensorPorts}
           errorMessage={errorMessage}
           onChange={onChange}
           onRemoveFromCondition={onRemove}

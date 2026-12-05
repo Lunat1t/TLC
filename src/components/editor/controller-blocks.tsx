@@ -456,11 +456,14 @@ export function SensorBlock({
   sensorDistances,
   sensorTelemetry,
   errorMessage,
+  ports = SENSOR_PORTS,
   onChange,
   onStartDrag,
   onRemoveFromCondition,
 }: {
   block: WorkspaceBlock
+  /** Порты датчиков хаба: SPIKE — C–F, EV3 — 1–4. */
+  ports?: readonly string[]
   slotted?: boolean
   liveReady?: boolean
   sensorDistances?: Record<string, number | null>
@@ -486,7 +489,7 @@ export function SensorBlock({
 
   const sensorType: SensorType = block.sensorType || "ultrasonic"
   const isImu = sensorType === "imu"
-  const port = block.sensorPort || "C"
+  const port = block.sensorPort || ports[0]
   const op: SensorOp = block.sensorOp === "gt" ? "gt" : "lt"
   const distance = block.sensorDistance ?? DEFAULT_SENSOR_DISTANCE
   const light = block.sensorLight ?? DEFAULT_SENSOR_LIGHT
@@ -669,11 +672,11 @@ export function SensorBlock({
           <select
             value={port}
             aria-label="Порт датчика"
-            title="Порт датчика (C–F)"
+            title={`Порт датчика (${ports[0]}–${ports[ports.length - 1]})`}
             onChange={(e) => onChange({ sensorPort: e.target.value })}
             className="min-h-[36px] h-[36px] shrink-0 px-2 rounded-[9px] bg-white text-[#1d1b1a] font-black text-sm shadow-xs cursor-pointer"
           >
-            {SENSOR_PORTS.map((p) => (
+            {ports.map((p) => (
               <option key={p} value={p}>
                 {p}
               </option>
