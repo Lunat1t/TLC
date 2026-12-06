@@ -4,6 +4,7 @@ import './projects.test.js';
 import './workspace.test.js';
 import './block-modules.test.js';
 import './loop-block.test.js';
+import './when-block.test.js';
 import './sound.test.ts';
 import './variables.test.ts';
 import './controller-program.test.js';

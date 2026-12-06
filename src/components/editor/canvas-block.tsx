@@ -15,6 +15,7 @@ import { LoopBlock } from "@/components/editor/loop-block"
 import { ModuleBar } from "@/components/editor/module-bar"
 import { SoundBlock } from "@/components/editor/sound-block"
 import { VariableCheckBlock, VariableSetBlock, WaitBlock } from "@/components/editor/variable-blocks"
+import { WhenBlock } from "@/components/editor/when-block"
 import { isConditionType, sensorPortsFor } from "@/lib/block-registry"
 import { type ControlInstance, type ControlLayout } from "@/lib/control-workspace"
 import { type DriveSettings } from "@/lib/controller-program"
@@ -33,6 +34,7 @@ import {
   chainIds,
   conditionSlotX,
   ifInnerHeight,
+  hasConditionSlot,
   isContainerType,
   isPairedBlock,
   removeBlock,
@@ -151,7 +153,7 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
       const rawRootY = draggedRoot.y + gesture.dy
       const isCondBranch =
         snapTargetSlot.branch === "condition" &&
-        isContainerType(targetBlock.type)
+        hasConditionSlot(targetBlock.type)
       const isBodyBranch =
         snapTargetSlot.branch === "body" &&
         isContainerType(targetBlock.type)
@@ -209,6 +211,7 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
   const isChassisBlock = block.type === "chassis"
   const motorBlock = block.type === "drive" || paired
   const isButtonBlock = block.type === "button"
+  const isWhenBlock = block.type === "when"
   const isStopBlock = block.type === "stop"
   const isSoundBlock = block.type === "sound"
   const isWaitBlock = block.type === "wait"
@@ -238,7 +241,7 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
 
   const radiusClass = isContainerBlock
     ? ""
-    : isButtonBlock
+    : isButtonBlock || isWhenBlock
       ? `rounded-t-md ${
           hasChild ? "rounded-b-[5px]" : "rounded-b-md"
         }`
@@ -257,12 +260,14 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
       data-block-id={block.id}
       inert={checking && !isMotorButtons ? true : undefined}
       tabIndex={checking && isMotorButtons ? -1 : 0}
-      role={motorBlock || isChassisBlock || isContainerBlock || isStopBlock || isSensorBlock || isPlainBlock || isMotorButtons ? "group" : "button"}
+      role={motorBlock || isChassisBlock || isContainerBlock || isWhenBlock || isStopBlock || isSensorBlock || isPlainBlock || isMotorButtons ? "group" : "button"}
       aria-label={
         isLoopBlock
           ? "Блок цикла Повторять. Перетащите за заголовок"
           : isIfBlock
           ? "Блок условия Если Иначе. Перетащите за заголовок"
+          : isWhenBlock
+            ? "Блок События Когда. Перетащите за заголовок"
           : isButtonBlock
             ? "Кнопка пульта. Перетащите за заголовок"
           : isMotorButtons
@@ -354,7 +359,7 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
           ? "pointer-events-none text-[#252221]"
           : isMotorButtons
             ? `${buttonDrag?.blockId === block.id ? "overflow-visible" : "overflow-hidden"} rounded-md border border-[#1d1b1a73] bg-[#faf5ec] text-[#252221]`
-          : isButtonBlock
+          : isButtonBlock || isWhenBlock
             ? "w-max min-h-[58px] bg-[#f8f2e7] text-[#252221] border-l-4 border-[#e85d2a]"
             : isSensorBlock
               ? "w-max min-h-[64px] bg-[#f8f2e7] text-[#252221] border-l-4 border-[#d12f20]"
@@ -596,7 +601,7 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
           })()}
           {!checking && <button type="button" aria-label="Изменить размер панели кнопок" onPointerDown={e=>resizeMotorPanel(e,block)} className="absolute bottom-0 right-0 z-20 grid h-6 w-6 cursor-nwse-resize place-items-center rounded-tl bg-white/80 text-sm text-[#3a3634]">◢</button>}
         </div>
-      ) : isContainerBlock ? (
+      ) : isContainerBlock || isWhenBlock ? (
         (() => {
           const conditionBlock = blocks.find(
             (b) => b.parentId === block.id && b.branch === "condition"
@@ -656,6 +661,9 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
               }}
             />
           )
+          if (isWhenBlock) {
+            return <WhenBlock conditionSlot={conditionSlot} errorMessage={blockError || condError} />
+          }
           if (isLoopBlock) {
             return (
               <LoopBlock

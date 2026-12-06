@@ -71,6 +71,7 @@ export type ControllerAction =
   | { kind: "sound"; soundId: string; volume: number; times: number; wait: boolean }
   | { kind: "branch"; condition: SensorCondition; thenActions: ControllerAction[]; elseActions: ControllerAction[] }
   | { kind: "loop"; times?: number; condition?: SensorCondition; bodyActions: ControllerAction[] }
+  | { kind: "when"; sourceBlockId?: string; condition: SensorCondition; setupActions: ControllerAction[]; actions: ControllerAction[] }
 
 export interface ControllerHandler {
   target?: { controlId: string; input: string }
@@ -100,6 +101,8 @@ export interface ControllerProgram {
   sensorPorts?: string[]
   handlers: ControllerHandler[]
   startup: ControllerAction[]
+  /** Блоки «Когда»: действия запускаются каждый раз, когда условие становится верным. */
+  watchers?: Extract<ControllerAction, { kind: "when" }>[]
   errors: ProgramError[]
 }
 

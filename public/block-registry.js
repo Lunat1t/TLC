@@ -56,6 +56,7 @@ export const DEFAULT_DRIVE_SETTINGS = Object.freeze({
 
 export const BLOCK_TYPES = Object.freeze([
   'start',
+  'when',
   'drive',
   'pair',
   'chassis',

@@ -68,7 +68,7 @@ export type ControllerEvent = "hold" | "pressed" | "released"
 export { isPairedBlock }
 export type { ChassisDirection, ImuAxis, SensorColor, SensorModule, SensorOp, SensorType }
 
-export type BlockType = "start" | "drive" | "pair" | "chassis" | "if" | "loop" | "button" | "stop" | "motor-buttons" | "sensor" | "sound" | "wait" | "var-set" | "var-check"
+export type BlockType = "start" | "when" | "drive" | "pair" | "chassis" | "if" | "loop" | "button" | "stop" | "motor-buttons" | "sensor" | "sound" | "wait" | "var-set" | "var-check"
 const LIBRARY_BLOCK_TYPES = new Set<BlockType>(BLOCK_TYPES as readonly BlockType[])
 export type MotorDirection = "forward" | "backward"
 export type TravelUnit = "rotations" | "degrees" | "seconds"
@@ -90,7 +90,7 @@ export const LOOP_FOOT_HEIGHT = IF_FOOT_HEIGHT
  * «Повторять пока» длиннее, чем «Если».
  */
 export function conditionSlotX(type: BlockType | undefined): number {
-  return type === "loop" ? 178 : 68
+  return type === "loop" ? 178 : type === "when" ? 84 : 68
 }
 
 /** Блоки с «ртом», в который вставляются другие блоки. */
@@ -98,9 +98,23 @@ export function isContainerType(type: BlockType | undefined): boolean {
   return type === "if" || type === "loop"
 }
 
+/** Блоки с овалом для датчика или переменной: «Если», «Повторять пока» и «Когда». */
+export function hasConditionSlot(type: BlockType | undefined): boolean {
+  return isContainerType(type) || type === "when"
+}
+
+/**
+ * Блоки, которые начинают цепочку сами и не встают под другие:
+ * «Кнопка» и «Когда» (у «При запуске» прежнее поведение сохранено).
+ */
+export function isEventRoot(type: BlockType | undefined): boolean {
+  return type === "button" || type === "when"
+}
+
 /**
  * Можно ли подключить блок к слоту `branch` родителя.
- * «Если» принимает условие, тело и «иначе»; цикл — тело и (с модулем «Пока») условие.
+ * «Если» принимает условие, тело и «иначе»; цикл — тело и (с модулем «Пока») условие;
+ * «Когда» — только условие, под ним идёт обычная цепочка.
  */
 export function acceptsBranch(
   parent: Pick<WorkspaceBlock, "type" | "modules"> | undefined,
@@ -111,7 +125,11 @@ export function acceptsBranch(
   if (branch === "body") return isContainerType(parent.type)
   if (branch === "else") return parent.type === "if"
   if (!isConditionType(childType)) return false
-  return parent.type === "if" || (parent.type === "loop" && Boolean(parent.modules?.includes("while")))
+  return (
+    parent.type === "if" ||
+    parent.type === "when" ||
+    (parent.type === "loop" && Boolean(parent.modules?.includes("while")))
+  )
 }
 
 export interface WorkspaceBlock {
@@ -274,7 +292,7 @@ export function cleanLinks(blocks: WorkspaceBlock[]): WorkspaceBlock[] {
   const occupied = new Set<string>()
   const clean = blocks.map((b) => {
     const next: WorkspaceBlock = { ...b }
-    if (next.type === "button") {
+    if (isEventRoot(next.type)) {
       delete next.parentId
       delete next.branch
       return next
@@ -414,7 +432,7 @@ export function layoutChains(blocks: WorkspaceBlock[]): WorkspaceBlock[] {
     const next = map.get(b.id)
     const parent = b.parentId ? map.get(b.parentId) : undefined
     if (next && parent) {
-      if (next.branch === "condition" && isContainerType(parent.type)) {
+      if (next.branch === "condition" && hasConditionSlot(parent.type)) {
         next.x = parent.x + conditionSlotX(parent.type)
         next.y = parent.y + 11
       } else if (next.branch === "body" && isContainerType(parent.type)) {
@@ -474,7 +492,7 @@ export function readBlocks(
         ...(typeof block.controlAreaId === "string" ? { controlAreaId: block.controlAreaId } : {}),
         ...(branchVal ? { branch: branchVal } : {}),
       }
-      if (type === "start" || type === "if") return base
+      if (type === "start" || type === "if" || type === "when") return base
 
       if (type === "loop") {
         const times = Number(block.times)
@@ -985,7 +1003,7 @@ export function attachChain(
   branch?: BranchSlot
 ): WorkspaceBlock[] {
   const movingBlock = blocks.find((b) => b.id === id)
-  if (movingBlock?.type === "button") return blocks
+  if (isEventRoot(movingBlock?.type)) return blocks
 
   const moving = chainIds(blocks, id)
   const parent = blocks.find((b) => b.id === parentId)
@@ -1059,7 +1077,7 @@ export function snapTargetInfo(
 ): { id: string; branch?: BranchSlot } | null {
   const movingBlock = blocks.find((b) => b.id === id)
   const resolvedType = movingBlock?.type ?? movingType
-  if (resolvedType === "button" || resolvedType === "motor-buttons") return null
+  if (isEventRoot(resolvedType) || resolvedType === "motor-buttons") return null
 
   const moving = new Set(chainIds(blocks, id))
   let best: { id: string; branch?: BranchSlot } | null = null
@@ -1075,7 +1093,7 @@ export function snapTargetInfo(
       }
     }
 
-    if (isContainerType(b.type)) {
+    if (hasConditionSlot(b.type)) {
       if (isConditionType(resolvedType) && acceptsBranch(b, "condition", resolvedType)) {
         const condThreshold = Math.max(threshold, 56)
         const condDx = Math.abs(b.x + conditionSlotX(b.type) - x)
@@ -1089,9 +1107,12 @@ export function snapTargetInfo(
           distance = condDx + condDy
         }
       }
+      // У «Когда» нет «рта»: под ним обычная цепочка, как у «При запуске».
+      const hasMouth = isContainerType(b.type)
       const innerDx = Math.abs(b.x + IF_INDENT - x)
       const bodyDy = Math.abs(b.y + IF_TOP_HEIGHT - 4 - y)
       if (
+        hasMouth &&
         innerDx <= threshold &&
         bodyDy <= threshold &&
         innerDx + bodyDy < distance
@@ -1142,16 +1163,16 @@ export function generatePybricks(
 ): string {
   if (!PORTS[hub]) throw new Error("Неизвестный тип робота.")
   const clean = readBlocks({ blocks }, hub)
-  const autonomousBlocks = clean.filter(
-    (b) => findChainRoot(clean, b.id)?.type !== "button"
-  )
+  // «Кнопка» и «Когда» ждут событий, поэтому работают только из редактора по Bluetooth.
+  const isEventChain = (b: WorkspaceBlock) => isEventRoot(findChainRoot(clean, b.id)?.type)
+  const autonomousBlocks = clean.filter((b) => !isEventChain(b))
   const ordered = executionOrder(autonomousBlocks)
   const driveBlocks = ordered.filter((block) =>
     ACTION_BLOCK_TYPES.includes(block.type)
   )
   if (!driveBlocks.length) {
     const hasButtonActions = clean.some(block =>
-      ACTION_BLOCK_TYPES.includes(block.type) && findChainRoot(clean, block.id)?.type === "button"
+      ACTION_BLOCK_TYPES.includes(block.type) && block.branch !== "condition" && isEventChain(block)
     )
     if (hasButtonActions) {
       if (hub !== "spike") throw new Error("Экранный пульт через Bluetooth доступен для SPIKE Prime.")
@@ -1226,6 +1247,9 @@ export function generatePybricks(
 
   const lines = [
     "# Brick Studio: команды выполняются сверху вниз",
+    ...(clean.some((b) => b.type === "when")
+      ? ["# Блок «Когда» здесь не выполняется: он работает при запуске из редактора по Bluetooth."]
+      : []),
     ...(usesImu || (usesSound && hub === "spike") ? ["from pybricks.hubs import PrimeHub"] : []),
     `from pybricks.${
       hub === "spike" ? "pupdevices" : "ev3devices"
@@ -1284,7 +1308,7 @@ export function generatePybricks(
   }
 
   function emitBlock(block: WorkspaceBlock, indent: string) {
-    if (block.type === "start" || block.type === "button") return
+    if (block.type === "start" || block.type === "when" || block.type === "button") return
     if (block.type === "wait") {
       lines.push(`${indent}wait(${Math.round(cleanWaitSeconds(block.seconds) * 1000)})`)
       return

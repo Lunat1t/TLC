@@ -6,7 +6,7 @@ Next.js serves the files in this directory as static assets. Some scripts run in
 
 ## Interface
 
-- [`compileControllerProgram()` and `commandsFor()`](./controller-program.js) compile controller blocks and format hub commands.
+- [`compileControllerProgram()` and `commandsFor()`](./controller-program.js) compile controller blocks (including `when` watchers in `program.watchers`) and format hub commands.
 - [`MODULE_DEFS`, `BLOCK_MODULES` and the module helpers](./block-modules.js) are the single registry of block modules: which modules a block offers, what conflicts, what is required for export and which defaults and texts the editor shows.
 - [`SOUND_PRESETS`](./sound-presets.js) is the list of sounds for the hub speaker, described as notes; `soundSteps()` splits them into tones.
 - [`validateConfig()`](./controller-model.js) validates controller layout and port settings.

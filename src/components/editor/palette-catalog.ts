@@ -16,6 +16,7 @@ import {
   Volume2,
   Waves,
   Workflow,
+  Zap,
 } from "lucide-react"
 import { DIRECTION_CONTROLS } from "@/lib/control-workspace"
 
@@ -40,6 +41,7 @@ export const BLOCK_CATEGORIES = [
     color: "#8a5f00",
     blocks: [
       { type: "start", label: "При запуске", icon: Play },
+      { type: "when", label: "Когда", icon: Zap },
       { type: "button", event: "hold", label: "Кнопка пульта", icon: Gamepad2 },
     ],
   },
