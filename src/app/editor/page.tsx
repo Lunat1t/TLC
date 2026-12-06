@@ -27,6 +27,7 @@ import {
   IF_FOOT_HEIGHT,
   IF_INDENT,
   conditionSlotX,
+  hasConditionSlot,
   isContainerType,
   IF_MID_HEIGHT,
   IF_TOP_HEIGHT,
@@ -1851,7 +1852,7 @@ function EditorWorkspace() {
                   if (!targetBlock) return null
                   const isCondBranch =
                     snapTargetSlot.branch === "condition" &&
-                    isContainerType(targetBlock.type)
+                    hasConditionSlot(targetBlock.type)
                   const isBodyBranch =
                     snapTargetSlot.branch === "body" &&
                     isContainerType(targetBlock.type)
@@ -1935,7 +1936,7 @@ function EditorWorkspace() {
             left: `${gesture.clientX}px`,
             top: `${gesture.clientY}px`,
           }}
-          data-block-cat={gesture.type === "if" || gesture.type === "loop" ? "logic" : gesture.type === "sensor" ? "sensors" : gesture.type === "sound" ? "sound" : gesture.type === "var-set" || gesture.type === "var-check" ? "variables" : gesture.type === "wait" ? "logic-action" : gesture.type === "button" || gesture.type === "start" ? "events" : gesture.type === "motor-buttons" ? undefined : "motion"}
+          data-block-cat={gesture.type === "if" || gesture.type === "loop" ? "logic" : gesture.type === "sensor" ? "sensors" : gesture.type === "sound" ? "sound" : gesture.type === "var-set" || gesture.type === "var-check" ? "variables" : gesture.type === "wait" ? "logic-action" : gesture.type === "button" || gesture.type === "start" || gesture.type === "when" ? "events" : gesture.type === "motor-buttons" ? undefined : "motion"}
           className={`fixed z-50 pointer-events-none opacity-85 -translate-x-1/2 -translate-y-1/2 scale-90 px-4 flex items-center text-white font-bold text-xs ${
             gesture.type === "start"
               ? "w-[240px] h-[52px] rounded-t-md rounded-b-md bg-[#f59e0b] shadow-[0_3px_0_rgba(29,27,26,0.16)]"
@@ -1947,7 +1948,7 @@ function EditorWorkspace() {
                 ? "w-[200px] h-[48px] rounded-full bg-[#d12f20] shadow-[0_3px_0_rgba(29,27,26,0.16)]"
                 : gesture.type === "pair"
                   ? "w-[220px] h-[56px] rounded-md bg-[#393533] shadow-[0_3px_0_rgba(29,27,26,0.16)]"
-                  : gesture.type === "button"
+                  : gesture.type === "button" || gesture.type === "when"
                     ? "w-[200px] h-[52px] rounded-t-md rounded-b-md bg-[#e85d2a] shadow-[0_3px_0_rgba(29,27,26,0.16)]"
                     : gesture.type === "motor-buttons"
                       ? "w-[160px] h-[52px] rounded-md border border-[#1d1b1a73] bg-[#faf5ec] text-[#252221] shadow-[0_3px_0_rgba(29,27,26,0.16)]"
@@ -1976,6 +1977,8 @@ function EditorWorkspace() {
               ? "Датчик"
               : gesture.type === "pair"
                 ? "⇉  Связанные моторы"
+                : gesture.type === "when"
+                  ? "⚡  Когда …"
                 : gesture.type === "button"
                   ? "Кнопка пульта"
                   : gesture.type === "motor-buttons"

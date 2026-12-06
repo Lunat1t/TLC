@@ -180,6 +180,8 @@ export function describeAction(action) {
         : action.times !== undefined ? `×${action.times}` : 'всегда';
       return `Повторять ${what}`;
     }
+    case 'when':
+      return `Когда ${describeChecksOrDistance(action.condition)}`;
     case 'branch': {
       const c = action.condition || {};
       if (c.variable) return `Если ${describeVariable(c)}`;
@@ -243,6 +245,10 @@ function walkActions(actions, visit) {
     if (action.kind === 'loop') {
       walkActions(action.bodyActions, visit);
     }
+    if (action.kind === 'when') {
+      walkActions(action.setupActions, visit);
+      walkActions(action.actions, visit);
+    }
   }
 }
 
@@ -280,7 +286,7 @@ export function controllerRuntimeErrors(program, protocol, availablePorts, avail
           if (action.sensorType) requiredTypes.set(action.port, action.sensorType);
         }
       }
-      if ((action.kind === 'branch' || action.kind === 'loop') && action.condition) {
+      if ((action.kind === 'branch' || action.kind === 'loop' || action.kind === 'when') && action.condition) {
         if (action.condition.port === 'IMU' || action.condition.sensorType === 'imu') {
           usesImu = true;
         } else if (action.condition.port) {
@@ -409,6 +415,8 @@ export function compileControllerProgram(project) {
     sensorPorts: [],
     handlers: [],
     startup: [],
+    // «Когда»: каждый наблюдатель запускает свои действия, когда условие становится верным.
+    watchers: [],
     errors: [],
   };
 
@@ -431,6 +439,7 @@ export function compileControllerProgram(project) {
 
   const buttonRoots = blocks.filter(b => b.type === 'button' && !b.parentId);
   const startRoots = blocks.filter(b => b.type === 'start' && !b.parentId);
+  const whenRoots = blocks.filter(b => b.type === 'when' && !b.parentId);
   if (startRoots.length > 1) result.errors.push({ code: 'multiple-start', scope: 'startup', message: 'Оставьте одну шапку запуска' });
 
   const seenHandlers = new Map();
@@ -438,12 +447,13 @@ export function compileControllerProgram(project) {
   const allUsedSensorPorts = new Set();
   let maxProtocol = 2;
 
-  for (const root of [...buttonRoots, ...(startRoots.length === 1 ? startRoots : [])]) {
+  for (const root of [...buttonRoots, ...(startRoots.length === 1 ? startRoots : []), ...whenRoots]) {
     const isStart = root.type === 'start';
+    const isWhen = root.type === 'when';
     const target = root.target && typeof root.target.controlId === 'string' && typeof root.target.input === 'string' ? root.target : null;
     const btn = target?.input || (CONTROLLER_BUTTONS.includes(root.button) ? root.button : 'up');
     const errorStart = result.errors.length;
-    if (!isStart && !target && project.workspace?.controlLayout) {
+    if (!isStart && !isWhen && !target && project.workspace?.controlLayout) {
       result.errors.push({ button: btn, blockId: root.id, code: 'missing-control', message: 'Выберите пульт и кнопку' });
     }
     if (target) {
@@ -457,7 +467,7 @@ export function compileControllerProgram(project) {
     const ev = root.event === 'hold' ? 'hold' : root.event === 'released' ? 'released' : 'pressed';
     const inputKey = `${target?.controlId || 'legacy'}:${btn}`;
 
-    if (!isStart) {
+    if (!isStart && !isWhen) {
       const previous = seenHandlers.get(inputKey) || [];
       const conflicting = previous.filter(entry => eventsConflict(entry.event, ev));
       if (conflicting.length > 0) {
@@ -483,6 +493,24 @@ export function compileControllerProgram(project) {
     }
 
     const visited = new Set([root.id]);
+    // Условие «Когда» — датчик или переменная в овале. Подготовка датчика (подсветка) идёт один раз до наблюдения.
+    const setupActions = [];
+    const resolveWhenCondition = () => {
+      const condBlock = blocks.find(b => b.parentId === root.id && b.branch === 'condition');
+      if (!condBlock || !isConditionType(condBlock.type)) {
+        result.errors.push({ button: btn, blockId: root.id, code: 'missing-sensor', message: 'Вставьте датчик или переменную' });
+        return null;
+      }
+      visited.add(condBlock.id);
+      if (condBlock.type === 'var-check') return variableCondition(condBlock);
+      const compiled = compileSensorBlock(condBlock, { hub, button: btn, inCondition: true });
+      result.errors.push(...compiled.errors);
+      for (const port of compiled.usedSensorPorts) allUsedSensorPorts.add(port);
+      if (!compiled.condition) return null;
+      setupActions.push(...compiled.preActions);
+      return compiled.condition;
+    };
+    const whenCondition = isWhen ? resolveWhenCondition() : null;
     const compileChain = (startParentId, startBranch, depth = 0) => {
       const out = [];
       if (depth > 16) return out;
@@ -495,11 +523,11 @@ export function compileControllerProgram(project) {
         visited.add(child.id);
         currId = child.id;
 
-        if (['start', 'button'].includes(child.type)) {
+        if (['start', 'when', 'button'].includes(child.type)) {
           result.errors.push({
             button: btn,
             blockId: child.id,
-            code: isStart ? 'unsupported-block' : 'bad-child',
+            code: isStart || isWhen ? 'unsupported-block' : 'bad-child',
             message: 'Блок здесь не работает',
           });
           continue;
@@ -630,13 +658,21 @@ export function compileControllerProgram(project) {
 
     for (const error of result.errors.slice(errorStart)) {
       error.target = target || undefined;
-      error.scope = isStart ? 'startup' : 'handler';
+      error.scope = isStart || isWhen ? 'startup' : 'handler';
       error.severity = error.severity || 'error';
     }
     if (!isStart && target && actions.length === 0 && result.errors.length === errorStart) {
       result.errors.push({ target, blockId: root.id, code: 'empty-handler', scope: 'handler', severity: 'warning', message: 'Добавьте действия под событием кнопки' });
     }
     if (isStart) { result.startup = actions; continue; }
+    if (isWhen) {
+      if (!whenCondition) continue;
+      if (actions.length === 0 && result.errors.length === errorStart) {
+        result.errors.push({ blockId: root.id, code: 'empty-handler', scope: 'startup', severity: 'warning', message: 'Добавьте действия под «Когда»' });
+      }
+      result.watchers.push({ kind: 'when', sourceBlockId: root.id, condition: whenCondition, setupActions, actions });
+      continue;
+    }
     result.handlers.push({
       ...(target ? { target } : {}),
       button: btn,

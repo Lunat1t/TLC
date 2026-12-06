@@ -390,6 +390,13 @@ export function describeBlockForKid(
   switch (block.type) {
     case "start":
       return "Когда нажмёшь «Запуск» — блоки под ним выполняются по очереди сверху вниз."
+    case "when": {
+      const cond = allBlocks.find((b) => b.parentId === block.id && b.branch === "condition")
+      if (cond && cond.type === "sensor") {
+        return `Каждый раз, когда ${describeSensorPhrase(cond)}, сработают блоки снизу.`
+      }
+      return "Каждый раз, когда условие в овале станет верным, сработают блоки снизу."
+    }
     case "button": {
       const btnKey = block.target?.input || block.button || "up"
       const btnName = BUTTON_WORDS[btnKey] || btnKey.toUpperCase()

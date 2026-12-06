@@ -440,6 +440,22 @@ export function createControllerSession(transport:Transport,clock:Clock=systemCl
       }
     }
     claimMotorOwners(actions)
+    // Ждёт новых данных датчика или переменной; не дольше 100 мс, чтобы не пропустить «Стоп».
+    const nextChange=()=>new Promise<void>(resolve=>{
+      let done=false
+      let timer:ReturnType<typeof setTimeout>|undefined
+      const wake=()=>{
+        if(done)return
+        done=true
+        sensorWaiters.delete(wake)
+        runner.signal.removeEventListener('abort',wake)
+        if(timer)clock.clearTimeout(timer)
+        resolve()
+      }
+      sensorWaiters.add(wake)
+      runner.signal.addEventListener('abort',wake,{once:true})
+      timer=clock.setTimeout(wake,100)
+    })
     const runList=async(list:ControllerAction[])=>{
       for(const action of list){
         if(runner.signal.aborted||epoch!==generation)break
@@ -464,22 +480,20 @@ export function createControllerSession(transport:Transport,clock:Clock=systemCl
         }
         if(action.kind==='waitSensor'||action.kind==='waitVar'){
           const awaited=action.kind==='waitVar'?action.condition:action
-          while(!runner.signal.aborted&&epoch===generation&&!evalCondition(awaited)){
-            await new Promise<void>(resolve=>{
-              let done=false
-              let timer:ReturnType<typeof setTimeout>|undefined
-              const wake=()=>{
-                if(done)return
-                done=true
-                sensorWaiters.delete(wake)
-                runner.signal.removeEventListener('abort',wake)
-                if(timer)clock.clearTimeout(timer)
-                resolve()
-              }
-              sensorWaiters.add(wake)
-              runner.signal.addEventListener('abort',wake,{once:true})
-              timer=clock.setTimeout(wake,100)
-            })
+          while(!runner.signal.aborted&&epoch===generation&&!evalCondition(awaited))await nextChange()
+          continue
+        }
+        if(action.kind==='when'){
+          await runList(action.setupActions)
+          // Срабатывает, когда условие становится верным, и не повторяется, пока оно не станет неверным.
+          while(!runner.signal.aborted&&epoch===generation){
+            while(!runner.signal.aborted&&epoch===generation&&!evalCondition(action.condition))await nextChange()
+            if(runner.signal.aborted||epoch!==generation)break
+            const summary=action.actions.map(describeAction).filter(Boolean).join(' · ')||'нет действий'
+            log(`${describeAction(action)} → ${summary}`)
+            claimMotorOwners(action.actions)
+            await runList(action.actions)
+            while(!runner.signal.aborted&&epoch===generation&&evalCondition(action.condition))await nextChange()
           }
           continue
         }
@@ -721,12 +735,15 @@ export function createControllerSession(transport:Transport,clock:Clock=systemCl
       if(blocking){publish({message:blocking.message});return}
       const live=state.transport==='ready'
       if(live){
-        const errors=controllerRuntimeErrors({...program,handlers:[{button:'up',event:'pressed',sourceBlockId:'startup',actions:program.startup}]},state.protocol,new Set(state.ports),state.sensorPortsKnown?new Set(state.sensorPorts):undefined,state.sensorPortsKnown?state.sensorTypes:undefined)
+        const watchers=program.watchers??[]
+        const errors=controllerRuntimeErrors({...program,handlers:[{button:'up',event:'pressed',sourceBlockId:'startup',actions:program.startup},...watchers.map(watcher=>({button:'up' as const,event:'pressed' as const,sourceBlockId:watcher.sourceBlockId??'startup',actions:[watcher]}))]},state.protocol,new Set(state.ports),state.sensorPortsKnown?new Set(state.sensorPorts):undefined,state.sensorPortsKnown?state.sensorTypes:undefined)
         if(errors.length){publish({message:errors[0].message});return}
       }
       clear();snapshot=structuredClone(program);const generation=epoch
       publish({variables:{},program:live?'live-running':'trial-running',uploadProgress:null,message:live?'Программа запущена':'Пробный режим: команды роботу не отправляются'})
       if(program.startup.length){log('Запуск → '+program.startup.map(describeAction).filter(Boolean).join(' · '));if(live||hasSensorFlow(program.startup))void runActions('startup',program.startup,generation,live)}
+      // «Когда» следит за условием всё время, пока идёт программа, и в пробном режиме тоже.
+      for(const [index,watcher] of (program.watchers??[]).entries()){log(`Слежу: ${describeAction(watcher)}`);void runActions(`watch:${index}`,[watcher],generation,live)}
       if(live)beginHeartbeat()
     },
     dispatch(target:Target,event:ControllerEvent){
