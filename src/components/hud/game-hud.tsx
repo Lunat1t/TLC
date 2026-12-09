@@ -1,17 +1,17 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import type { ReactNode } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
+  ArrowLeft,
   BookOpen,
   CreditCard,
   FolderOpen,
   GraduationCap,
+  Home,
   KeyRound,
   LogIn,
-  LogOut,
   Map,
   Play,
   Settings,
@@ -26,6 +26,7 @@ import { RankIcon } from "@/components/roadmap/rank-icon"
 import {
   getExtraNavPages,
   getRoleLabel,
+  getTopbarBrandTarget,
   getVisibleMainNavTabs,
   isNavPathActive,
   type NavIconKey,
@@ -45,6 +46,13 @@ const ICONS: Partial<Record<NavIconKey, LucideIcon>> = {
   school: KeyRound,
 }
 
+/** Короткие подписи для боковых кнопок; полное название остаётся в aria-label. */
+const SHORT_LABELS: Record<string, string> = {
+  "/billing": "Тарифы",
+  "/teacher/school": "Школа",
+  "/teacher/students": "Ученики",
+}
+
 /** Куда ведёт «Начать урок»: учитель собирает группу, ученик выбирает робота. */
 function lessonTarget(role: string | null): { href: string; label: string } | null {
   if (role === "teacher") return { href: "/teacher/students", label: "Начать урок" }
@@ -52,57 +60,23 @@ function lessonTarget(role: string | null): { href: string; label: string } | nu
   return null
 }
 
-export function GameHud({
-  onSignOut,
-  signOutBusy,
-}: {
-  onSignOut: () => void
-  signOutBusy: boolean
-}): ReactNode {
+export function GameHud(): ReactNode {
   const path = usePathname()
+  const router = useRouter()
   const access = useAccess()
   const warm = useRouteWarmup()
   const { settings } = useWorkspaceSettings()
-  const reduced = useReducedMotion()
   const progress = useAccountProgress()
+  const home = getTopbarBrandTarget({ userId: access.userId, role: access.role }).href
+  const onHome = path === home
 
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuRoot = useRef<HTMLDivElement>(null)
-  const menuTrigger = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    setMenuOpen(false)
-  }, [path])
-
-  useEffect(() => {
-    if (!menuOpen) return
-    function dismiss(event: PointerEvent) {
-      if (event.target instanceof Node && !menuRoot.current?.contains(event.target)) setMenuOpen(false)
-    }
-    function escape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault()
-        setMenuOpen(false)
-        menuTrigger.current?.focus()
-      }
-    }
-    document.addEventListener("pointerdown", dismiss)
-    document.addEventListener("keydown", escape)
-    return () => {
-      document.removeEventListener("pointerdown", dismiss)
-      document.removeEventListener("keydown", escape)
-    }
-  }, [menuOpen])
-
-  const sections = [
-    ...getVisibleMainNavTabs({ userId: access.userId, role: access.role }),
-    ...getExtraNavPages({
-      role: access.role,
-      canPublish: access.canPublish,
-      canManageSchool: access.canManageSchool,
-      guest: !access.userId,
-    }),
-  ]
+  const tabs = getVisibleMainNavTabs({ userId: access.userId, role: access.role })
+  const extras = getExtraNavPages({
+    role: access.role,
+    canPublish: access.canPublish,
+    canManageSchool: access.canManageSchool,
+    guest: !access.userId,
+  })
   const lesson = access.userId ? lessonTarget(access.role) : null
 
   const nickname = access.profile?.nickname || "Аккаунт"
@@ -111,78 +85,72 @@ export function GameHud({
   const avatarInitial = nickname.trim().slice(0, 1).toUpperCase() || "B"
   const settingsActive = isNavPathActive(path, "/settings")
 
-  return (
-    <div className="hud" aria-label="Панель управления">
-      <div ref={menuRoot} className="hud-corner hud-tl">
-        {access.userId ? (
-          <>
-            <button
-              ref={menuTrigger}
-              type="button"
-              className="hud-profile"
-              aria-label={`Профиль: ${nickname}. Разделы`}
-              aria-expanded={menuOpen}
-              aria-controls="hud-menu"
-              aria-haspopup="menu"
-              onClick={() => setMenuOpen((value) => !value)}
-            >
-              <span
-                className="hud-avatar"
-                style={settings.profilePhoto ? undefined : { background: avatarBg }}
-                aria-hidden="true"
-              >
-                {settings.profilePhoto ? <img src={settings.profilePhoto} alt="" /> : avatarInitial}
-              </span>
-              <span className="hud-profile-meta">
-                <strong>{nickname}</strong>
-                <small>{roleLabel}</small>
-              </span>
-            </button>
+  function goBack() {
+    if (window.history.length > 1) router.back()
+    else router.push(home)
+  }
 
-            <AnimatePresence>
-              {menuOpen && (
-                <motion.div
-                  id="hud-menu"
-                  role="menu"
-                  aria-label="Разделы"
-                  className="hud-menu"
-                  initial={reduced ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
-                  transition={reduced ? { duration: 0 } : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {sections.map((item) => {
-                    const Icon = ICONS[item.iconKey] ?? GraduationCap
-                    const active = isNavPathActive(path, item.path)
-                    return (
-                      <Link
-                        key={item.path}
-                        href={item.path}
-                        role="menuitem"
-                        className="hud-menu-item"
-                        aria-current={active ? "page" : undefined}
-                        onPointerEnter={() => warm(item.path)}
-                        onClick={() => setMenuOpen(false)}
-                      >
-                        <Icon size={18} aria-hidden="true" />
-                        <span>{item.label}</span>
-                      </Link>
-                    )
-                  })}
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="hud-menu-item is-danger"
-                    disabled={signOutBusy}
-                    onClick={onSignOut}
-                  >
-                    <LogOut size={18} aria-hidden="true" />
-                    <span>{signOutBusy ? "Сохраняем…" : "Выйти"}</span>
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </>
+  function renderTiles(items: typeof tabs) {
+    if (items.length === 0) return null
+    return (
+      <nav className="hud-side" aria-label="Разделы">
+        {items.map((item) => {
+          const Icon = ICONS[item.iconKey] ?? GraduationCap
+          return (
+            <Link
+              key={item.path}
+              href={item.path}
+              className="hud-tile"
+              aria-label={item.label}
+              title={item.label}
+              aria-current={isNavPathActive(path, item.path) ? "page" : undefined}
+              onPointerEnter={() => warm(item.path)}
+            >
+              <Icon size={28} aria-hidden="true" />
+              <span>{SHORT_LABELS[item.path] ?? item.label}</span>
+            </Link>
+          )
+        })}
+      </nav>
+    )
+  }
+
+  if (!onHome) {
+    return (
+      <div className="hud hud-nav-only" aria-label="Навигация">
+        <button type="button" className="hud-icon hud-back" aria-label="Назад" title="Назад" onClick={goBack}>
+          <ArrowLeft size={28} aria-hidden="true" />
+        </button>
+        <Link
+          href={home}
+          className="hud-icon hud-home"
+          aria-label="Домой"
+          title="Домой"
+          onPointerEnter={() => warm(home)}
+        >
+          <Home size={28} aria-hidden="true" />
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <div className="hud hud-full" aria-label="Панель управления">
+      <div className="hud-col hud-left">
+        {access.userId ? (
+          <div className="hud-profile" aria-label={`Профиль: ${nickname}`}>
+            <span
+              className="hud-avatar"
+              style={settings.profilePhoto ? undefined : { background: avatarBg }}
+              aria-hidden="true"
+            >
+              {settings.profilePhoto ? <img src={settings.profilePhoto} alt="" /> : avatarInitial}
+            </span>
+            <span className="hud-profile-meta">
+              <strong>{nickname}</strong>
+              <small>{roleLabel}</small>
+            </span>
+          </div>
         ) : (
           <div className="hud-guest">
             <Link href="/register" className="hud-btn hud-btn-soft" onPointerEnter={() => warm("/register")}>
@@ -194,10 +162,37 @@ export function GameHud({
             </Link>
           </div>
         )}
+
+        {renderTiles(tabs)}
+
+        {progress ? (
+          <Link
+            href="/map"
+            className="hud-rank"
+            aria-label={`Ранг ${rankNames[progress.rank]}, опыта ${progress.points}${
+              progress.nextThreshold !== null ? ` из ${progress.nextThreshold}` : ""
+            }. Открыть роадмап`}
+            onPointerEnter={() => warm("/map")}
+          >
+            <RankIcon index={progress.rank} size={48} />
+            <span className="hud-rank-body">
+              <strong>{rankNames[progress.rank]}</strong>
+              <span className="hud-bar" aria-hidden="true">
+                <i style={{ width: `${Math.round(progress.fill * 100)}%` }} />
+              </span>
+              <small>
+                {progress.points}
+                {progress.nextThreshold !== null && ` / ${progress.nextThreshold}`} опыта
+              </small>
+            </span>
+          </Link>
+        ) : (
+          <span aria-hidden="true" />
+        )}
       </div>
 
-      {access.userId && (
-        <div className="hud-corner hud-tr">
+      <div className="hud-col hud-right">
+        {access.userId ? (
           <Link
             href="/settings"
             className="hud-round"
@@ -206,42 +201,23 @@ export function GameHud({
             aria-current={settingsActive ? "page" : undefined}
             onPointerEnter={() => warm("/settings")}
           >
-            <Settings size={22} aria-hidden="true" />
+            <Settings size={28} aria-hidden="true" />
           </Link>
-        </div>
-      )}
+        ) : (
+          <span aria-hidden="true" />
+        )}
 
-      {progress && (
-        <Link
-          href="/map"
-          className="hud-corner hud-bl hud-rank"
-          aria-label={`Ранг ${rankNames[progress.rank]}, опыта ${progress.points}${
-            progress.nextThreshold !== null ? ` из ${progress.nextThreshold}` : ""
-          }. Открыть роадмап`}
-          onPointerEnter={() => warm("/map")}
-        >
-          <RankIcon index={progress.rank} size={44} />
-          <span className="hud-rank-body">
-            <strong>{rankNames[progress.rank]}</strong>
-            <span className="hud-bar" aria-hidden="true">
-              <i style={{ width: `${Math.round(progress.fill * 100)}%` }} />
-            </span>
-            <small>
-              {progress.points}
-              {progress.nextThreshold !== null && ` / ${progress.nextThreshold}`} опыта
-            </small>
-          </span>
-        </Link>
-      )}
+        {renderTiles(extras)}
 
-      {lesson && (
-        <div className="hud-corner hud-br">
+        {lesson ? (
           <Link href={lesson.href} className="hud-btn hud-btn-main hud-go" onPointerEnter={() => warm(lesson.href)}>
-            <Play size={20} aria-hidden="true" />
+            <Play size={24} aria-hidden="true" />
             <span>{lesson.label}</span>
           </Link>
-        </div>
-      )}
+        ) : (
+          <span aria-hidden="true" />
+        )}
+      </div>
     </div>
   )
 }
