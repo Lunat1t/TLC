@@ -17,15 +17,6 @@ const nunito = localFont({
   display: "swap",
 })
 
-const lora = localFont({
-  src: [
-    { path: "./fonts/lora-cyrillic-wght-normal.woff2", weight: "400 700", style: "normal" },
-    { path: "./fonts/lora-latin-wght-normal.woff2", weight: "400 700", style: "normal" },
-  ],
-  variable: "--font-lora",
-  display: "swap",
-})
-
 const jetbrainsMono = localFont({
   src: [
     { path: "./fonts/jetbrains-mono-cyrillic-wght-normal.woff2", weight: "100 800", style: "normal" },
@@ -45,7 +36,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#d9a566",
+  themeColor: "#070b1f",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -60,7 +51,7 @@ export default async function RootLayout({
   // должен быть свой в каждом ответе, заранее собранная страница его не получит.
   const nonce = (await headers()).get("x-nonce") ?? undefined
   return (
-    <html lang="ru" className={`${nunito.variable} ${lora.variable} ${jetbrainsMono.variable}`}>
+    <html lang="ru" className={`${nunito.variable} ${jetbrainsMono.variable}`}>
       <head>
         {/* Браузер прячет значение nonce от скриптов, поэтому React видит пустой атрибут — это не ошибка. */}
         <script
