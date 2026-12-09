@@ -37,14 +37,20 @@ export function coverTone(seed: string): CoverTone {
  */
 export function coverSvg(seed: string): string {
   const { fill, ink } = COLORS[coverTone(seed)]
+  const stars = [[60, 50], [190, 110], [300, 40], [470, 90], [560, 30], [90, 330], [640, 400], [420, 440], [230, 420]]
+    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#fff" fill-opacity=".8"/>`).join("")
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" preserveAspectRatio="xMidYMid slice" width="720" height="480">`
-    + `<rect width="720" height="480" fill="${fill}"/>`
-    + `<circle cx="640" cy="40" r="170" fill="#fffdf7" fill-opacity=".22" stroke="#fffdf7" stroke-opacity=".5" stroke-width="4"/>`
-    + `<circle cx="60" cy="470" r="150" fill="#fffdf7" fill-opacity=".18" stroke="#fffdf7" stroke-opacity=".4" stroke-width="4"/>`
-    + `<circle cx="360" cy="240" r="118" fill="#fffdf7" fill-opacity=".35"/>`
-    + `<g fill="none" stroke="${ink}" stroke-opacity=".8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">`
-    + `<path d="M360 150v30"/><rect x="296" y="180" width="128" height="104" rx="26"/><path d="M340 254h40"/><path d="M296 232h-20M424 232h20"/></g>`
-    + `<circle cx="360" cy="142" r="10" fill="${ink}" fill-opacity=".8"/>`
-    + `<circle cx="336" cy="222" r="11" fill="${ink}" fill-opacity=".8"/><circle cx="384" cy="222" r="11" fill="${ink}" fill-opacity=".8"/>`
+    + `<rect width="720" height="480" fill="#0b1233"/>`
+    + stars
+    + `<circle cx="590" cy="130" r="120" fill="${fill}"/>`
+    + `<circle cx="560" cy="100" r="120" fill="#0b1233" fill-opacity=".28"/>`
+    + `<ellipse cx="590" cy="130" rx="190" ry="34" fill="none" stroke="${fill}" stroke-opacity=".75" stroke-width="7" transform="rotate(-16 590 130)"/>`
+    + `<circle cx="90" cy="400" r="56" fill="${fill}" fill-opacity=".45"/>`
+    + `<g fill="none" stroke="#e8efff" stroke-opacity=".95" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">`
+    + `<path d="M330 170v30"/><rect x="266" y="200" width="128" height="104" rx="26"/><path d="M310 274h40"/><path d="M266 252h-20M394 252h20"/></g>`
+    + `<circle cx="330" cy="162" r="10" fill="${fill}"/>`
+    + `<circle cx="306" cy="242" r="11" fill="${fill}"/><circle cx="354" cy="242" r="11" fill="${fill}"/>`
+    + `<path d="M296 304v34M364 304v34" stroke="#e8efff" stroke-opacity=".95" stroke-width="12" stroke-linecap="round"/>`
+    + `<ellipse cx="330" cy="352" rx="120" ry="14" fill="${ink}" fill-opacity=".55"/>`
     + `</svg>`
 }

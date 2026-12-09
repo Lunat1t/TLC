@@ -1,6 +1,7 @@
-/* Тема «Pocket Lab»: уютный карманный блокнот-лаборатория.
-   Бумага, коричневые чернила, обложка цвета кожи, оранжевая главная кнопка,
-   мягкие скругления и «губка» вместо тени. Палитра меняется здесь;
+/* Тема «Орбита»: роботы-исследователи изучают планеты. Весь интерфейс — экран корабля:
+   глубокий космос с туманностью и звёздами, панели с голубой светящейся рамкой,
+   угловатые «модули» вместо таблеток, оранжевая кнопка — маршевый двигатель.
+   Нажатие как в игре: кнопка проседает. Палитра меняется здесь;
    перенос старых цветов и скругления — scripts/postcss-brick.cjs. */
 /* Ранги: основной цвет значка, светлая грань и тёмный контур (он же цвет текста). */
 :root {
@@ -15,138 +16,111 @@
 }
 
 :root {
-  --bs-bg: #fbf5e8;          /* страница блокнота */
-  --bs-card: #fffdf7;        /* карточка, лист поверх страницы */
-  --bs-deep: #7a5230;        /* тёмная заливка: переплёт, плашки */
-  --bs-line: #e7d6b6;        /* линии и рамки */
-  --bs-text: #4b3420;        /* чернила */
-  --bs-muted: #7a634a;       /* вторичный текст */
-  --bs-on-dark: #fff8ea;
-  --bs-action: #f59a3b;      /* главная кнопка */
-  --bs-action-text: #a94f08;  /* оранжевый для текста на бумаге */
-  --bs-on-action: #4a2a08;
-  --bs-reward: #ffd45e;
-  --bs-on-reward: #4a3300;
-  --bs-danger: #c0392b;
-  --bs-danger-bg: #fde9e1;
+  --bs-bg: #070b1f;          /* глубокий космос */
+  --bs-card: #101a3c;        /* панель корабля */
+  --bs-deep: #2a43b5;        /* яркая заливка: выбранные модули, плашки */
+  --bs-line: #2b3d78;        /* линии и рамки */
+  --bs-text: #e8efff;        /* основной текст */
+  --bs-muted: #9aaedb;       /* вторичный текст */
+  --bs-on-dark: #ffffff;
+  --bs-action: #ff8a3d;      /* главная кнопка: маршевый двигатель */
+  --bs-action-text: #ffa766; /* оранжевый для текста на тёмной панели */
+  --bs-on-action: #2a1100;
+  --bs-reward: #ffd23f;      /* награда: звёзды, ранги */
+  --bs-on-reward: #3d2e00;
+  --bs-danger: #ff7b8c;
+  --bs-danger-bg: #3a1524;
 
-  --bs-cover: #dcab6c;       /* обложка: рамка, верхняя панель, док */
-  --bs-cover-deep: #b9824a;
-  --bs-cover-ink: #4a2f14;
-  --bs-lip: #e2cfa9;         /* «губка» карточек */
-  --bs-lip-action: #d9791a;
-  --bs-lip-reward: #e3b232;
-  --bs-shadow: #6b4a2b;
-  --bs-sky: #79c3dc;
-  --bs-leaf: #9fcf86;
-  --bs-berry: #ee9a9a;
-  --bs-tint: #f5ead3;        /* фон полей и неактивных кнопок */
-  --bs-cover-muted: #6b4a28; /* второстепенный текст на обложке */
-  --bs-dot: rgba(185, 130, 74, .28); /* точки на странице */
-  color-scheme: light;
+  --bs-cover: #0b1233;       /* корпус: боковая панель, док */
+  --bs-cover-deep: #2b4fb0;
+  --bs-cover-ink: #e8efff;
+  --bs-lip: #050818;         /* тень-«подушка» под кнопками и панелями */
+  --bs-lip-action: #c2501a;
+  --bs-lip-reward: #b8870f;
+  --bs-shadow: #02040d;
+  --bs-sky: #4fc3f7;
+  --bs-leaf: #5fd3a3;
+  --bs-berry: #ff8fa3;
+  --bs-tint: #0a1130;        /* фон полей и неактивных кнопок */
+  --bs-cover-muted: #8ea3d6; /* второстепенный текст на корпусе */
+  --bs-dot: rgba(110, 160, 255, .08); /* сетка координат */
+  --bs-glow: rgba(90, 170, 255, .38); /* светящаяся рамка панелей */
+  --bs-glow-soft: rgba(90, 170, 255, .16);
+  color-scheme: dark;
 }
 
 html body :focus-visible { outline-color: var(--bs-action); }
 
-/* ───────── Мир за блокнотом: небо и луг (вход, регистрация) ───────── */
+/* ───────── Небо чужой планеты (вход, регистрация) ───────── */
 html body .tlc-os.is-public > .os-content { background: transparent; }
 html body .paper-grid {
-  background-color: #e7f5ee;
+  background-color: #070b1f;
   background-image:
-    radial-gradient(130% 42% at 12% 104%, #b3d99b 0 58%, transparent 59%),
-    radial-gradient(120% 40% at 92% 108%, #94c783 0 58%, transparent 59%),
-    linear-gradient(#c6e8ef 0%, #e7f5ee 62%, #fbf5e8 100%);
+    radial-gradient(150% 34% at 14% 112%, #d9683c 0 56%, transparent 57%),
+    radial-gradient(130% 30% at 96% 114%, #8f3a2d 0 56%, transparent 57%),
+    radial-gradient(circle at 80% 22%, #ffe3a8 0 34px, rgba(255, 227, 168, .18) 35px 70px, transparent 71px),
+    radial-gradient(circle at 15% 20%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 42% 10%, #fff 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 62% 38%, #fff 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 30% 46%, #fff 0 1px, transparent 2px),
+    radial-gradient(90% 60% at 20% 0%, rgba(120, 80, 255, .28), transparent 70%),
+    linear-gradient(#0a1030 0%, #1a2057 62%, #3a2a5c 100%);
 }
 
-/* ───────── Обложка: рамка вокруг страницы ───────── */
+/* ───────── Космос: фон всего приложения ─────────
+   Туманность, звёзды и планета с кольцом в углу — только градиенты, без картинок. */
 html body .tlc-os.is-app {
-  --frame-x: 12px;
-  --frame-b: 12px;
-  background: var(--bs-cover);
-}
-/* Установленное приложение: рамка занимает весь экран до самого низа, как и док
-   (fixed), а не 100dvh, который на Android бывает меньше; за краем — цвет рамки. */
-html body .tlc-os.is-app {
+  --frame-x: 0px;
+  --frame-b: 0px;
   position: fixed;
   inset: 0;
   height: auto;
-}
-html:has(.tlc-os.is-app), html:has(.tlc-os.is-app) body { background: var(--bs-cover); }
-/* Страница: бумага в точечную клетку. */
-html body .tlc-os.is-app > .os-content {
-  border-radius: 22px;
   background-color: var(--bs-bg);
-  background-image: radial-gradient(circle at center, var(--bs-dot) 1.2px, transparent 1.7px);
-  background-size: 24px 24px;
-  box-shadow: 0 0 0 2px var(--bs-cover-deep), 0 4px 0 2px var(--bs-cover-deep);
+  background-image:
+    radial-gradient(circle at 12% 22%, rgba(255, 255, 255, .8) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 63% 71%, rgba(255, 255, 255, .55) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 88% 38%, rgba(255, 255, 255, .7) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 34% 84%, rgba(255, 255, 255, .5) 0 1px, transparent 1.6px),
+    radial-gradient(60% 50% at 8% 0%, rgba(110, 80, 255, .22), transparent 70%),
+    radial-gradient(55% 45% at 100% 100%, rgba(255, 120, 60, .16), transparent 70%),
+    radial-gradient(70% 55% at 100% 0%, rgba(40, 150, 255, .14), transparent 70%);
+  background-size: 211px 197px, 173px 229px, 257px 181px, 191px 223px, auto, auto, auto;
 }
-html body .tlc-os.is-app > .os-content:has(.pdf-reader) { background-image: none; }
+html:has(.tlc-os.is-app), html:has(.tlc-os.is-app) body { background: var(--bs-bg); }
+/* Планета с кольцом за содержимым. */
+html body .tlc-os.is-app::before {
+  content: ""; position: fixed; right: -140px; bottom: -150px; z-index: 0; width: 420px; height: 420px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffb27a 0, #e0603a 38%, #7d2a3a 72%, #2a0f2e 100%);
+  box-shadow: 0 0 60px 4px rgba(255, 120, 60, .22);
+  opacity: .55; pointer-events: none;
+}
+html body .tlc-os.is-app::after {
+  content: ""; position: fixed; right: -250px; bottom: -40px; z-index: 0; width: 640px; height: 120px; border-radius: 50%;
+  border: 3px solid rgba(255, 190, 140, .3); transform: rotate(-14deg); pointer-events: none;
+}
+/* Содержимое: прозрачный экран с сеткой координат. */
+html body .tlc-os.is-app > .os-content {
+  position: relative; z-index: 1;
+  border-radius: 0;
+  background-color: transparent;
+  background-image:
+    linear-gradient(var(--bs-dot) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bs-dot) 1px, transparent 1px);
+  background-size: 40px 40px;
+  box-shadow: none;
+}
+html body .tlc-os.is-app > .os-content:has(.pdf-reader) { background-image: none; background-color: var(--bs-bg); }
 
-/* ───────── Боковая панель: закладки блокнота ─────────
-   Вкладки торчат из обложки к странице; активная одного цвета со страницей и
-   выходит на неё. Раскладка панели — navigation-shell.css. */
-html body .studio-topbar {
-  --bar-bg: var(--bs-cover);
-  --bar-ink: var(--bs-cover-ink);
-  --bar-muted: var(--bs-cover-muted);
-  --bar-surface: rgba(255, 255, 255, .3);
-  --bar-surface-hover: rgba(255, 255, 255, .5);
-  --bar-active: var(--bs-bg);
-  --bar-border: rgba(75, 52, 32, .18);
-}
-html body .studio-brand { color: var(--bs-cover-ink); font-family: var(--font-display); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
-html body .studio-brand-mark {
-  background: var(--bs-card); background-image: none; color: var(--bs-text);
-  width: 36px; height: 36px; border-radius: 12px; font-size: 14px; font-weight: 800;
-  box-shadow: 0 3px 0 var(--bs-cover-deep);
-}
-html body .studio-tab {
-  border-radius: 16px 0 0 16px;
-  background: rgba(255, 255, 255, .3); color: var(--bs-cover-ink); font-weight: 800;
-}
-html body .studio-tab:hover { background: rgba(255, 255, 255, .52); color: var(--bs-cover-ink); }
-html body .studio-tab[data-active="true"] { background: var(--bs-bg); color: var(--bs-text); }
-html body .studio-tab[data-active="true"], html body .studio-tab[data-active="true"] * { color: var(--bs-text); }
-html body .studio-tab[data-active="true"] svg { color: var(--bs-cover-deep); }
-
-html body .studio-topbar :is(.studio-guest-register) { color: var(--bs-cover-ink); font-weight: 800; border-radius: 999px; }
-html body .studio-topbar .studio-guest-login {
-  background: var(--bs-action); background-image: none; color: var(--bs-on-action);
-  border-radius: 999px; font-weight: 800; box-shadow: 0 3px 0 var(--bs-lip-action);
-}
-html body .studio-topbar .studio-guest-login svg { background: transparent; color: var(--bs-on-action); }
-html body .studio-account-trigger { border-radius: 999px; color: var(--bs-cover-ink); }
-html body .studio-account-avatar { border-radius: 50%; border: 2px solid var(--bs-card); color: var(--bs-cover-ink); font-weight: 800; }
-html body .studio-account-meta small, html body .studio-account-chevron { color: var(--bs-cover-muted); }
-html body .studio-plus-btn { border-radius: 14px; background: rgba(255, 255, 255, .3); color: var(--bs-cover-ink); }
-html body .studio-plus-btn[data-route-active="true"] { border-color: transparent; background: var(--bs-bg); color: var(--bs-text); }
-html body :is(.studio-topbar, .studio-create-dock) :is(a, button):focus-visible { outline-color: var(--bs-text); }
-
-/* Меню: листочки бумаги. */
-html body :is(.studio-account-menu, .studio-plus-menu) {
-  background: var(--bs-card); color: var(--bs-text);
-  border: 2px solid var(--bs-line); border-radius: 20px; box-shadow: 0 4px 0 var(--bs-lip);
-}
-html body :is(.studio-account-menu, .studio-plus-menu) :is(a, button, strong, span, small, svg) { color: var(--bs-text); }
-html body :is(.studio-account-menu, .studio-plus-menu) :is(a, button) { border-radius: 14px; }
-html body :is(.studio-account-menu, .studio-plus-menu) :is(a, button):hover,
-html body :is(.studio-account-menu, .studio-plus-menu) [aria-current="page"] { background: var(--bs-tint); }
-html body .studio-plus-heading { color: var(--bs-muted); letter-spacing: .02em; text-transform: none; font-size: 12px; }
-html body .studio-account-menu .studio-account-item.is-danger, html body .studio-account-menu .studio-account-item.is-danger * { color: var(--bs-danger); }
-
-/* ───────── Нижний док: карман с инструментами ───────── */
-html body .studio-create-dock { background: var(--bs-cover); box-shadow: none; border-radius: 26px 26px 0 0; padding: 10px 16px 9px; }
-html body .studio-create-shoulder { color: var(--bs-cover); }
-html body .studio-create-tooltip { background: var(--bs-text); color: var(--bs-card); border-radius: 12px; }
+/* ───────── Окно выбора программы ───────── */
 html body .program-picker {
-  border: 2px solid var(--bs-line); border-radius: 24px; background: var(--bs-card); color: var(--bs-text);
-  box-shadow: 0 6px 0 var(--bs-lip);
+  border: 1px solid var(--bs-glow); border-radius: 18px; background: var(--bs-card); color: var(--bs-text);
+  box-shadow: 0 0 40px var(--bs-glow-soft), 0 20px 50px rgba(0, 0, 0, .6);
 }
 html body .program-picker-card { border: 2px solid var(--bs-line); border-radius: 20px; box-shadow: 0 4px 0 var(--bs-lip); }
 html body .program-picker-card:hover:not(:disabled) { border-color: var(--bs-action); }
 html body .program-picker-stage { border: 0; border-radius: 16px; background: var(--bs-tint); }
 
-/* ───────── Редактор: блоки как мягкие пластилиновые детали ───────── */
+/* ───────── Редактор: блоки как яркие модули робота ───────── */
 html body [data-block-cat="events"] { --block: #ffd45e; --block-ink: #4a3300; }
 html body [data-block-cat="motion"] { --block: #79c3dc; --block-ink: #12384a; }
 html body [data-block-cat="sensors"] { --block: #9fcf86; --block-ink: #21421a; }
@@ -168,11 +142,13 @@ html body [data-block-cat] :is(button, select, input):not([data-block-cat] [clas
 html body [data-block-cat] button:not([data-block-cat] [class*="z-50"] *) * { color: var(--bs-text) !important; }
 html body [data-block-cat] button[aria-pressed]:not([data-block-cat] [class*="z-50"] *) *:not([style]) { background-color: transparent !important; }
 
-/* Рабочая область редактора: бумага в точку. */
+/* Рабочая область редактора: сетка координат. */
 html body [data-pocket-canvas] {
   background-color: var(--bs-bg);
-  background-image: radial-gradient(circle at center, var(--bs-dot) 1.3px, transparent 1.8px);
-  background-size: 26px 26px;
+  background-image:
+    linear-gradient(var(--bs-dot) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bs-dot) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 /* Значки категорий в каталоге блоков. */
@@ -181,20 +157,20 @@ html body [data-catalog-icon="events"] { background-color: #ffd45e !important; }
 html body [data-catalog-icon="motion"] { background-color: #79c3dc !important; }
 html body [data-catalog-icon="sensors"] { background-color: #9fcf86 !important; }
 html body [data-catalog-icon="logic"] { background-color: #ffaa63 !important; }
-html body [data-catalog-icon="controls"] { background-color: #e8d9bd !important; }
+html body [data-catalog-icon="controls"] { background-color: #2b3d78 !important; }
 html body [data-catalog-icon="sound"] { background-color: #d9b3ea !important; }
 html body [data-catalog-icon="variables"] { background-color: #f6a9c4 !important; }
 html body [data-catalog-icon="events"], html body [data-catalog-icon="events"] * { color: #4a3300 !important; }
 html body [data-catalog-icon="sensors"], html body [data-catalog-icon="sensors"] * { color: #21421a !important; }
 html body [data-catalog-icon="logic"], html body [data-catalog-icon="logic"] * { color: #4a2400 !important; }
-html body [data-catalog-icon="controls"], html body [data-catalog-icon="controls"] * { color: #4b3420 !important; }
+html body [data-catalog-icon="controls"], html body [data-catalog-icon="controls"] * { color: #e8efff !important; }
 html body [data-catalog-icon="sound"], html body [data-catalog-icon="sound"] * { color: #3d1450 !important; }
 html body [data-catalog-icon="variables"], html body [data-catalog-icon="variables"] * { color: #541231 !important; }
-html body [data-catalog-icon] { border-radius: 50%; } /* круглые камешки, как в меню уютных игр */
+html body [data-catalog-icon] { border-radius: 50%; } /* круглые жетоны, как в меню игры */
 
-/* ───────── Роадмап: тетрадь с карточками-наклейками ───────── */
+/* ───────── Роадмап: карта миссий с карточками-планетами ───────── */
 html body .rm-top-row { flex-wrap: nowrap; }
-html body .rm-kit-btn { border: 0; border-radius: 999px; background: var(--bs-tint); color: var(--bs-muted); font-weight: 800; }
+html body .rm-kit-btn { border: 0; border-radius: 12px; background: var(--bs-tint); color: var(--bs-muted); font-weight: 800; }
 html body .rm-kit-btn[aria-pressed="true"] { background: var(--bs-action); color: var(--bs-on-action); box-shadow: 0 3px 0 var(--bs-lip-action); }
 html body .rm-kit-btn[data-kit="spike"][aria-pressed="true"] { background: var(--bs-reward); color: var(--bs-on-reward); box-shadow: 0 3px 0 var(--bs-lip-reward); }
 html body .rm-kit-btn[data-kit="ev3"][aria-pressed="true"] { background: #ef8566; color: #3b1708; box-shadow: 0 3px 0 #cf6342; }
@@ -211,39 +187,39 @@ html body .rm-tier-lock { display: inline-flex; align-items: center; gap: 4px; c
 html body .rm-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
 html body .rm-card {
   width: auto; min-height: 0; align-items: center; text-align: center;
-  border: 2px solid var(--bs-line); border-radius: 24px; background: var(--bs-card);
-  box-shadow: 0 5px 0 var(--bs-lip);
+  border: 1px solid var(--bs-glow); border-radius: 18px; background: var(--bs-card);
+  box-shadow: 0 0 20px var(--bs-glow-soft), 0 5px 0 var(--bs-lip);
 }
 html body .rm-card:hover, html body .rm-card:focus-visible, html body .rm-card.is-selected { transform: translateY(-2px); border-color: var(--bs-action); }
-html body .rm-card.is-completed { background: #eaf6df; border-color: #c4e2b0; box-shadow: 0 5px 0 #c4e2b0; }
+html body .rm-card.is-completed { background: #0f2a2a; border-color: #2fa37a; box-shadow: 0 0 20px rgba(47, 163, 122, .25), 0 5px 0 var(--bs-lip); }
 html body .rm-card.is-locked { background: var(--bs-tint); box-shadow: none; }
 html body .rm-card.is-locked .rm-card-cover, html body .rm-card.is-locked .rm-card-chips { opacity: .5; }
 html body .rm-card-cover { width: 100%; height: 150px; border-radius: 18px; }
 html body .rm-card-mark { position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--bs-card); color: var(--bs-muted); }
-html body .rm-card.is-completed .rm-card-mark { background: #5aa84a; color: #fff; }
+html body .rm-card.is-completed .rm-card-mark { background: #2fa37a; color: #fff; }
 html body .rm-card-chips { justify-content: center; gap: 12px; }
 html body .rm-chip { display: inline-flex; align-items: center; gap: 4px; padding: 0; background: transparent; color: var(--bs-text); font-size: 14px; font-weight: 700; }
-html body .rm-card.is-completed:hover, html body .rm-card.is-completed:focus-visible { border-color: #5aa84a; }
+html body .rm-card.is-completed:hover, html body .rm-card.is-completed:focus-visible { border-color: #2fa37a; }
 @media (max-width: 640px) {
   html body .rm-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   html body .rm-card-cover { height: 110px; }
 }
 
-/* Подписи капсом — слишком строго для уютного блокнота. */
-html body .uppercase { text-transform: none; letter-spacing: normal; }
+/* Подписи капсом — слишком строго для детской игры. */
+html body .uppercase { font-family: var(--font-tech); letter-spacing: .08em; }
 
 /* Поля по умолчанию; игровые разделы ниже делают отдельные поля «таблетками». */
 html body :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="range"], [type="color"]) { border-radius: 14px; }
 
 /* ───────── Игровые кнопки и окна ─────────
-   Как меню в уютных играх: круглые «таблетки» с плотной тенью снизу, при нажатии
-   кнопка проседает на тень. Проекты — паспорта роботов, у окна — ярлычок. */
+   Как меню в играх: круглые «таблетки» с плотной тенью снизу, при нажатии
+   кнопка проседает на тень. Проекты — досье роботов, у окна — ярлычок миссии. */
 @keyframes bs-pop { 0% { transform: scale(.9); opacity: 0; } 60% { transform: scale(1.02); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes bs-tag { 0%, 100% { transform: rotate(-3deg); } 40% { transform: rotate(2deg); } }
 @keyframes bs-card-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 html body .home-new-button {
-  border-radius: 999px; background: var(--bs-action); color: var(--bs-on-action); font-weight: 800;
+  border-radius: 12px; background: var(--bs-action); color: var(--bs-on-action); font-weight: 800;
   box-shadow: 0 4px 0 var(--bs-lip-action); transition: transform 120ms, box-shadow 120ms;
 }
 html body .home-new-button:hover { background: var(--bs-action); transform: translateY(-2px); box-shadow: 0 6px 0 var(--bs-lip-action); }
@@ -251,14 +227,14 @@ html body .home-new-button:active { transform: translateY(3px); box-shadow: 0 1p
 
 html body .projects-icon-button {
   width: 44px; min-height: 44px; padding: 0; border-radius: 50%;
-  background: var(--bs-card); color: var(--bs-deep); box-shadow: 0 3px 0 var(--bs-lip);
+  background: var(--bs-card); color: var(--bs-text); box-shadow: 0 3px 0 var(--bs-lip);
   transition: transform 120ms, box-shadow 120ms;
 }
 html body .projects-icon-button:hover { background: var(--bs-card); transform: translateY(-1px); box-shadow: 0 4px 0 var(--bs-lip); }
 html body .projects-icon-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--bs-lip); }
 
 html body :is(.projects-chip, .projects-search, .projects-sort select) {
-  border: 0; border-radius: 999px; background: var(--bs-card); color: var(--bs-deep); box-shadow: 0 3px 0 var(--bs-lip);
+  border: 0; border-radius: 12px; background: var(--bs-card); color: var(--bs-text); box-shadow: 0 3px 0 var(--bs-lip);
 }
 html body .projects-search { color: var(--bs-muted); }
 html body .projects-search:focus-within { box-shadow: 0 3px 0 var(--bs-lip), 0 0 0 3px var(--bs-action); }
@@ -269,14 +245,13 @@ html body .projects-sort { color: var(--bs-muted); }
 html body .projects-sort select { padding: 0 14px; }
 
 html body .projects-card {
-  border: 0; border-radius: 22px; background: var(--bs-card); box-shadow: 0 4px 0 var(--bs-lip);
+  border: 1px solid var(--bs-glow); border-radius: 16px; background: var(--bs-card); box-shadow: 0 0 20px var(--bs-glow-soft), 0 4px 0 var(--bs-lip);
   animation: bs-card-in .35s ease-out backwards; animation-delay: calc(var(--i, 0) * 45ms);
   transition: transform 150ms, box-shadow 150ms;
 }
-html body .projects-card:nth-child(even) { rotate: .5deg; }
 html body .projects-card:hover, html body .projects-card:focus-within { border-color: transparent; transform: translateY(-3px); box-shadow: 0 7px 0 var(--bs-lip); }
 html body .projects-card:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--bs-lip); }
-html body .projects-card-link { flex-direction: column; align-items: stretch; gap: 0; padding: 0; border-radius: 22px; overflow: hidden; }
+html body .projects-card-link { flex-direction: column; align-items: stretch; gap: 0; padding: 0; border-radius: 16px; overflow: hidden; }
 html body .projects-card-strip {
   display: block; padding: 6px 52px 6px 16px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
 }
@@ -284,22 +259,22 @@ html body .projects-card-strip.is-spike { background: var(--bs-reward); color: v
 html body .projects-card-strip.is-ev3 { background: #ef8566; color: #3b1708; }
 html body .projects-card-body {
   display: flex; align-items: center; gap: 14px; padding: 12px 16px 16px;
-  background-image: repeating-linear-gradient(to bottom, transparent 0 21px, var(--bs-tint) 21px 22px);
+  background-image: linear-gradient(to bottom, rgba(79, 195, 247, .06), transparent 60%);
 }
 html body .projects-card-photo {
   display: grid; place-items: center; flex: none; width: 64px; height: 74px; rotate: -2deg;
-  border-radius: 14px; border: 3px solid var(--bs-card); background: var(--bs-tint); box-shadow: 0 0 0 2px var(--bs-line);
+  border-radius: 14px; border: 1px solid var(--bs-glow); background: radial-gradient(circle at 50% 40%, #1d2c6a, var(--bs-tint)); box-shadow: 0 0 14px var(--bs-glow-soft);
 }
 html body .projects-card-photo .program-picker-svg { height: 60px; filter: none; }
 html body .projects-card-copy strong { font-size: 16px; color: var(--bs-text); }
 html body .projects-card-copy small { display: inline-flex; align-items: center; gap: 4px; color: var(--bs-muted); }
 html body .projects-card-menu { position: absolute; top: 0; right: 6px; padding: 0; }
-html body .projects-card-menu .home-project-menu { height: 30px; color: var(--bs-text); border-radius: 999px; }
+html body .projects-card-menu .home-project-menu { height: 30px; color: var(--bs-text); border-radius: 12px; }
 
 html body .projects-empty { grid-column: 1 / -1; }
 html body .projects-empty button {
   display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; padding: 32px 16px;
-  border: 2px dashed var(--bs-line); border-radius: 24px; background: transparent;
+  border: 2px dashed var(--bs-line); border-radius: 16px; background: transparent;
   color: var(--bs-muted); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer;
 }
 html body .projects-empty button > span {
@@ -311,23 +286,23 @@ html body .projects-empty button:hover > span { transform: translateY(-2px); box
 html body .projects-empty button:active > span { transform: translateY(3px); box-shadow: 0 1px 0 var(--bs-lip-action); }
 
 html body .projects-name-input {
-  width: 100%; min-height: 48px; margin-bottom: 16px; padding: 0 18px; border: 0; border-radius: 999px;
+  width: 100%; min-height: 48px; margin-bottom: 16px; padding: 0 18px; border: 0; border-radius: 12px;
   background: var(--bs-card); color: var(--bs-text); font: inherit; font-size: 17px; font-weight: 800;
-  box-shadow: 0 3px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line);
+  box-shadow: 0 0 0 1px var(--bs-glow), 0 3px 0 var(--bs-lip);
 }
 html body .projects-name-input:focus { outline: none; box-shadow: 0 3px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-action); }
 html body .projects-card-menu { display: flex; gap: 2px; }
 html body .program-picker[open] { animation: bs-pop .32s cubic-bezier(.34, 1.56, .64, 1); }
 html body :is(.program-picker-head h2, .projects-rename h2) {
-  display: inline-block; align-self: flex-start; padding: 6px 18px; border-radius: 999px;
+  display: inline-block; align-self: flex-start; padding: 6px 18px; border-radius: 12px;
   background: var(--bs-action); color: var(--bs-on-action); font-size: 17px; font-weight: 800; letter-spacing: 0;
   box-shadow: 0 3px 0 var(--bs-lip-action); transform: rotate(-3deg); transform-origin: left center;
   animation: bs-tag .7s ease-out .15s;
 }
 html body .program-picker-close {
-  border: 0; border-radius: 50%; background: var(--bs-tint); color: var(--bs-deep); box-shadow: 0 3px 0 var(--bs-lip);
+  border: 0; border-radius: 50%; background: var(--bs-tint); color: var(--bs-text); box-shadow: 0 3px 0 var(--bs-lip);
 }
-html body .program-picker-card { border-radius: 24px; transition: transform 120ms, box-shadow 120ms, border-color 120ms; }
+html body .program-picker-card { border-radius: 16px; transition: transform 120ms, box-shadow 120ms, border-color 120ms; }
 html body .program-picker-card:hover:not(:disabled) { transform: translateY(-3px) scale(1.02); box-shadow: 0 7px 0 var(--bs-lip); }
 html body .program-picker-card:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--bs-lip); }
 html body .program-picker-label { font-weight: 800; }
@@ -346,7 +321,7 @@ html body .settings-switch:focus-visible { outline: 3px solid var(--bs-action); 
 
 /* ───────── Те же игровые кнопки и окна на остальных страницах ───────── */
 html body :is(.rm-btn-primary, .bs-btn-primary, .pdf-cta-primary, .settings-primary-btn, .class-btn:not(.class-btn-quiet), .game-btn) {
-  border: 0; border-radius: 999px; background: var(--bs-action); background-image: none; color: var(--bs-on-action); font-weight: 800;
+  border: 0; border-radius: 12px; background: var(--bs-action); background-image: none; color: var(--bs-on-action); font-weight: 800;
   box-shadow: 0 4px 0 var(--bs-lip-action); transition: transform 120ms, box-shadow 120ms;
 }
 html body :is(.rm-btn-primary, .bs-btn-primary, .pdf-cta-primary, .settings-primary-btn, .class-btn:not(.class-btn-quiet), .game-btn) * { color: var(--bs-on-action); }
@@ -358,62 +333,62 @@ html body :is(.rm-btn-primary, .bs-btn-primary, .pdf-cta-primary, .settings-prim
 }
 
 html body :is(.rm-btn-secondary, .bs-btn-secondary, .pdf-cta-secondary, .settings-secondary-btn, .class-btn-quiet, .program-picker-cancel, .game-btn-soft) {
-  border: 0; border-radius: 999px; background: var(--bs-card); color: var(--bs-deep); font-weight: 800;
-  box-shadow: 0 3px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line); transition: transform 120ms, box-shadow 120ms;
+  border: 0; border-radius: 12px; background: var(--bs-card); color: var(--bs-text); font-weight: 800;
+  box-shadow: 0 0 0 1px var(--bs-glow), 0 3px 0 var(--bs-lip); transition: transform 120ms, box-shadow 120ms;
 }
 html body :is(.rm-btn-secondary, .bs-btn-secondary, .pdf-cta-secondary, .settings-secondary-btn, .class-btn-quiet, .program-picker-cancel, .game-btn-soft):hover:not(:disabled) {
-  background: var(--bs-card); transform: translateY(-1px); box-shadow: 0 4px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line);
+  background: var(--bs-card); transform: translateY(-1px); box-shadow: 0 0 0 1px var(--bs-glow), 0 0 22px var(--bs-glow-soft), 0 6px 0 var(--bs-lip);
 }
 html body :is(.rm-btn-secondary, .bs-btn-secondary, .pdf-cta-secondary, .settings-secondary-btn, .class-btn-quiet, .program-picker-cancel, .game-btn-soft):active:not(:disabled) {
-  transform: translateY(2px); box-shadow: 0 1px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line);
+  transform: translateY(2px); box-shadow: 0 1px 0 var(--bs-lip), inset 0 0 0 1px var(--bs-glow);
 }
 
-html body .bs-btn-danger { border: 0; border-radius: 999px; background: var(--bs-danger-bg); color: var(--bs-danger); font-weight: 800; box-shadow: 0 3px 0 #f2c4b6; }
-html body .bs-btn-danger:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #f2c4b6; }
+html body .bs-btn-danger { border: 0; border-radius: 12px; background: var(--bs-danger-bg); color: var(--bs-danger); font-weight: 800; box-shadow: 0 3px 0 #f4b8c0; }
+html body .bs-btn-danger:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #f4b8c0; }
 
 html body :is(.rm-icon-btn, .pdf-tool-btn, .pdf-step-btn, .instruction-card-dialog-close) {
-  border-radius: 999px; transition: transform 120ms, box-shadow 120ms;
+  border-radius: 12px; transition: transform 120ms, box-shadow 120ms;
 }
 html body :is(.rm-icon-btn, .pdf-tool-btn, .pdf-step-btn, .instruction-card-dialog-close):active:not(:disabled) { transform: translateY(2px) scale(.96); }
 
-html body :is(.rm-skill-pill, .bs-status-pill, .pdf-status-pill) { border-radius: 999px; }
+html body :is(.rm-skill-pill, .bs-status-pill, .pdf-status-pill) { border-radius: 12px; }
 
-html body :is(input.rm-input, input.bs-input, select.bs-select, input.settings-input, select.class-select, select.rm-input) { border-radius: 999px; }
+html body :is(input.rm-input, input.bs-input, select.bs-select, input.settings-input, select.class-select, select.rm-input) { border-radius: 12px; }
 
 html body :is(.bs-card, .bs-plan-card, .pdf-state-card, .battle-pass-card) {
-  border: 0; border-radius: 24px; background: var(--bs-card); box-shadow: 0 4px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line);
+  border: 0; border-radius: 16px; background: var(--bs-card); box-shadow: 0 0 0 1px var(--bs-glow), 0 0 22px var(--bs-glow-soft), 0 6px 0 var(--bs-lip);
   animation: bs-card-in .35s ease-out backwards;
 }
 html body .instruction-card {
-  border: 0; border-radius: 22px; box-shadow: 0 4px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line);
+  border: 0; border-radius: 16px; box-shadow: 0 0 0 1px var(--bs-glow), 0 0 22px var(--bs-glow-soft), 0 6px 0 var(--bs-lip);
   animation: bs-card-in .35s ease-out backwards; transition: transform 150ms, box-shadow 150ms;
 }
 html body .instruction-next {
-  border-radius: 999px; background: var(--bs-action); color: var(--bs-on-action); font-weight: 800;
+  border-radius: 12px; background: var(--bs-action); color: var(--bs-on-action); font-weight: 800;
   box-shadow: 0 4px 0 var(--bs-lip-action); transition: transform 120ms, box-shadow 120ms;
 }
 html body .instruction-next:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--bs-lip-action); }
 html body .instruction-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 28px; }
 html body .instruction-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 html body .instruction-chip {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px;
-  background: var(--bs-card); color: var(--bs-deep); font-size: 14px; font-weight: 800;
-  box-shadow: 0 3px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line); transition: transform 120ms, box-shadow 120ms;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px;
+  background: var(--bs-card); color: var(--bs-text); font-size: 14px; font-weight: 800;
+  box-shadow: 0 0 0 1px var(--bs-glow), 0 3px 0 var(--bs-lip); transition: transform 120ms, box-shadow 120ms;
 }
-html body .instruction-chip span { min-width: 26px; padding: 2px 8px; border-radius: 999px; background: var(--bs-tint); color: var(--bs-muted); font-size: 12px; text-align: center; }
+html body .instruction-chip span { min-width: 26px; padding: 2px 8px; border-radius: 8px; background: var(--bs-tint); color: var(--bs-muted); font-size: 12px; text-align: center; }
 html body .instruction-chip[aria-current="page"] { background: var(--bs-deep); color: var(--bs-on-dark); box-shadow: 0 3px 0 var(--bs-shadow); }
 html body .instruction-chip[aria-current="page"] span { background: color-mix(in srgb, var(--bs-on-dark) 22%, transparent); color: var(--bs-on-dark); }
 html body .instruction-chip:active { transform: translateY(2px); }
-html body .instruction-search { display: flex; align-items: center; flex: 1 1 220px; max-width: 360px; min-height: 44px; padding: 0 4px 0 16px; border-radius: 999px; background: var(--bs-card); box-shadow: 0 3px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line); }
+html body .instruction-search { display: flex; align-items: center; flex: 1 1 220px; max-width: 360px; min-height: 44px; padding: 0 4px 0 16px; border-radius: 12px; background: var(--bs-card); box-shadow: 0 0 0 1px var(--bs-glow), 0 3px 0 var(--bs-lip); }
 html body .instruction-search:focus-within { box-shadow: 0 3px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-action); }
 html body .instruction-search input { flex: 1; min-width: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; font: inherit; font-size: 15px; color: var(--bs-text); }
 html body .instruction-search button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--bs-action); color: var(--bs-on-action); box-shadow: 0 2px 0 var(--bs-lip-action); }
 html body .instruction-search button:active { transform: translateY(2px); box-shadow: none; }
-html body .instruction-card-dialog-close { display: grid; place-items: center; width: 40px; height: 40px; background: var(--bs-card); color: var(--bs-deep); box-shadow: 0 3px 0 var(--bs-lip); }
+html body .instruction-card-dialog-close { display: grid; place-items: center; width: 40px; height: 40px; background: var(--bs-card); color: var(--bs-text); box-shadow: 0 3px 0 var(--bs-lip); }
 /* Действия в окне инструкции: первое — главное (оранжевое), остальные — мягкие. */
 html body .instruction-card-dialog-actions > :is(a, button) {
-  border: 0; border-radius: 999px; background: var(--bs-card); color: var(--bs-deep); font-weight: 800;
-  box-shadow: 0 3px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line); transition: transform 120ms, box-shadow 120ms;
+  border: 0; border-radius: 12px; background: var(--bs-card); color: var(--bs-text); font-weight: 800;
+  box-shadow: 0 0 0 1px var(--bs-glow), 0 3px 0 var(--bs-lip); transition: transform 120ms, box-shadow 120ms;
 }
 html body .instruction-card-dialog-actions > :is(a, button):first-child:not(:disabled) {
   background: var(--bs-action); color: var(--bs-on-action); box-shadow: 0 4px 0 var(--bs-lip-action);
@@ -427,13 +402,13 @@ html body .instruction-cover { overflow: hidden; }
 html body .instruction-cover > :is(img, .instruction-cover-placeholder) { transition: transform 300ms ease; }
 html body .instruction-card:hover .instruction-cover > :is(img, .instruction-cover-placeholder) { transform: scale(1.04); }
 html body .instruction-cover-badge {
-  position: absolute; left: 10px; bottom: 10px; z-index: 2; padding: 3px 10px; border-radius: 999px;
+  position: absolute; left: 10px; bottom: 10px; z-index: 2; padding: 3px 10px; border-radius: 12px;
   background: color-mix(in srgb, var(--bs-card) 88%, transparent); color: var(--bs-text); font-size: 11px; font-weight: 800;
 }
 html body .instruction-card { position: relative; }
 html body .instruction-card-expand {
   position: absolute; top: 10px; right: 10px; z-index: 3; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-  background: var(--bs-card); color: var(--bs-deep); box-shadow: 0 2px 0 var(--bs-lip); opacity: 0; transition: opacity 150ms;
+  background: var(--bs-card); color: var(--bs-text); box-shadow: 0 2px 0 var(--bs-lip); opacity: 0; transition: opacity 150ms;
 }
 html body .instruction-card:is(:hover, :focus-visible) .instruction-card-expand { opacity: 1; }
 html body .instruction-card-dialog-kit { display: block; margin-bottom: 4px; color: var(--bs-muted); font-size: 12px; font-weight: 800; }
@@ -442,53 +417,80 @@ html body .instruction-modal-placeholder { position: absolute; inset: 0; }
 html body .instruction-card-dialog-nav { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 2px solid var(--bs-tint); color: var(--bs-muted); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
 html body .instruction-card-dialog-nav button {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-  background: var(--bs-tint); color: var(--bs-deep); box-shadow: 0 3px 0 var(--bs-lip); transition: transform 120ms, box-shadow 120ms;
+  background: var(--bs-tint); color: var(--bs-text); box-shadow: 0 3px 0 var(--bs-lip); transition: transform 120ms, box-shadow 120ms;
 }
 html body .instruction-card-dialog-nav button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--bs-lip); }
-html body .instruction-topics span { border-radius: 999px; }
-html body .instruction-message { border-radius: 24px; box-shadow: 0 4px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line); }
+html body .instruction-topics span { border-radius: 12px; }
+html body .instruction-message { border-radius: 16px; box-shadow: 0 0 0 1px var(--bs-glow), 0 0 22px var(--bs-glow-soft), 0 6px 0 var(--bs-lip); }
 html body .instruction-card:hover { transform: translateY(-3px); }
 html body .instruction-card:active { transform: translateY(2px); }
 html body .rm-card { transition: transform 150ms, box-shadow 150ms; }
 html body .rm-card:active { transform: translateY(2px); }
 
-html body :is(.class-dialog, .instruction-card-dialog) { border-radius: 28px; animation: bs-pop .32s cubic-bezier(.34, 1.56, .64, 1); }
+html body :is(.class-dialog, .instruction-card-dialog) { border-radius: 18px; animation: bs-pop .32s cubic-bezier(.34, 1.56, .64, 1); }
 html body .class-dialog h2 {
-  display: inline-block; padding: 6px 18px; border-radius: 999px; background: var(--bs-action); color: var(--bs-on-action);
+  display: inline-block; padding: 6px 18px; border-radius: 12px; background: var(--bs-action); color: var(--bs-on-action);
   font-size: 17px; font-weight: 800; box-shadow: 0 3px 0 var(--bs-lip-action); transform: rotate(-3deg); transform-origin: left center;
   animation: bs-tag .7s ease-out .15s;
 }
 
 /* Вкладки настроек — такие же таблетки, как фильтры проектов. */
 html body .settings-sidebar nav { gap: 8px; }
-html body .settings-sidebar button { border-radius: 999px; transition: transform 120ms, box-shadow 120ms; }
+html body .settings-sidebar button { border-radius: 12px; transition: transform 120ms, box-shadow 120ms; }
 html body .settings-sidebar button[aria-current="page"] { background: var(--bs-deep); color: var(--bs-on-dark); box-shadow: 0 3px 0 var(--bs-shadow); }
 html body .settings-sidebar button[aria-current="page"] * { color: var(--bs-on-dark); }
 html body .settings-sidebar button:active { transform: translateY(2px); }
 
 /* Учительские страницы: загрузка инструкции, конструктор роадмапа, путь по рангам. */
-html body .teacher-upload-card { border: 0; border-radius: 28px; background: var(--bs-card); box-shadow: 0 5px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line); }
+html body .teacher-upload-card { border: 0; border-radius: 18px; background: var(--bs-card); box-shadow: 0 0 0 1px var(--bs-glow), 0 0 26px var(--bs-glow-soft), 0 7px 0 var(--bs-lip); }
 html body :is(.teacher-upload-field input:not([type="file"]), .teacher-upload-field select) {
-  border: 0; border-radius: 999px; background: var(--bs-card); color: var(--bs-text); box-shadow: 0 3px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line);
+  border: 0; border-radius: 12px; background: var(--bs-card); color: var(--bs-text); box-shadow: 0 0 0 1px var(--bs-glow), 0 3px 0 var(--bs-lip);
 }
-html body .teacher-upload-field input[type="file"] { border: 0; border-radius: 999px; background: var(--bs-tint); }
+html body .teacher-upload-field input[type="file"] { border: 0; border-radius: 12px; background: var(--bs-tint); }
 html body .teacher-upload-field input[type="file"]::file-selector-button {
-  margin-right: 12px; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--bs-card); color: var(--bs-deep);
+  margin-right: 12px; padding: 8px 16px; border: 0; border-radius: 12px; background: var(--bs-card); color: var(--bs-text);
   font: inherit; font-weight: 800; box-shadow: 0 3px 0 var(--bs-lip); cursor: pointer;
 }
 html body .teacher-upload-submit {
-  border: 0; border-radius: 999px; background: var(--bs-action); color: var(--bs-on-action); font-weight: 800;
+  border: 0; border-radius: 12px; background: var(--bs-action); color: var(--bs-on-action); font-weight: 800;
   box-shadow: 0 4px 0 var(--bs-lip-action); transition: transform 120ms, box-shadow 120ms;
 }
 html body .teacher-upload-submit:hover:not(:disabled) { background: var(--bs-action); transform: translateY(-2px); box-shadow: 0 6px 0 var(--bs-lip-action); }
 html body .teacher-upload-submit:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--bs-lip-action); }
-html body .rm-admin-tier { border: 0; border-radius: 24px; background: var(--bs-card); box-shadow: 0 4px 0 var(--bs-lip), inset 0 0 0 2px var(--bs-line); }
+html body .rm-admin-tier { border: 0; border-radius: 16px; background: var(--bs-card); box-shadow: 0 0 0 1px var(--bs-glow), 0 0 22px var(--bs-glow-soft), 0 6px 0 var(--bs-lip); }
 html body .rank-path-ranks > button { transition: transform 120ms, box-shadow 120ms; }
 html body .rank-path-ranks > button:active { transform: translateY(2px); }
 
 /* ───────── Мелочи: поля, подсказки, выделение ───────── */
-html body ::selection { background: #ffd45e; color: var(--bs-text); }
-html body ::placeholder { color: #a08a6e; opacity: 1; }
+html body ::selection { background: #ffd23f; color: #3d2e00; }
+html body ::placeholder { color: #6e82b3; opacity: 1; }
+
+
+html body .tlc-editor { background-color: var(--bs-bg); }
+/* Корни страниц прозрачные: сквозь них виден космос с планетой. */
+html body :is(.rm-page, .home-shell, .instruction-page, .workspace-settings, .bs-billing-page, .onboarding, .teacher-upload-page, .home-main, .tlc-page-frame, .os-content > main) {
+  background-color: transparent; background-image: none; color: var(--bs-text);
+}
+html body .tlc-os.is-app > .os-content main.bg-\[\#faf5ec\] { background-color: transparent; color: var(--bs-text); }
+
+/* ───────── HUD: общие акценты ─────────
+   Заголовки страниц — яркие, ярлычки окон — полоска «миссии», кнопки подсвечиваются. */
+html body :is(.home-new-button, .rm-btn-primary, .bs-btn-primary, .teacher-upload-submit, .instruction-next, .game-btn) {
+  background-image: linear-gradient(180deg, #ffa261, #ff8a3d);
+}
+html body :is(.home-new-button, .rm-btn-primary, .bs-btn-primary, .teacher-upload-submit, .instruction-next, .game-btn):hover:not(:disabled) {
+  box-shadow: 0 6px 0 var(--bs-lip-action), 0 0 22px rgba(255, 138, 61, .45);
+}
+html body :is(.projects-chip, .instruction-chip, .rm-kit-btn):not([aria-pressed="true"], [aria-current="page"]):hover { box-shadow: 0 0 0 1px var(--bs-sky), 0 0 14px var(--bs-glow-soft); }
+html body :is(.projects-chip[aria-pressed="true"], .instruction-chip[aria-current="page"], .settings-sidebar button[aria-current="page"]) {
+  background: var(--bs-deep); box-shadow: 0 0 0 1px var(--bs-sky), 0 0 16px var(--bs-glow-soft); color: #fff;
+}
+html body :is(.program-picker-head h2, .projects-rename h2, .class-dialog h2) {
+  font-family: var(--font-tech); text-transform: uppercase; letter-spacing: .08em; font-size: 14px; border-radius: 8px;
+}
+html body :is(.projects-card, .rm-card, .instruction-card, .bs-card, .bs-plan-card, .battle-pass-card):hover { border-color: var(--bs-sky); box-shadow: 0 0 0 1px var(--bs-sky), 0 0 28px var(--bs-glow), 0 6px 0 var(--bs-lip); }
+html body :is(.projects-card-strip, .rm-chip) { font-family: var(--font-tech); }
+html body :is(.bs-card, .bs-plan-card, .pdf-state-card, .battle-pass-card, .instruction-card, .instruction-message, .teacher-upload-card, .rm-admin-tier) { background-image: linear-gradient(160deg, rgba(79, 195, 247, .07), transparent 45%); }
 
 /* ───────── Слабые устройства ─────────
    Скрипт в layout.tsx ставит html[data-lite], если мало ядер или памяти,
@@ -500,6 +502,7 @@ html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after {
   scroll-behavior: auto !important;
 }
 html[data-lite] .tlc-os.is-app > .os-content, html[data-lite] [data-pocket-canvas] { background-image: none; }
+html[data-lite] .tlc-os.is-app::before, html[data-lite] .tlc-os.is-app::after { display: none; }
 html[data-lite] * { filter: none !important; text-shadow: none !important; }
 html[data-lite] .paper-grid { background-attachment: scroll; }
 @media (prefers-reduced-motion: reduce) {

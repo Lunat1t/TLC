@@ -1,56 +1,24 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import {
-  ChevronDown,
-  FolderOpen,
-  LogIn,
-  LogOut,
-  Map,
-  Settings,
-  Sparkles,
-  Users,
-  type LucideIcon,
-} from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
-import { useRouteWarmup } from "@/components/auth/app-startup"
 import { LessonInvite } from "@/components/class/lesson-invite"
 import { useAccountWorkspace } from "@/components/lab/account-workspace"
 import { useWorkspaceSettings } from "@/components/lab/workspace-settings"
+import { GameHud } from "@/components/hud/game-hud"
 import { signOutFromSupabase } from "@/lib/auth"
-import {
-  getExtraNavPages,
-  getRoleLabel,
-  getTopbarBrandTarget,
-  getVisibleMainNavTabs,
-  isNavPathActive,
-  isNavigableAppPath,
-  type NavIconKey,
-} from "@/lib/navigation-shell"
-import { AppLauncher } from "./app-launcher"
+import { isNavigableAppPath } from "@/lib/navigation-shell"
 import { NavigationTransitionContext } from "./navigation-transition"
 import "./navigation-shell.css"
-
-const MAIN_ICONS: Partial<Record<NavIconKey, LucideIcon>> = {
-  projects: FolderOpen,
-  map: Map,
-  "battle-pass": Sparkles,
-  settings: Settings,
-  students: Users,
-}
 
 export function StudentNavigation({ children }: { children: ReactNode }) {
   const path = usePathname()
   const router = useRouter()
   const access = useAccess()
-  const warm = useRouteWarmup()
   const workspace = useAccountWorkspace()
   const { settings } = useWorkspaceSettings()
   const [signOutBusy, setSignOutBusy] = useState(false)
-  const reduced = useReducedMotion()
 
   const lastCommittedPathRef = useRef<string | null>(null)
   const getPrevPath = useCallback(() => lastCommittedPathRef.current, [])
@@ -58,59 +26,11 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
     lastCommittedPathRef.current = path
   }, [path])
 
-  const [accountOpen, setAccountOpen] = useState(false)
-  const accountRoot = useRef<HTMLDivElement>(null)
-  const accountTrigger = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    setAccountOpen(false)
-  }, [path])
-
-  useEffect(() => {
-    if (!accountOpen) return
-    function dismiss(event: PointerEvent) {
-      if (event.target instanceof Node && !accountRoot.current?.contains(event.target)) {
-        setAccountOpen(false)
-      }
-    }
-    function escape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault()
-        setAccountOpen(false)
-        accountTrigger.current?.focus()
-      }
-    }
-    document.addEventListener("pointerdown", dismiss)
-    document.addEventListener("keydown", escape)
-    return () => {
-      document.removeEventListener("pointerdown", dismiss)
-      document.removeEventListener("keydown", escape)
-    }
-  }, [accountOpen])
-
   const preferences = path === "/settings"
   const appPage = isNavigableAppPath(path)
 
-  const visibleTabs = getVisibleMainNavTabs({ userId: access.userId, role: access.role })
-  const brandTarget = getTopbarBrandTarget({
-    userId: access.userId,
-    role: access.role,
-  })
-  const extraPages = getExtraNavPages({
-    role: access.role,
-    canPublish: access.canPublish,
-    canManageSchool: access.canManageSchool,
-    guest: !access.userId,
-  })
-
-  const nickname = access.profile?.nickname || "Аккаунт"
-  const roleLabel = getRoleLabel(access.role, access.isAdmin)
-  const avatarBg = access.profile?.avatar?.bodyColor || "#d12f20"
-  const avatarInitial = nickname.trim().slice(0, 1).toUpperCase() || "B"
-
   async function handleSignOut() {
     if (signOutBusy) return
-    setAccountOpen(false)
     setSignOutBusy(true)
     try {
       const flushed = await workspace.flush(60_000)
@@ -144,152 +64,7 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
           appPage ? " is-app" : " is-public"
         }`}
       >
-        {appPage && (
-          <header className="studio-topbar">
-            <Link
-              href={brandTarget.href}
-              className="studio-brand"
-              aria-label={brandTarget.label}
-              onPointerEnter={() => warm(brandTarget.href)}
-              onFocus={() => warm(brandTarget.href)}
-            >
-              <span className="studio-brand-mark" aria-hidden="true">
-                BS
-              </span>
-              <span className="studio-brand-text">Brick Studio</span>
-            </Link>
-
-            {visibleTabs.length > 0 || extraPages.length > 0 ? (
-              <nav className="studio-nav-center" aria-label="Разделы Brick Studio">
-                {visibleTabs.length > 0 && (
-                  <div className="studio-tabs">
-                    {visibleTabs.map((tab) => {
-                      const Icon = MAIN_ICONS[tab.iconKey] ?? Map
-                      const active = isNavPathActive(path, tab.path)
-                      return (
-                        <Link
-                          key={tab.path}
-                          href={tab.path}
-                          className="studio-tab"
-                          data-active={active ? "true" : "false"}
-                          aria-label={tab.label}
-                          title={tab.label}
-                          aria-current={active ? "page" : undefined}
-                          onPointerEnter={() => warm(tab.path)}
-                          onFocus={() => warm(tab.path)}
-                        >
-                          <Icon size={20} aria-hidden="true" />
-                          <span className="studio-tab-label">{tab.label}</span>
-                        </Link>
-                      )
-                    })}
-                  </div>
-                )}
-
-                {extraPages.length > 0 && <AppLauncher apps={extraPages} />}
-              </nav>
-            ) : (
-              <div aria-hidden="true" />
-            )}
-
-            <div ref={accountRoot} className="studio-account">
-              {access.userId ? (
-                <>
-                  <button
-                    ref={accountTrigger}
-                    type="button"
-                    className="studio-account-trigger"
-                    aria-label={`Аккаунт: ${nickname}`}
-                    aria-expanded={accountOpen}
-                    aria-controls="studio-account-menu"
-                    aria-haspopup="menu"
-                    onClick={() => setAccountOpen((value) => !value)}
-                  >
-                    <span
-                      className="studio-account-avatar"
-                      style={settings.profilePhoto ? undefined : { background: avatarBg }}
-                      aria-hidden="true"
-                    >
-                      {settings.profilePhoto ? (
-                        <img src={settings.profilePhoto} alt="" />
-                      ) : (
-                        avatarInitial
-                      )}
-                    </span>
-                    <span className="studio-account-meta">
-                      <strong>{nickname}</strong>
-                      <small>{roleLabel}</small>
-                    </span>
-                    <ChevronDown size={15} className="studio-account-chevron" aria-hidden="true" />
-                  </button>
-
-                  <AnimatePresence>
-                    {accountOpen && (
-                      <motion.div
-                        id="studio-account-menu"
-                        role="menu"
-                        aria-label="Меню аккаунта"
-                        className="studio-account-menu"
-                        initial={reduced ? { opacity: 1 } : { opacity: 0, scale: 0.97 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-                        transition={reduced ? { duration: 0 } : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        <div className="studio-account-header">
-                          <strong>{nickname}</strong>
-                          <span>{roleLabel}</span>
-                        </div>
-
-                        <Link
-                          href="/settings"
-                          role="menuitem"
-                          className="studio-account-item"
-                          aria-current={isNavPathActive(path, "/settings") ? "page" : undefined}
-                          onPointerEnter={() => warm("/settings")}
-                          onClick={() => setAccountOpen(false)}
-                        >
-                          <Settings size={17} aria-hidden="true" />
-                          <span>Настройки</span>
-                        </Link>
-
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className="studio-account-item is-danger"
-                          disabled={signOutBusy}
-                          onClick={() => void handleSignOut()}
-                        >
-                          <LogOut size={17} aria-hidden="true" />
-                          <span>{signOutBusy ? "Сохраняем…" : "Выйти"}</span>
-                        </button>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </>
-              ) : (
-                <div className="studio-guest-actions">
-                  <Link
-                    href="/register"
-                    className="studio-guest-register"
-                    onPointerEnter={() => warm("/register")}
-                    onFocus={() => warm("/register")}
-                  >
-                    Регистрация
-                  </Link>
-                  <Link
-                    href="/login"
-                    className="studio-guest-login"
-                    onPointerEnter={() => warm("/login")}
-                    onFocus={() => warm("/login")}
-                  >
-                    <LogIn size={15} aria-hidden="true" />
-                    <span>Войти</span>
-                  </Link>
-                </div>
-              )}
-            </div>
-          </header>
-        )}
+        {appPage && <GameHud onSignOut={() => void handleSignOut()} signOutBusy={signOutBusy} />}
 
         <div className="os-content">
           {appPage && !preferences ? (
