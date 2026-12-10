@@ -3,10 +3,8 @@
 import * as React from "react"
 import { Check, Lock, X } from "lucide-react"
 import type { KitRoadmapState } from "@/lib/roadmap"
-import { tokenSkills } from "@/lib/map-kits"
 import { rankXp } from "@/lib/rank-path"
 import { RankIcon } from "./rank-icon"
-import { SKILL_MARKS } from "./skill-mark"
 import "./rank-path.css"
 
 /**
@@ -93,12 +91,9 @@ export function RankPathDialog({
             role="img"
             aria-label={xp.passed ? "Ранг пройден" : `Опыт ${state.totalPoints}${xp.target === null ? "" : ` из ${xp.target}`}`}
           >
-            {xp.scale !== null && tokenSkills.map(skill => (
-              <span
-                key={skill.id}
-                style={{ width: `${(state.skillPoints[skill.id] / xp.scale!) * 100}%`, background: SKILL_MARKS[skill.id].color }}
-              />
-            ))}
+            {xp.scale !== null && (
+              <span style={{ width: `${(state.totalPoints / xp.scale) * 100}%`, background: "var(--bs-reward)" }} />
+            )}
           </div>
           {nextTier && (
             <button
@@ -111,6 +106,12 @@ export function RankPathDialog({
               <span>Дальше <strong>{nextTier.rankName}</strong></span>
             </button>
           )}
+          <p className="rank-path-skills">
+            Опыт даёт то, что ты делаешь с роботами:{" "}
+            {state.skillLevels.map((skill, i) => (
+              <React.Fragment key={skill.id}>{i > 0 && " · "}{skill.label} <strong>{skill.points}</strong></React.Fragment>
+            ))}
+          </p>
           <p className="rank-path-xp" aria-hidden="true">
             {xp.passed ? "" : <><strong>{state.totalPoints}</strong>{xp.target !== null && ` / ${xp.target}`} опыта</>}
           </p>

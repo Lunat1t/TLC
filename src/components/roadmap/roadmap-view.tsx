@@ -5,8 +5,6 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   Check,
-  Code2,
-  Cog,
   Lock,
   SlidersHorizontal,
   Star,
@@ -30,7 +28,7 @@ import { parseRoadmapStatePayload, type RoadmapStatePayload } from "@/lib/roadma
 import { rankNames } from "@/lib/student-level"
 import { RankIcon } from "./rank-icon"
 import { RankPathDialog } from "./rank-path"
-import { SKILL_MARKS, SkillMark } from "./skill-mark"
+import { SkillMark } from "./skill-mark"
 import { InstructionCardFace } from "@/components/instructions/instruction-card-face"
 import { cardCode } from "@/lib/instructions/card-cover"
 import { createClient } from "@/utils/supabase/client"
@@ -303,37 +301,15 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
                   : `Опыт: ${state.totalPoints}`
               }
             >
-              {tokenSkills.map((skill) => (
-                <span
-                  key={skill.id}
-                  className="rm-meter-seg"
-                  style={{
-                    width: `${(state.skillPoints[skill.id] / meterScale) * 100}%`,
-                    background: SKILL_MARKS[skill.id].color,
-                  }}
-                />
-              ))}
+              <span
+                className="rm-meter-seg"
+                style={{ width: `${(state.totalPoints / meterScale) * 100}%`, background: "var(--bs-reward)" }}
+              />
             </div>
 
             <span className="rm-rank-score" aria-hidden="true">
               {state.totalPoints}{state.nextThreshold !== null && ` / ${state.nextThreshold}`} опыта
             </span>
-
-            <div className="rm-skills-row">
-              {state.skillLevels.map((skill) => (
-                <button
-                  key={skill.id}
-                  type="button"
-                  className="rm-skill-count"
-                  title={`${skill.label}: уровень ${skill.level}`}
-                  aria-label={`${skill.label}: уровень ${skill.level}, очков ${skill.points}`}
-                  onClick={() => ranksDialog.current?.showModal()}
-                >
-                  <SkillMark id={skill.id} size={18} />
-                  {skill.points}
-                </button>
-              ))}
-            </div>
           </section>
         </div>
       </header>
@@ -391,7 +367,7 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
                           role="img"
                           aria-label={
                             tier.pointsNeeded !== null
-                              ? `Закрыт, нужно очков: ${tier.threshold}, осталось ${tier.pointsNeeded}`
+                              ? `Закрыт, нужно опыта: ${tier.threshold}, осталось ${tier.pointsNeeded}`
                               : "Закрыт, заполните предыдущий ярус"
                           }
                         >
@@ -408,6 +384,7 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
                         const selected = selectedCardId === card.id
                         const locked = tierLocked
                         const code = cardCode({ title: card.title, slug: card.instructionSlug ?? "" })
+                        const cardXp = card.mechanicsPoints + card.logicPoints + card.creativityPoints
                         return (
                           <button
                             key={card.id}
@@ -433,36 +410,17 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
                               meta={
                                 <>
                                   <strong>{code ? "№ " + code : ""}</strong>
-                                  <span className="rm-card-chips">
-                                    {tokenSkills.map((skill) => {
-                                      const pts =
-                                        skill.id === "mechanics"
-                                          ? card.mechanicsPoints
-                                          : skill.id === "logic"
-                                            ? card.logicPoints
-                                            : card.creativityPoints
-                                      if (pts <= 0) return null
-                                      const done =
-                                        skill.id === "mechanics"
-                                          ? cardProgress?.mechanicsDone
-                                          : skill.id === "logic"
-                                            ? cardProgress?.logicDone
-                                            : cardProgress?.creativityDone
-                                      return (
-                                        <span
-                                          key={skill.id}
-                                          className={`rm-chip${done ? " is-done" : ""}`}
-                                          role="img"
-                                          aria-label={`${skill.label}: ${pts}${done ? ", зачтено" : ""}`}
-                                          title={skill.label}
-                                        >
-                                          <SkillMark id={skill.id} />
-                                          {pts}
-                                          {done && <Check size={12} aria-hidden="true" />}
-                                        </span>
-                                      )
-                                    })}
-                                  </span>
+                                  {cardXp > 0 && (
+                                    <span
+                                      className={`rm-chip${completed ? " is-done" : ""}`}
+                                      role="img"
+                                      aria-label={`Опыт: ${cardXp}${completed ? ", зачтено" : ""}`}
+                                    >
+                                      <Star size={14} strokeWidth={2.5} style={{ color: "var(--bs-reward)" }} aria-hidden="true" />
+                                      {cardXp}
+                                      {completed && <Check size={12} aria-hidden="true" />}
+                                    </span>
+                                  )}
                                 </>
                               }
                             />
@@ -519,7 +477,7 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
 
                 <div>
                   <strong style={{ display: "block", fontSize: 12, marginBottom: 8 }}>
-                    Награды карточки (подтверждает учитель):
+                    Шаги робота. За каждый учитель даёт опыт:
                   </strong>
                   <ul className="rm-steps-list">
                     {tokenSkills.map((skill) => {
@@ -539,17 +497,18 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
                             : p?.creativityDone
                       const stepTitle =
                         skill.id === "mechanics"
-                          ? "Сборка (Механика)"
+                          ? "Собрать робота"
                           : skill.id === "logic"
-                            ? "Код (Логика)"
-                            : "Доработка (Творчество)"
+                            ? "Запрограммировать"
+                            : "Придумать своё"
                       return (
                         <li key={skill.id} className={`rm-step-row${done ? " is-done" : ""}`}>
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                             <SkillMark id={skill.id} />
                             {stepTitle}
+                            <small style={{ opacity: 0.7 }}>· {skill.label}</small>
                           </span>
-                          <span>{done ? `Зачтено (+${pts})` : `+${pts} очк.`}</span>
+                          <span>{done ? `Зачтено +${pts}` : `+${pts} опыта`}</span>
                         </li>
                       )
                     })}
@@ -560,7 +519,7 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
                   <div className="rm-banner" style={{ marginTop: 0 }}>
                     Инструкция откроется на ранге <strong>{selectedEntry.tier.rankName}</strong>
                     {selectedEntry.tier.pointsNeeded !== null
-                      ? ` (осталось ${selectedEntry.tier.pointsNeeded} очк.)`
+                      ? ` (осталось ${selectedEntry.tier.pointsNeeded} опыта)`
                       : " (сначала заполните и пройдите предыдущие ярусы)."}
                   </div>
                 ) : selectedEntry.card.instructionSlug ? (
