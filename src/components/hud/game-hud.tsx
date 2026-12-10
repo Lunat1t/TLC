@@ -106,7 +106,7 @@ export function GameHud(): ReactNode {
               aria-current={isNavPathActive(path, item.path) ? "page" : undefined}
               onPointerEnter={() => warm(item.path)}
             >
-              <Icon size={28} aria-hidden="true" />
+              <Icon size={36} aria-hidden="true" />
               <span>{SHORT_LABELS[item.path] ?? item.label}</span>
             </Link>
           )
@@ -119,7 +119,7 @@ export function GameHud(): ReactNode {
     return (
       <div className="hud hud-nav-only" aria-label="Навигация">
         <button type="button" className="hud-icon hud-back" aria-label="Назад" title="Назад" onClick={goBack}>
-          <ArrowLeft size={28} aria-hidden="true" />
+          <ArrowLeft size={30} aria-hidden="true" />
         </button>
         <Link
           href={home}
@@ -128,7 +128,7 @@ export function GameHud(): ReactNode {
           title="Домой"
           onPointerEnter={() => warm(home)}
         >
-          <Home size={28} aria-hidden="true" />
+          <Home size={30} aria-hidden="true" />
         </Link>
       </div>
     )
@@ -201,7 +201,7 @@ export function GameHud(): ReactNode {
             aria-current={settingsActive ? "page" : undefined}
             onPointerEnter={() => warm("/settings")}
           >
-            <Settings size={28} aria-hidden="true" />
+            <Settings size={32} aria-hidden="true" />
           </Link>
         ) : (
           <span aria-hidden="true" />

@@ -12,41 +12,49 @@
 .hud-right { right: max(16px, env(safe-area-inset-right)); align-items: flex-end; }
 
 /* Место под кнопки: содержимое не прячется за ними. */
-html body .tlc-os.is-app:has(.hud-full) > .os-content { padding: 104px 136px 120px; }
+html body .tlc-os.is-app:has(.hud-full) > .os-content { padding: 96px 116px 120px; }
 html body .tlc-os.is-app:has(.hud-nav-only) > .os-content { padding: 88px 24px 24px; }
 
 .hud :is(a, button):focus-visible { outline: 2px solid var(--bs-deep); outline-offset: 2px; }
 
 /* Кнопки: один цвет */
-html body :is(.hud-round, .hud-rank, .hud-tile, .hud-icon, .hud-btn-main) {
-  border: 0; border-radius: 8px; background: var(--bs-deep); color: #fff; box-shadow: none;
+html body :is(.hud-rank, .hud-btn-main) {
+  border: 0; border-radius: 6px; background: var(--bs-deep); color: #fff; box-shadow: none;
   transition: filter 150ms ease-out, transform 100ms ease-out;
 }
-html body :is(.hud-round, .hud-rank, .hud-tile, .hud-icon, .hud-btn-main):hover { filter: brightness(1.15); }
-html body :is(.hud-round, .hud-rank, .hud-tile, .hud-icon, .hud-btn-main):active { transform: scale(.97); }
-html body :is(.hud-round, .hud-tile)[aria-current="page"] { box-shadow: inset 0 0 0 2px #fff; }
+/* Значковые кнопки: белая плитка с рамкой и нижней гранью, индиго-значок крупнее подписи */
+html body :is(.hud-round, .hud-tile, .hud-icon) {
+  border: 2px solid var(--bs-lip); border-radius: 6px; background: var(--bs-card); color: var(--bs-deep);
+  box-shadow: 0 2px 0 var(--bs-lip);
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+}
+html body :is(.hud-round, .hud-tile, .hud-icon):hover { background: #eef0ff; }
+html body :is(.hud-round, .hud-tile, .hud-icon):active { transform: translateY(2px); box-shadow: 0 0 0 var(--bs-lip); }
+html body :is(.hud-rank, .hud-btn-main):hover { filter: brightness(1.15); }
+html body :is(.hud-rank, .hud-btn-main):active { transform: scale(.97); }
+html body :is(.hud-round, .hud-tile)[aria-current="page"] { background: var(--bs-deep); color: #fff; }
 
 /* Только «назад» и «домой» */
-.hud-nav-only .hud-icon { position: absolute; top: max(16px, env(safe-area-inset-top)); display: grid; place-items: center; width: 64px; height: 64px; }
+.hud-nav-only .hud-icon { position: absolute; top: max(16px, env(safe-area-inset-top)); display: grid; place-items: center; width: 56px; height: 56px; }
 .hud-back { left: max(16px, env(safe-area-inset-left)); }
 .hud-home { right: max(16px, env(safe-area-inset-right)); }
 
 /* Профиль: сведения, не кнопка */
-html body .hud-profile { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 8px 20px 8px 8px; border: 1px solid var(--bs-glow); border-radius: 8px; background: var(--bs-card); color: var(--bs-text); box-shadow: 0 2px 0 var(--bs-lip); }
-html body .hud-avatar { display: grid; place-items: center; flex: none; width: 56px; height: 56px; overflow: hidden; border-radius: 8px; color: #2a1100; font-size: 22px; font-weight: 600; }
+html body .hud-profile { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 8px 20px 8px 8px; border: 1px solid var(--bs-glow); border-radius: 6px; background: var(--bs-card); color: var(--bs-text); box-shadow: 0 1px 0 var(--bs-lip); }
+html body .hud-avatar { display: grid; place-items: center; flex: none; width: 56px; height: 56px; overflow: hidden; border-radius: 6px; color: #2a1100; font-size: 22px; font-weight: 600; }
 html body .hud-avatar img { width: 100%; height: 100%; object-fit: cover; }
 html body .hud-profile-meta { display: grid; min-width: 0; line-height: 1.25; }
 html body .hud-profile-meta strong { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 600; }
 html body .hud-profile-meta small { color: var(--bs-muted); font-size: 13px; }
 
 /* Настройки */
-html body .hud-round { display: grid; place-items: center; width: 72px; height: 72px; }
+html body .hud-round { display: grid; place-items: center; width: 60px; height: 60px; }
 
 /* Кнопки разделов: значок над короткой подписью, промежутки равные */
 html body .hud-side { display: flex; flex-direction: column; justify-content: center; gap: 16px; margin-block: auto; }
 html body .hud-tile {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  width: 104px; min-height: 80px; padding: 8px 4px; font-size: 14px; font-weight: 600; line-height: 1.1; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  width: 84px; min-height: 72px; padding: 6px 4px; font-size: 12px; font-weight: 600; line-height: 1.1; text-align: center;
 }
 html body .hud-tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -60,7 +68,7 @@ html body .hud-bar i { display: block; height: 100%; min-width: 4px; background:
 
 /* Обычные кнопки (вход гостя, «Начать урок») */
 html body .hud-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 22px; font-size: 16px; font-weight: 600; }
-html body .hud-btn-soft { background: var(--bs-deep); color: #fff; border-radius: 8px; transition: filter 150ms ease-out; }
+html body .hud-btn-soft { background: var(--bs-deep); color: #fff; border-radius: 6px; transition: filter 150ms ease-out; }
 html body .hud-btn-soft:hover { filter: brightness(1.15); }
 html body .hud-guest { display: flex; gap: 8px; }
 html body .hud-go { min-height: 80px; padding: 0 36px; gap: 14px; font-size: 22px; }
@@ -72,14 +80,14 @@ html body .hud-go { min-height: 80px; padding: 0 36px; gap: 14px; font-size: 22p
   .hud-col { top: max(12px, env(safe-area-inset-top)); bottom: max(12px, env(safe-area-inset-bottom)); gap: 8px; }
   .hud-left { left: max(12px, env(safe-area-inset-left)); }
   .hud-right { right: max(12px, env(safe-area-inset-right)); }
-  .hud-nav-only .hud-icon { top: max(12px, env(safe-area-inset-top)); width: 56px; height: 56px; }
+  .hud-nav-only .hud-icon { top: max(12px, env(safe-area-inset-top)); width: 48px; height: 48px; }
   .hud-back { left: max(12px, env(safe-area-inset-left)); }
   .hud-home { right: max(12px, env(safe-area-inset-right)); }
   html body .hud-profile { min-height: 56px; padding: 4px; }
   html body .hud-profile-meta { display: none; }
   html body .hud-avatar { width: 48px; height: 48px; }
-  html body .hud-round { width: 56px; height: 56px; }
-  html body .hud-tile { width: 92px; min-height: 56px; gap: 3px; font-size: 13px; }
+  html body .hud-round { width: 48px; height: 48px; }
+  html body .hud-tile { width: 72px; min-height: 60px; gap: 2px; font-size: 11px; }
   html body .hud-side { gap: 8px; }
   html body .hud-rank { width: 188px; gap: 10px; padding: 6px 12px 6px 8px; }
   html body .hud-rank-body small { display: none; }
