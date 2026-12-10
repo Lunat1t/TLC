@@ -1,10 +1,10 @@
 export function isApplicationPath(path: string) {
-  return ["/map", "/battle-pass", "/dashboard", "/instructions", "/editor", "/teacher", "/admin", "/link-student", "/billing", "/join"]
+  return ["/home", "/map", "/battle-pass", "/dashboard", "/instructions", "/editor", "/teacher", "/admin", "/link-student", "/billing", "/join"]
     .some(base => path === base || path.startsWith(`${base}/`))
 }
 
 export function isGuestWorkspacePath(path: string) {
-  return ["/dashboard", "/editor", "/billing", "/join"]
+  return ["/dashboard", "/home", "/editor", "/billing", "/join"]
     .some(base => path === base || path.startsWith(`${base}/`))
 }
 

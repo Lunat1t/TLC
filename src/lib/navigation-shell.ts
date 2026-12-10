@@ -25,6 +25,7 @@ export const TEACHER_NAV_TABS: readonly NavItem[] = [
 ]
 
 const TRANSITION_ROUTE_ORDER: readonly string[] = [
+  "/home",
   "/map",
   "/projects",
   "/battle-pass",
@@ -40,6 +41,7 @@ const TRANSITION_ROUTE_ORDER: readonly string[] = [
 ]
 
 const APP_PAGE_PREFIXES: readonly string[] = [
+  "/home",
   "/projects",
   "/map",
   "/battle-pass",
@@ -133,12 +135,7 @@ export function getTopbarBrandTarget(access: {
   if (access.role === "parent" || (access.userId && !access.role)) {
     return { href: "/settings", label: "Brick Studio — Настройки" }
   }
-  if (access.userId && access.role === "teacher") {
-    return { href: "/teacher/students", label: "Brick Studio — Ученики" }
-  }
-  return access.userId
-    ? { href: "/map", label: "Brick Studio — Роадмап" }
-    : { href: "/projects", label: "Brick Studio — Проекты" }
+  return { href: "/home", label: "Brick Studio — Главная" }
 }
 
 export function getRoleLabel(role: string | null, isAdmin: boolean): string {
