@@ -123,6 +123,8 @@ html body .rank-path-ranks > button[aria-pressed="true"] { border-color: var(--b
 
 .rank-path-progress > span { height: 100%; }
 .rank-path-road > .rank-path-gate { grid-column: 2; grid-row: 2; }
+.rank-path-skills { grid-column: 1; margin: 6px 0 0; text-align: center; font-size: 14px; color: var(--bs-muted); }
+.rank-path-skills strong { color: var(--bs-text); }
 .rank-path-xp { grid-column: 1; min-height: 40px; margin: 6px 0 0; text-align: center; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .rank-path-xp strong { font-family: var(--font-display); font-size: 28px; }
 
