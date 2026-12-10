@@ -1,7 +1,6 @@
-/** Главная вместо прежнего рабочего стола: роадмап ученика, ученики преподавателя; гостю закрыто, поэтому проекты. */
-export function homePath(userId: string | null | undefined, role?: string | null) {
-  if (userId && role === "teacher") return "/teacher/students"
-  return userId ? "/map" : "/projects"
+/** Главный экран для ученика, преподавателя и гостя; родителя middleware отправляет в настройки раньше. */
+export function homePath(_userId?: string | null, _role?: string | null) {
+  return "/home"
 }
 
 export function afterLoginPath(value: string | null) {
@@ -11,6 +10,7 @@ export function afterLoginPath(value: string | null) {
   if (path.origin !== "https://studio.invalid") return "/dashboard"
   if (
     [
+      "/home",
       "/map",
       "/dashboard",
       "/editor",
@@ -51,7 +51,7 @@ export function classifyMiddlewareRoute(path: string, search = ""): MiddlewareRo
   const teacherSchoolPage = path === "/teacher/school" || path.startsWith("/teacher/school/")
   const teacherStudentsPage = path === "/teacher/students" || path.startsWith("/teacher/students/")
   const guestWorkspacePage =
-    path === "/dashboard" || path === "/editor" || path === "/billing" || path === "/join"
+    path === "/dashboard" || path === "/home" || path === "/editor" || path === "/billing" || path === "/join"
   const authRequiredPage =
     path === "/map" ||
     uploadPage ||

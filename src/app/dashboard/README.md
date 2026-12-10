@@ -6,7 +6,7 @@
 
 ## Interface
 
-- `/dashboard` перенаправляет вошедшего на `/map`, гостя на `/projects`. Выбор делает `homePath` в [auth-destination.ts](../../lib/auth-destination.ts).
+- `/dashboard` перенаправляет на `/home`. Выбор делает `homePath` в [auth-destination.ts](../../lib/auth-destination.ts).
 
 ## Invariants
 

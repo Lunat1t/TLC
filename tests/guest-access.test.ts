@@ -32,13 +32,12 @@ test("middleware gate allows anonymous visitors on /dashboard and /editor withou
   assert.equal(getAnonymousRedirect("/join", "?code=AB12"), null)
 })
 
-test("прежний адрес рабочего стола ведёт на роадмап, а гостя в проекты", () => {
-  assert.equal(homePath("user-1"), "/map")
-  assert.equal(homePath("user-1", "student"), "/map")
-  assert.equal(homePath("user-1", "teacher"), "/teacher/students")
-  assert.equal(homePath(null, "teacher"), "/projects")
-  assert.equal(homePath(null), "/projects")
-  assert.equal(homePath(undefined), "/projects")
+test("прежний адрес рабочего стола ведёт на главный экран", () => {
+  assert.equal(homePath("user-1"), "/home")
+  assert.equal(homePath("user-1", "student"), "/home")
+  assert.equal(homePath("user-1", "teacher"), "/home")
+  assert.equal(homePath(null), "/home")
+  assert.equal(getAnonymousRedirect("/home"), null)
 })
 
 test("middleware gate still redirects anonymous visitors on protected routes to /login", () => {

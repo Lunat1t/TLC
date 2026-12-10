@@ -24,6 +24,7 @@ test('main top bar tabs match agreed routes and labels without battle-pass', () 
 
 test('top bar visibility covers app pages and excludes editor/auth/public', () => {
   for (const path of [
+    '/home',
     '/projects',
     '/map',
     '/battle-pass',
@@ -128,9 +129,9 @@ test('topbar filters workspace tabs and brand target for guest, parent, and stud
     []
   )
 
-  assert.equal(getTopbarBrandTarget({ userId: 'u1', role: 'student' }).href, '/map')
-  assert.equal(getTopbarBrandTarget({ userId: 'u2', role: 'teacher' }).href, '/teacher/students')
+  assert.equal(getTopbarBrandTarget({ userId: 'u1', role: 'student' }).href, '/home')
+  assert.equal(getTopbarBrandTarget({ userId: 'u2', role: 'teacher' }).href, '/home')
   assert.equal(getTopbarBrandTarget({ userId: 'u3', role: 'parent' }).href, '/settings')
   assert.equal(getTopbarBrandTarget({ userId: 'u4', role: null }).href, '/settings')
-  assert.equal(getTopbarBrandTarget({ userId: null, role: null }).href, '/projects')
+  assert.equal(getTopbarBrandTarget({ userId: null, role: null }).href, '/home')
 })
