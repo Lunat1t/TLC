@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
@@ -13,6 +13,7 @@ import {
   KeyRound,
   LogIn,
   Map,
+  Menu,
   Play,
   Settings,
   Sparkles,
@@ -51,6 +52,7 @@ const SHORT_LABELS: Record<string, string> = {
   "/billing": "Тарифы",
   "/teacher/school": "Школа",
   "/teacher/students": "Ученики",
+  "/settings": "Настройки",
 }
 
 /** Куда ведёт «Начать урок»: учитель собирает группу, ученик выбирает робота. */
@@ -77,13 +79,35 @@ export function GameHud(): ReactNode {
     canManageSchool: access.canManageSchool,
     guest: !access.userId,
   })
+  // «Инструкции» остаются плиткой, остальные разделы уходят в меню.
+  const tiles = extras.filter((item) => item.path === "/instructions")
+  const menuItems: { path: string; label: string; iconKey: NavIconKey }[] = [
+    { path: "/settings", label: "Настройки", iconKey: "settings" },
+    ...extras.filter((item) => item.path !== "/instructions"),
+  ]
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!menuOpen) return
+    const close = (e: PointerEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent) {
+        if (e.key === "Escape") setMenuOpen(false)
+      } else if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false)
+    }
+    document.addEventListener("pointerdown", close)
+    document.addEventListener("keydown", close)
+    return () => {
+      document.removeEventListener("pointerdown", close)
+      document.removeEventListener("keydown", close)
+    }
+  }, [menuOpen])
+  useEffect(() => setMenuOpen(false), [path])
   const lesson = access.userId ? lessonTarget(access.role) : null
 
   const nickname = access.profile?.nickname || "Аккаунт"
   const roleLabel = getRoleLabel(access.role, access.isAdmin)
   const avatarBg = access.profile?.avatar?.bodyColor || "#ff8a3d"
   const avatarInitial = nickname.trim().slice(0, 1).toUpperCase() || "B"
-  const settingsActive = isNavPathActive(path, "/settings")
 
   function goBack() {
     if (window.history.length > 1) router.back()
@@ -196,22 +220,46 @@ export function GameHud(): ReactNode {
 
       <div className="hud-col hud-right">
         {access.userId ? (
-          <Link
-            href="/settings"
-            className="hud-round"
-            aria-label="Настройки"
-            title="Настройки"
-            aria-current={settingsActive ? "page" : undefined}
-            onPointerEnter={() => warm("/settings")}
-          >
-            <Settings size={32} aria-hidden="true" />
-            <span>Настройки</span>
-          </Link>
+          <div className="hud-menu" ref={menuRef}>
+            <button
+              type="button"
+              className="hud-round"
+              aria-label="Меню"
+              title="Меню"
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <Menu size={32} aria-hidden="true" />
+              <span>Меню</span>
+            </button>
+            {menuOpen && (
+              <div className="hud-menu-list" role="menu" aria-label="Меню">
+                {menuItems.map((item) => {
+                  const Icon = ICONS[item.iconKey] ?? GraduationCap
+                  return (
+                    <Link
+                      key={item.path}
+                      href={item.path}
+                      role="menuitem"
+                      className="hud-menu-item"
+                      data-icon={item.iconKey}
+                      aria-current={isNavPathActive(path, item.path) ? "page" : undefined}
+                      onPointerEnter={() => warm(item.path)}
+                    >
+                      <Icon size={22} aria-hidden="true" />
+                      <span>{SHORT_LABELS[item.path] ?? item.label}</span>
+                    </Link>
+                  )
+                })}
+              </div>
+            )}
+          </div>
         ) : (
           <span aria-hidden="true" />
         )}
 
-        {renderTiles(extras)}
+        {renderTiles(tiles)}
 
         {lesson ? (
           <Link href={lesson.href} className="hud-btn hud-btn-main hud-go" onPointerEnter={() => warm(lesson.href)}>
