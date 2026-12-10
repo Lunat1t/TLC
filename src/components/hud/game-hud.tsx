@@ -121,6 +121,7 @@ export function GameHud(): ReactNode {
       <div className="hud hud-nav-only" aria-label="Навигация">
         <button type="button" className="hud-icon hud-back" aria-label="Назад" title="Назад" onClick={goBack}>
           <ArrowLeft size={30} aria-hidden="true" />
+          <span>Назад</span>
         </button>
         <Link
           href={home}
@@ -130,6 +131,7 @@ export function GameHud(): ReactNode {
           onPointerEnter={() => warm(home)}
         >
           <Home size={30} aria-hidden="true" />
+          <span>Домой</span>
         </Link>
       </div>
     )
@@ -203,6 +205,7 @@ export function GameHud(): ReactNode {
             onPointerEnter={() => warm("/settings")}
           >
             <Settings size={32} aria-hidden="true" />
+            <span>Настройки</span>
           </Link>
         ) : (
           <span aria-hidden="true" />
