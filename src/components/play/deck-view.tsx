@@ -12,6 +12,23 @@ import { parseRoadmapStatePayload, type RoadmapStatePayload } from "@/lib/roadma
 import { createClient } from "@/utils/supabase/client"
 import "./play.css"
 
+type DeckError = "subscription" | "denied" | "failed"
+
+const DECK_ERROR_TEXT: Record<DeckError, string> = {
+  subscription: "Колода открывается по подписке школы или тарифу.",
+  denied: "Колода открывается ученикам, которые прошли знакомство. Учитель смотрит учеников на странице «Ученики».",
+  failed: "Не удалось загрузить колоду.",
+}
+
+/** База отказывает по двум причинам (нет подписки, нет доступа к роадмапу); всё остальное считаем сбоем и даём повторить. */
+function deckError(cause: unknown): DeckError {
+  const message = String((cause as { message?: unknown })?.message ?? "").toLowerCase()
+  if (message.includes("subscription_required")) return "subscription"
+  if (message.includes("roadmap access denied")) return "denied"
+  console.error("Колода не загрузилась", cause)
+  return "failed"
+}
+
 /** «Начать урок» ученика: колода роботов, открытых его рангом. Выбери карту и собирай по инструкции, учитель увидит ход сборки. */
 export function DeckView() {
   const { userId, ready, canAccessLearning } = useAccess()
@@ -19,7 +36,7 @@ export function DeckView() {
   const [kit, setKit] = useState<RoadmapKitId>("spike")
   const [payload, setPayload] = useState<RoadmapStatePayload | null>(null)
   const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<DeckError | null>(null)
 
   useEffect(() => {
     const sync = () => setMode(readPlayMode(window.localStorage))
@@ -40,13 +57,13 @@ export function DeckView() {
 
   const load = useCallback(async () => {
     setLoading(true)
-    setFailed(false)
+    setFailed(null)
     try {
       const { data, error } = await createClient().rpc("tlc_roadmap_state")
       if (error) throw error
       setPayload(parseRoadmapStatePayload(data))
-    } catch {
-      setFailed(true)
+    } catch (cause) {
+      setFailed(deckError(cause))
     } finally {
       setLoading(false)
     }
@@ -79,8 +96,8 @@ export function DeckView() {
         <p className="deck-note" role="status">Тасуем колоду…</p>
       ) : failed ? (
         <div className="deck-note" role="alert">
-          <p>Не удалось загрузить колоду.</p>
-          <button type="button" className="deck-kit" onClick={() => void load()}>Повторить</button>
+          <p>{DECK_ERROR_TEXT[failed]}</p>
+          {failed === "failed" && <button type="button" className="deck-kit" onClick={() => void load()}>Повторить</button>}
         </div>
       ) : !canAccessLearning ? (
         <p className="deck-note">Колода открывается по подписке школы или тарифу.</p>
