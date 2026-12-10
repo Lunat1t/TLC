@@ -12,6 +12,7 @@ export function afterLoginPath(value: string | null) {
     [
       "/home",
       "/map",
+      "/play",
       "/dashboard",
       "/editor",
       "/instructions",
@@ -54,6 +55,7 @@ export function classifyMiddlewareRoute(path: string, search = ""): MiddlewareRo
     path === "/dashboard" || path === "/home" || path === "/editor" || path === "/billing" || path === "/join"
   const authRequiredPage =
     path === "/map" ||
+    path === "/play" ||
     uploadPage ||
     teacherRoadmapPage ||
     teacherSchoolPage ||

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, type CSSProperties, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
 import { useAccess } from "@/components/auth/access-provider"
-import { LessonInvite } from "@/components/class/lesson-invite"
+import { PresenceHeartbeat } from "@/components/play/presence-heartbeat"
 import { useWorkspaceSettings } from "@/components/lab/workspace-settings"
 import { GameHud } from "@/components/hud/game-hud"
 import { isNavigableAppPath } from "@/lib/navigation-shell"
@@ -50,7 +50,7 @@ export function StudentNavigation({ children }: { children: ReactNode }) {
           ) : (
             children
           )}
-          {appPage && access.role === "student" && <LessonInvite />}
+          {access.role === "student" && <PresenceHeartbeat />}
         </div>
       </div>
     </NavigationTransitionContext.Provider>

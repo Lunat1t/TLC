@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type TouchEvent } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent } from "react"
 import Link from "next/link"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 import {
@@ -14,8 +14,8 @@ import {
   RotateCw,
 } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
-import { useStudentClass } from "@/components/class/use-student-class"
-import { markBuilt, pickRobot, reportPage } from "@/lib/class-session"
+import { markBuilt, reportActivity, type ClassRpcClient } from "@/lib/presence"
+import { createClient } from "@/utils/supabase/client"
 import { useWorkspaceSettings } from "@/components/lab/workspace-settings"
 import type { Kit } from "@/lib/instructions/types"
 import {
@@ -494,29 +494,31 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
       : 100
     : 0
 
-  // Урок в классе: пока ученик в уроке, выбранный робот и страница уходят преподавателю.
-  const { client: classClient, lesson: classLesson } = useStudentClass()
-  const lessonId = classLesson?.joined ? classLesson.sessionId : null
+  // Ход сборки школьного ученика: выбранный робот и страница уходят преподавателю, пока ученик в аккаунте.
+  // Пока база не приняла первый отчёт (не школьный ученик или миграции нет), «Собрал робота» не показывается.
+  const { role: accessRole } = useAccess()
+  const presenceClient = useMemo(() => createClient() as unknown as ClassRpcClient, [])
+  const tracking = accessRole === "student" && Boolean(instructionId)
+  const [presenceOk, setPresenceOk] = useState(false)
   const [builtMarked, setBuiltMarked] = useState(false)
   const [builtError, setBuiltError] = useState(false)
   const numPages = pdf?.numPages ?? 0
   useEffect(() => {
-    if (!lessonId || !instructionId) return
     setBuiltMarked(false)
-    void pickRobot(classClient, lessonId, instructionId).catch(() => {})
-  }, [classClient, lessonId, instructionId])
+  }, [instructionId])
   useEffect(() => {
-    if (!lessonId || !instructionId || numPages < 1) return
-    // Небольшая задержка: быстрое листание не засыпает базу запросами и робот успевает выбраться.
-    const timer = window.setTimeout(() => void reportPage(classClient, lessonId, page, numPages).catch(() => {}), 1500)
+    if (!tracking || !instructionId || numPages < 1) return
+    // Небольшая задержка: быстрое листание не засыпает базу запросами.
+    const timer = window.setTimeout(() => {
+      reportActivity(presenceClient, instructionId, page, numPages).then(() => setPresenceOk(true), () => {})
+    }, 1500)
     return () => window.clearTimeout(timer)
-  }, [classClient, lessonId, instructionId, page, numPages])
+  }, [presenceClient, tracking, instructionId, page, numPages])
 
   async function handleBuilt() {
-    if (!lessonId) return
     setBuiltError(false)
     try {
-      await markBuilt(classClient, lessonId)
+      await markBuilt(presenceClient)
       setBuiltMarked(true)
     } catch {
       setBuiltError(true)
@@ -676,7 +678,7 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
         />
       </div>
 
-      {isFinalPage && lessonId && instructionId && (
+      {isFinalPage && tracking && presenceOk && (
         <div className="pdf-finish-bar" role="region" aria-label="Сборка закончена">
           <span className="pdf-finish-text">
             {builtMarked ? "Учитель увидел. Подождите, он поставит очки." : builtError ? "Не получилось отметить. Нажмите ещё раз." : "Робот собран?"}

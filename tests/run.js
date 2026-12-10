@@ -42,7 +42,8 @@ import './remove-pin-login.test.ts';
 import './pdf-range-stream.test.ts';
 import './editor-canvas-block.test.ts';
 import './native-bluetooth.test.ts';
-import './class-session.test.ts';
+import './presence.test.ts';
+import './play-mode.test.ts';
 import './catalog-view.test.ts';
 import './workspace-sync.test.ts';
 

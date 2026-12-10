@@ -1,6 +1,6 @@
 import { mapRpcProgress, mapRpcSavedRanks } from "./roadmap-client.ts"
 import type { RoadmapCardProgress, RoadmapKitId } from "./roadmap.ts"
-import type { ClassRpcClient } from "./class-session.ts"
+import type { ClassRpcClient } from "./presence.ts"
 
 export interface StudentRecord {
   progress: Record<string, RoadmapCardProgress>

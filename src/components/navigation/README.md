@@ -6,7 +6,7 @@
 
 ## Interface
 
-- `StudentNavigation` принимает содержимое страницы через `children`. Оболочка читает текущий маршрут, состояние доступа и настройки рабочего места, показывает HUD и `LessonInvite` ученику. [student-navigation.tsx](./student-navigation.tsx)
+- `StudentNavigation` принимает содержимое страницы через `children`. Оболочка читает текущий маршрут, состояние доступа и настройки рабочего места, показывает HUD и невидимый `PresenceHeartbeat` ученику. [student-navigation.tsx](./student-navigation.tsx)
 - Раскладка страниц (корень, область содержимого, окна настроек) — [navigation-shell.css](./navigation-shell.css); цвета и форма — [theme.css](../../app/theme.css).
 
 ## Invariants

@@ -28,7 +28,7 @@ Defines the Next.js pages and route handlers for the public site, robot workspac
 ## Invariants
 
 - The root provider order places `AccountWorkspaceProvider` inside `AccessProvider`, with `AppStartup` around navigation. `layout.tsx:RootLayout`
-- `middleware` bypasses API routes, `/`, `/display-camera`, `/auth/callback` and the manifest. With Supabase configuration present, `/dashboard` redirects to `/home`, which guests may open and `/editor` allows anonymous guests while authenticated users still enforce onboarding and parent redirects; `/billing` and `/join` (invite links) are viewable before sign-in; students may open `/teacher/school` to enter a school code; `/map`, `/instructions`, `/teacher/roadmap`, `/teacher/school`, `/teacher/students` and Drive submission require login (and active subscription / org entitlement). `src/middleware.ts:middleware`, `src/utils/supabase/middleware.ts:createClient`
+- `middleware` bypasses API routes, `/`, `/display-camera`, `/auth/callback` and the manifest. With Supabase configuration present, `/dashboard` redirects to `/home`, which guests may open and `/editor` allows anonymous guests while authenticated users still enforce onboarding and parent redirects; `/billing` and `/join` (invite links) are viewable before sign-in; students may open `/teacher/school` to enter a school code; `/map`, `/play`, `/instructions`, `/teacher/roadmap`, `/teacher/school`, `/teacher/students` and Drive submission require login (and active subscription / org entitlement). `src/middleware.ts:middleware`, `src/utils/supabase/middleware.ts:createClient`
 
 ## Side Effects
 

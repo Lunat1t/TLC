@@ -1,0 +1,34 @@
+/* Колода «Пути к славе» и переключатель режима. Цвета только из переменных темы. */
+.deck-page { display: grid; align-content: start; gap: 16px; padding-top: 18px; }
+.deck-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.deck-head h1 { margin: 0; font-size: 22px; font-weight: 900; }
+.deck-kits { display: flex; gap: 8px; }
+.deck-kit { min-height: 44px; padding: 0 16px; border: 1px solid var(--bs-line); border-radius: 8px; background: var(--bs-card); color: var(--bs-text); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 var(--bs-lip); }
+.deck-kit[aria-pressed="true"] { background: var(--bs-action); color: var(--bs-on-action); border-color: var(--bs-lip-action); box-shadow: 0 3px 0 var(--bs-lip-action); }
+.deck-note { margin: 0; color: var(--bs-muted); font-size: 15px; }
+.deck-hand { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.deck-card { display: grid; gap: 6px; height: 100%; padding: 10px; border: 1px solid var(--bs-line); border-radius: 12px; background: var(--bs-card); color: var(--bs-text); text-decoration: none; box-shadow: 0 3px 0 var(--bs-lip); transition: transform 100ms ease-out, box-shadow 100ms ease-out; }
+.deck-card:hover { transform: translateY(-2px); }
+.deck-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--bs-lip); }
+.deck-card:focus-visible, .deck-kit:focus-visible { outline: 2px solid var(--bs-deep); outline-offset: 2px; }
+.deck-card strong { font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+.deck-card small { color: var(--bs-muted); font-size: 13px; }
+.deck-cover { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 8px; background: var(--bs-tint); overflow: hidden; }
+.deck-cover img { width: 100%; height: 100%; object-fit: cover; }
+.deck-card.is-done { border-color: var(--bs-lip-reward); box-shadow: 0 3px 0 var(--bs-lip-reward); }
+.deck-check { position: absolute; top: 6px; right: 6px; padding: 3px; border-radius: 999px; background: var(--bs-reward); color: var(--bs-on-reward); }
+
+/* «Смена режима» слева от «Начать урок» */
+.hud-go-row { display: flex; align-items: flex-end; gap: 14px; }
+.hud-mode { position: relative; }
+html body .hud-mode-list {
+  position: absolute; right: 0; bottom: calc(100% + 12px); z-index: 1; display: grid; gap: 4px; min-width: 260px; padding: 6px;
+  border-radius: var(--bs-hud-r); background: var(--bs-hud-bg); box-shadow: 0 3px 0 var(--bs-hud-lip); animation: hud-menu-in 120ms ease-out;
+}
+html body .hud-mode-list .hud-menu-item { justify-content: space-between; width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.hud-mode-text { display: grid; gap: 2px; }
+.hud-mode-text small { color: var(--bs-muted); font-size: 13px; font-weight: 500; }
+@media (max-width: 600px), (max-height: 480px) {
+  .hud-go-row { gap: 8px; }
+  html body .hud-mode > .hud-btn { min-height: 44px; padding: 0 12px; font-size: 14px; }
+}

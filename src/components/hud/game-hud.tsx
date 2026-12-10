@@ -23,6 +23,7 @@ import {
 import { useAccess } from "@/components/auth/access-provider"
 import { useRouteWarmup } from "@/components/auth/app-startup"
 import { useWorkspaceSettings } from "@/components/lab/workspace-settings"
+import { ModeSwitch } from "@/components/play/mode-switch"
 import { RankIcon } from "@/components/roadmap/rank-icon"
 import {
   getExtraNavPages,
@@ -55,10 +56,10 @@ const SHORT_LABELS: Record<string, string> = {
   "/settings": "Настройки",
 }
 
-/** Куда ведёт «Начать урок»: учитель собирает группу, ученик выбирает робота. */
-function lessonTarget(role: string | null): { href: string; label: string } | null {
-  if (role === "teacher") return { href: "/teacher/students", label: "Начать урок" }
-  if (role === "student") return { href: "/instructions", label: "Начать урок" }
+/** Куда ведёт главная кнопка: ученик начинает игру и получает колоду, учитель смотрит учеников онлайн. */
+function lessonTarget(role: string | null): { href: string; label: string; modes: boolean } | null {
+  if (role === "teacher") return { href: "/teacher/students", label: "Ученики онлайн", modes: false }
+  if (role === "student") return { href: "/play", label: "Начать урок", modes: true }
   return null
 }
 
@@ -263,10 +264,13 @@ export function GameHud(): ReactNode {
         {renderTiles(tiles)}
 
         {lesson ? (
-          <Link href={lesson.href} className="hud-btn hud-btn-main hud-go" onPointerEnter={() => warm(lesson.href)}>
-            <Play size={24} aria-hidden="true" />
-            <span>{lesson.label}</span>
-          </Link>
+          <div className="hud-go-row">
+            {lesson.modes && <ModeSwitch />}
+            <Link href={lesson.href} className="hud-btn hud-btn-main hud-go" onPointerEnter={() => warm(lesson.href)}>
+              <Play size={24} aria-hidden="true" />
+              <span>{lesson.label}</span>
+            </Link>
+          </div>
         ) : (
           <span aria-hidden="true" />
         )}
