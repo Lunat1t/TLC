@@ -1,7 +1,6 @@
-/* Тема «Орбита»: роботы-исследователи изучают планеты. Минималистичный экран корабля:
-   тёмный космос со звёздами, плоские панели с тонкой рамкой, одна оранжевая
-   главная кнопка. Без свечения и градиентов; нажатие — кнопка проседает. Палитра меняется здесь;
-   перенос старых цветов и скругления — scripts/postcss-brick.cjs. */
+/* Тема «Soft Pop»: светлый фон, белые панели с чёрной рамкой и плотной тенью снизу,
+   индиго для выбранного и янтарь для главной кнопки. Без свечения и космоса.
+   Палитра меняется здесь; перенос старых цветов и скругления — scripts/postcss-brick.cjs. */
 /* Ранги: основной цвет значка, светлая грань и тёмный контур (он же цвет текста). */
 :root {
   --rank-0: #9aa0a8; --rank-0-light: #d5d9de; --rank-0-ink: #4a505a;
@@ -15,56 +14,46 @@
 }
 
 :root {
-  --bs-bg: #070b1f;          /* глубокий космос */
-  --bs-card: #101a3c;        /* панель корабля */
-  --bs-deep: #2a43b5;        /* яркая заливка: выбранные модули, плашки */
-  --bs-line: #2b3d78;        /* линии и рамки */
-  --bs-text: #e8efff;        /* основной текст */
-  --bs-muted: #9aaedb;       /* вторичный текст */
+  --bs-bg: #f7f9f3;          /* фон */
+  --bs-card: #ffffff;        /* панель */
+  --bs-deep: #4f46e5;        /* индиго: выбранное, кнопки HUD */
+  --bs-line: #d4d7cc;        /* тонкие линии и дорожки */
+  --bs-text: #000000;        /* основной текст */
+  --bs-muted: #4b4b4b;      /* вторичный текст */
   --bs-on-dark: #ffffff;
-  --bs-action: #ff8a3d;      /* главная кнопка: маршевый двигатель */
-  --bs-action-text: #ffa766; /* оранжевый для текста на тёмной панели */
-  --bs-on-action: #2a1100;
-  --bs-reward: #ffd23f;      /* награда: звёзды, ранги */
-  --bs-on-reward: #3d2e00;
-  --bs-danger: #ff7b8c;
-  --bs-danger-bg: #3a1524;
+  --bs-action: #f59e0b;      /* главная кнопка */
+  --bs-action-text: #b45309; /* янтарный для текста на светлой панели */
+  --bs-on-action: #000000;
+  --bs-reward: #fcd34d;      /* награда: звёзды, ранги */
+  --bs-on-reward: #000000;
+  --bs-danger: #dc2626;
+  --bs-danger-bg: #fee2e2;
 
-  --bs-cover: #0b1233;       /* тёмная заливка корпуса */
-  --bs-cover-deep: #2b4fb0;
-  --bs-cover-ink: #e8efff;
-  --bs-lip: #050818;         /* нижний край кнопок и панелей */
-  --bs-lip-action: #c2501a;
-  --bs-lip-reward: #b8870f;
-  --bs-shadow: #02040d;
-  --bs-sky: #4fc3f7;
-  --bs-leaf: #5fd3a3;
-  --bs-berry: #ff8fa3;
-  --bs-tint: #0a1130;        /* фон полей и неактивных кнопок */
-  --bs-cover-muted: #8ea3d6; /* второстепенный текст на корпусе */
-  --bs-dot: rgba(110, 160, 255, .08); /* сетка рабочей области редактора */
-  --bs-glow: #2f4590;        /* рамка панелей: тонкая линия без свечения */
+  --bs-cover: #ede9fe;       /* заливка карточек пути рангов */
+  --bs-cover-deep: #4f46e5;
+  --bs-cover-ink: #000000;
+  --bs-lip: #000000;         /* нижний край кнопок и панелей */
+  --bs-lip-action: #000000;
+  --bs-lip-reward: #000000;
+  --bs-shadow: #000000;
+  --bs-sky: #4f46e5;
+  --bs-leaf: #14b8a6;
+  --bs-berry: #ef4444;
+  --bs-tint: #f0f0f0;        /* фон полей и неактивных кнопок */
+  --bs-cover-muted: #4b4b4b;
+  --bs-dot: rgba(0, 0, 0, .08); /* сетка рабочей области редактора */
+  --bs-glow: #000000;        /* рамка панелей */
   --bs-glow-soft: transparent;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-html body :focus-visible { outline-color: var(--bs-action); }
+html body :focus-visible { outline-color: var(--bs-deep); }
 
-/* ───────── Небо чужой планеты (вход, регистрация) ───────── */
+/* ───────── Вход и регистрация ───────── */
 html body .tlc-os.is-public > .os-content { background: transparent; }
-html body .paper-grid {
-  background-color: #0b1233;
-  background-image:
-    radial-gradient(150% 30% at 14% 112%, #c8553a 0 56%, transparent 57%),
-    radial-gradient(130% 26% at 96% 114%, #8f3a2d 0 56%, transparent 57%),
-    radial-gradient(circle at 15% 20%, #fff 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 42% 10%, #fff 0 1.2px, transparent 2.2px),
-    radial-gradient(circle at 62% 38%, #fff 0 1.6px, transparent 2.6px),
-    radial-gradient(circle at 80% 22%, #fff 0 1px, transparent 2px);
-}
+html body .paper-grid { background-color: var(--bs-bg); background-image: none; }
 
-/* ───────── Космос: фон всего приложения ─────────
-   Туманность, звёзды и планета с кольцом в углу — только градиенты, без картинок. */
+/* ───────── Фон всего приложения: ровный светлый ───────── */
 html body .tlc-os.is-app {
   --frame-x: 0px;
   --frame-b: 0px;
@@ -72,25 +61,10 @@ html body .tlc-os.is-app {
   inset: 0;
   height: auto;
   background-color: var(--bs-bg);
-  background-image:
-    radial-gradient(circle at 12% 22%, rgba(255, 255, 255, .8) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 63% 71%, rgba(255, 255, 255, .55) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 88% 38%, rgba(255, 255, 255, .7) 0 1.2px, transparent 1.8px),
-    radial-gradient(circle at 34% 84%, rgba(255, 255, 255, .5) 0 1px, transparent 1.6px);
-  background-size: 211px 197px, 173px 229px, 257px 181px, 191px 223px;
+  background-image: none;
 }
 html:has(.tlc-os.is-app), html:has(.tlc-os.is-app) body { background: var(--bs-bg); }
-/* Планета с кольцом за содержимым. */
-html body .tlc-os.is-app::before {
-  content: ""; position: fixed; right: -140px; bottom: -150px; z-index: 0; width: 420px; height: 420px; border-radius: 50%;
-  background: #c8553a;
-  opacity: .35; pointer-events: none;
-}
-html body .tlc-os.is-app::after {
-  content: ""; position: fixed; right: -250px; bottom: -40px; z-index: 0; width: 640px; height: 120px; border-radius: 50%;
-  border: 2px solid rgba(255, 190, 140, .25); transform: rotate(-14deg); pointer-events: none;
-}
-/* Содержимое: прозрачный экран, сквозь него виден космос. */
+/* Содержимое: прозрачный экран. */
 html body .tlc-os.is-app > .os-content {
   position: relative; z-index: 1;
   border-radius: 0;
@@ -102,7 +76,7 @@ html body .tlc-os.is-app > .os-content:has(.pdf-reader) { background-image: none
 /* ───────── Окно выбора программы ───────── */
 html body .program-picker {
   border: 1px solid var(--bs-glow); border-radius: 18px; background: var(--bs-card); color: var(--bs-text);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+  box-shadow: 0 4px 0 var(--bs-lip);
 }
 html body .program-picker-card { border: 2px solid var(--bs-line); border-radius: 20px; box-shadow: 0 2px 0 var(--bs-lip); }
 html body .program-picker-card:hover:not(:disabled) { border-color: var(--bs-action); }
@@ -145,13 +119,13 @@ html body [data-catalog-icon="events"] { background-color: #ffd45e !important; }
 html body [data-catalog-icon="motion"] { background-color: #79c3dc !important; }
 html body [data-catalog-icon="sensors"] { background-color: #9fcf86 !important; }
 html body [data-catalog-icon="logic"] { background-color: #ffaa63 !important; }
-html body [data-catalog-icon="controls"] { background-color: #2b3d78 !important; }
+html body [data-catalog-icon="controls"] { background-color: #c7d2fe !important; }
 html body [data-catalog-icon="sound"] { background-color: #d9b3ea !important; }
 html body [data-catalog-icon="variables"] { background-color: #f6a9c4 !important; }
 html body [data-catalog-icon="events"], html body [data-catalog-icon="events"] * { color: #4a3300 !important; }
 html body [data-catalog-icon="sensors"], html body [data-catalog-icon="sensors"] * { color: #21421a !important; }
 html body [data-catalog-icon="logic"], html body [data-catalog-icon="logic"] * { color: #4a2400 !important; }
-html body [data-catalog-icon="controls"], html body [data-catalog-icon="controls"] * { color: #e8efff !important; }
+html body [data-catalog-icon="controls"], html body [data-catalog-icon="controls"] * { color: #1e1b4b !important; }
 html body [data-catalog-icon="sound"], html body [data-catalog-icon="sound"] * { color: #3d1450 !important; }
 html body [data-catalog-icon="variables"], html body [data-catalog-icon="variables"] * { color: #541231 !important; }
 html body [data-catalog-icon] { border-radius: 50%; } /* круглые жетоны, как в меню игры */
@@ -179,7 +153,7 @@ html body .rm-card {
   box-shadow: 0 2px 0 var(--bs-lip);
 }
 html body .rm-card:hover, html body .rm-card:focus-visible, html body .rm-card.is-selected { border-color: var(--bs-action); }
-html body .rm-card.is-completed { background: #0f2a2a; border-color: #2fa37a; box-shadow: 0 2px 0 var(--bs-lip); }
+html body .rm-card.is-completed { background: #d1fae5; border-color: #000; box-shadow: 0 2px 0 var(--bs-lip); }
 html body .rm-card.is-locked { background: var(--bs-tint); box-shadow: none; }
 html body .rm-card.is-locked .rm-card-cover, html body .rm-card.is-locked .rm-card-chips { opacity: .5; }
 html body .rm-card-cover { width: 100%; height: 150px; border-radius: 18px; }
@@ -328,8 +302,8 @@ html body :is(.rm-btn-secondary, .bs-btn-secondary, .pdf-cta-secondary, .setting
   transform: translateY(2px); box-shadow: 0 1px 0 var(--bs-lip), inset 0 0 0 1px var(--bs-glow);
 }
 
-html body .bs-btn-danger { border: 0; border-radius: 12px; background: var(--bs-danger-bg); color: var(--bs-danger); font-weight: 700; box-shadow: 0 3px 0 #f4b8c0; }
-html body .bs-btn-danger:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #f4b8c0; }
+html body .bs-btn-danger { border: 0; border-radius: 12px; background: var(--bs-danger-bg); color: var(--bs-danger); font-weight: 700; box-shadow: 0 3px 0 #000; }
+html body .bs-btn-danger:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
 
 html body :is(.rm-icon-btn, .pdf-tool-btn, .pdf-step-btn, .instruction-card-dialog-close) {
   border-radius: 12px; transition: transform 120ms, box-shadow 120ms;
@@ -447,11 +421,11 @@ html body .rank-path-ranks > button:active { transform: translateY(2px); }
 
 /* ───────── Мелочи: поля, подсказки, выделение ───────── */
 html body ::selection { background: #ffd23f; color: #3d2e00; }
-html body ::placeholder { color: #6e82b3; opacity: 1; }
+html body ::placeholder { color: #6b6b6b; opacity: 1; }
 
 
 html body .tlc-editor { background-color: var(--bs-bg); }
-/* Корни страниц прозрачные: сквозь них виден космос с планетой. */
+/* Корни страниц прозрачные: виден общий светлый фон. */
 html body :is(.rm-page, .home-shell, .instruction-page, .workspace-settings, .bs-billing-page, .onboarding, .teacher-upload-page, .home-main, .tlc-page-frame, .os-content > main) {
   background-color: transparent; background-image: none; color: var(--bs-text);
 }
@@ -461,7 +435,7 @@ html body .tlc-os.is-app > .os-content main.bg-\[\#faf5ec\] { background-color: 
    Заголовки страниц — яркие, ярлычки окон — полоска «миссии», кнопки подсвечиваются. */
 html body :is(.projects-chip, .instruction-chip, .rm-kit-btn):not([aria-pressed="true"], [aria-current="page"]):hover { box-shadow: 0 0 0 1px var(--bs-sky); }
 html body :is(.projects-chip[aria-pressed="true"], .instruction-chip[aria-current="page"], .settings-sidebar button[aria-current="page"]) {
-  background: var(--bs-deep); box-shadow: 0 0 0 1px var(--bs-sky); color: #fff;
+  background: var(--bs-deep); box-shadow: 0 2px 0 var(--bs-lip); color: #fff;
 }
 html body :is(.program-picker-head h2, .projects-rename h2, .class-dialog h2) {
   font-size: 16px; border-radius: 8px;
@@ -478,7 +452,6 @@ html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after {
   scroll-behavior: auto !important;
 }
 html[data-lite] .tlc-os.is-app > .os-content, html[data-lite] [data-pocket-canvas] { background-image: none; }
-html[data-lite] .tlc-os.is-app::before, html[data-lite] .tlc-os.is-app::after { display: none; }
 html[data-lite] * { filter: none !important; text-shadow: none !important; }
 html[data-lite] .paper-grid { background-attachment: scroll; }
 @media (prefers-reduced-motion: reduce) {
