@@ -101,6 +101,7 @@ export function GameHud(): ReactNode {
               key={item.path}
               href={item.path}
               className="hud-tile"
+              data-icon={item.iconKey}
               aria-label={item.label}
               title={item.label}
               aria-current={isNavPathActive(path, item.path) ? "page" : undefined}

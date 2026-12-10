@@ -22,17 +22,23 @@ html body :is(.hud-rank, .hud-btn-main) {
   border: 0; border-radius: 6px; background: var(--bs-deep); color: #fff; box-shadow: none;
   transition: filter 150ms ease-out, transform 100ms ease-out;
 }
-/* Значковые кнопки: белая плитка с рамкой и нижней гранью, индиго-значок крупнее подписи */
+/* Значковые кнопки: единый индиго-фон и белая подпись, значки каждого раздела своего цвета */
 html body :is(.hud-round, .hud-tile, .hud-icon) {
-  border: 2px solid var(--bs-lip); border-radius: 6px; background: var(--bs-card); color: var(--bs-deep);
+  border: 2px solid var(--bs-lip); border-radius: 6px; background: var(--bs-deep); color: #fff;
   box-shadow: 0 2px 0 var(--bs-lip);
-  transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+  transition: filter 150ms ease-out, transform 100ms ease-out, box-shadow 100ms ease-out;
 }
-html body :is(.hud-round, .hud-tile, .hud-icon):hover { background: #eef0ff; }
+html body :is(.hud-round, .hud-tile, .hud-icon):hover { filter: brightness(1.12); }
 html body :is(.hud-round, .hud-tile, .hud-icon):active { transform: translateY(2px); box-shadow: 0 0 0 var(--bs-lip); }
-html body :is(.hud-rank, .hud-btn-main):hover { filter: brightness(1.15); }
-html body :is(.hud-rank, .hud-btn-main):active { transform: scale(.97); }
-html body :is(.hud-round, .hud-tile)[aria-current="page"] { background: var(--bs-deep); color: #fff; }
+html body :is(.hud-round, .hud-tile)[aria-current="page"] { box-shadow: 0 2px 0 var(--bs-lip), inset 0 0 0 2px #fff; }
+html body .hud-tile svg { color: var(--tile-ink, var(--bs-tint)); fill: currentColor; fill-opacity: .35; stroke-width: 2; }
+html body .hud-tile[data-icon="projects"] { --tile-ink: var(--bs-reward); }
+html body .hud-tile[data-icon="map"] { --tile-ink: var(--rank-5-light); }
+html body .hud-tile[data-icon="instructions"] { --tile-ink: var(--rank-4-light); }
+html body .hud-tile[data-icon="billing"] { --tile-ink: var(--rank-6-light); }
+html body .hud-tile[data-icon="school"] { --tile-ink: var(--rank-7-light); }
+html body .hud-tile[data-icon="students"] { --tile-ink: #fdba74; }
+html body .hud-tile[data-icon="battle-pass"] { --tile-ink: var(--bs-reward); }
 
 /* Только «назад» и «домой» */
 .hud-nav-only .hud-icon { position: absolute; top: max(16px, env(safe-area-inset-top)); display: grid; place-items: center; width: 56px; height: 56px; }
@@ -54,7 +60,7 @@ html body .hud-round { display: grid; place-items: center; width: 60px; height: 
 html body .hud-side { display: flex; flex-direction: column; justify-content: center; gap: 16px; margin-block: auto; }
 html body .hud-tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  width: 84px; min-height: 72px; padding: 6px 4px; font-size: 12px; font-weight: 600; line-height: 1.1; text-align: center;
+  width: 84px; min-height: 72px; padding: 6px 4px; font-size: 12px; font-weight: 700; line-height: 1.1; text-align: center;
 }
 html body .hud-tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
