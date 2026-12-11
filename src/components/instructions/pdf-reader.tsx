@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from "react"
 import Link from "next/link"
+import { createPortal } from "react-dom"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 import {
   ArrowLeft,
@@ -80,6 +81,8 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
   const [stateReady, setStateReady] = useState(false)
   const [busy, setBusy] = useState(true)
   const [resumeFrom, setResumeFrom] = useState<number | null>(null)
+  const [hudSlot, setHudSlot] = useState<HTMLElement | null>(null)
+  useEffect(() => setHudSlot(document.getElementById("hud-slot")), [])
   const [loadProgress, setLoadProgress] = useState<number | null>(null)
   const [error, setError] = useState("")
   const [gateBlocked, setGateBlocked] = useState<GateBlockedState | null>(null)
@@ -584,41 +587,41 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
     }
   }
 
+  // «Назад» и «Домой» уже есть в HUD: название, поворот и «во весь экран» встроены в него. В полном экране HUD скрыт, поэтому те же кнопки плавают поверх страницы.
+  const tools = (
+    <>
+      <button
+        type="button"
+        className="instruction-chip pdf-tool-btn"
+        disabled={!pdf}
+        onClick={() => setRotation((r) => rotateClockwise(r))}
+        aria-label="Повернуть страницу"
+        title="Повернуть страницу"
+      >
+        <RotateCw size={20} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="instruction-chip pdf-tool-btn"
+        onClick={toggleFullscreen}
+        aria-pressed={activeFullscreen}
+        aria-label={activeFullscreen ? "Выйти из полноэкранного режима" : "Во весь экран"}
+        title={activeFullscreen ? "Выйти из полноэкранного режима" : "Во весь экран"}
+      >
+        {activeFullscreen ? <Minimize2 size={20} aria-hidden="true" /> : <Maximize2 size={20} aria-hidden="true" />}
+      </button>
+    </>
+  )
+
   return (
     <main
       ref={readerRef}
       data-theme={theme}
       className={`pdf-reader${activeFullscreen ? " is-fullscreen" : ""}`}
     >
-      <header className="pdf-header">
-        <Link href={`/instructions/${encodeURIComponent(slug)}`} className="pdf-back-link">
-          <ArrowLeft size={20} aria-hidden="true" />
-          <span>Инструкция</span>
-        </Link>
-        <strong title={title}>{title}</strong>
-        <div className="pdf-header-actions">
-          <button
-            type="button"
-            className="pdf-tool-btn"
-            disabled={!pdf}
-            onClick={() => setRotation((r) => rotateClockwise(r))}
-            aria-label="Повернуть страницу"
-            title="Повернуть страницу"
-          >
-            <RotateCw size={20} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="pdf-tool-btn"
-            onClick={toggleFullscreen}
-            aria-pressed={activeFullscreen}
-            aria-label={activeFullscreen ? "Выйти из полноэкранного режима" : "Во весь экран"}
-            title={activeFullscreen ? "Выйти из полноэкранного режима" : "Во весь экран"}
-          >
-            {activeFullscreen ? <Minimize2 size={20} aria-hidden="true" /> : <Maximize2 size={20} aria-hidden="true" />}
-          </button>
-        </div>
-      </header>
+      {activeFullscreen
+        ? <div className="pdf-float-tools">{tools}</div>
+        : hudSlot && createPortal(<div className="instruction-toolbar instruction-hud-bar pdf-hud-bar"><strong title={title}>{title}</strong>{tools}</div>, hudSlot)}
 
       <div
         ref={areaRef}
