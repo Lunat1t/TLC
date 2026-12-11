@@ -1,0 +1,203 @@
+/* Настройки: одна страница на весь экран без прокрутки. Карточки стоят в ряд,
+   на узком экране — друг под другом (там прокрутка допустима). */
+html body .tlc-os.is-preferences.is-app:has(.hud-nav-only) > .os-content {
+  padding: 0;
+}
+
+.workspace-settings {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  color: var(--bs-text, #22201f);
+}
+
+/* Заголовок стоит в полосе кнопок «Назад» и «Домой», между ними. */
+.workspace-settings .settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92px;
+  margin: 0 108px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.settings-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-content: start;
+  gap: 12px;
+  padding: 0 16px 16px;
+  overflow-y: auto;
+}
+
+.workspace-settings .settings-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  background: #ffffff;
+  border: 1.5px solid #1d1b1a;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #1d1b1a;
+}
+
+.workspace-settings .settings-card h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.settings-plan-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.settings-note {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5a554d;
+}
+
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-nickname-form {
+  display: grid;
+  gap: 6px;
+}
+
+.settings-field-label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.settings-nickname-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-input {
+  flex: 1 1 90px;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid #1d1b1a;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #22201f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.settings-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.settings-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.settings-primary-btn,
+.settings-secondary-btn,
+.settings-signout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid #1d1b1a;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #1d1b1a;
+}
+
+.settings-primary-btn {
+  background: #1d1b1a;
+  color: #ffffff;
+}
+
+.settings-secondary-btn,
+.settings-signout {
+  background: #ffffff;
+  color: #22201f;
+}
+
+.settings-signout {
+  width: 100%;
+}
+
+.settings-primary-btn:active:not(:disabled),
+.settings-secondary-btn:active:not(:disabled),
+.settings-signout:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.settings-primary-btn:disabled,
+.settings-secondary-btn:disabled,
+.settings-signout:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.settings-feedback {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings-feedback.is-error {
+  color: #b91c1c;
+}
+
+.settings-feedback.is-success {
+  color: #4a2e10;
+}
+
+/* Низкий экран: плотнее, чтобы три карточки помещались без прокрутки. */
+@media (max-height: 480px) {
+  .workspace-settings .settings-heading {
+    height: 80px;
+    font-size: 20px;
+  }
+  .settings-grid {
+    gap: 10px;
+    padding: 0 12px 12px;
+  }
+  .workspace-settings .settings-card {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .workspace-settings .settings-card h2 {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 600px) {
+  .workspace-settings .settings-heading {
+    margin: 0 92px;
+  }
+}
