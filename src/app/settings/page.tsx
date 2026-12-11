@@ -2,7 +2,6 @@
 
 import Link from "next/link"
 import { useEffect, useState, type FormEvent } from "react"
-import { ArrowLeft, UserRound, Volume2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useAccess } from "@/components/auth/access-provider"
 import { signOutFromSupabase } from "@/lib/auth"
@@ -15,6 +14,7 @@ import { BILLING_PLANS } from "@/lib/billing/plans"
 import { ANDROID_APK_URL } from "@/lib/android-app"
 import { isNativeApp } from "@/lib/native-bluetooth"
 import { playUiSound, setSoundsEnabled, soundsEnabled } from "@/lib/ui-sound"
+import "./settings.css"
 
 function downloadBackupFile(raw: string | null, filename: string) {
   if (raw === null) return
@@ -32,7 +32,6 @@ export default function SettingsPage() {
   const access = useAccess()
   const router = useRouter()
 
-  const [tab, setTab] = useState<"account" | "sound">("account")
   // Выключатель звука хранится на устройстве; читаем после монтирования, чтобы не расходиться с сервером.
   const [sounds, setSounds] = useState(true)
   useEffect(() => setSounds(soundsEnabled()), [])
@@ -51,11 +50,6 @@ export default function SettingsPage() {
     setNicknameDraft(currentNickname)
   }, [currentNickname])
 
-  const categories = [
-    { id: "account" as const, label: "Аккаунт", icon: UserRound },
-    { id: "sound" as const, label: "Звук", icon: Volume2 },
-  ]
-
   const trimmedDraft = nicknameDraft.trim()
   const nicknameUnchanged = trimmedDraft === currentNickname.trim()
   const canSubmitNickname =
@@ -65,8 +59,6 @@ export default function SettingsPage() {
     !nicknameBusy &&
     trimmedDraft.length > 0 &&
     !nicknameUnchanged
-
-  const showDashboardLink = access.role !== "parent"
 
   async function handleNicknameSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -128,56 +120,37 @@ export default function SettingsPage() {
     }
   }
 
+  const backupButtons = (
+    <>
+      <button
+        type="button"
+        className="settings-secondary-btn"
+        disabled={!library.ready && library.backupRaw() === null}
+        onClick={() => downloadBackupFile(library.backupRaw() ?? "[]", "tlc-projects-backup.json")}
+      >
+        Скачать резервную копию (JSON)
+      </button>
+      {library.hasLocalBackup && (
+        <button
+          type="button"
+          className="settings-secondary-btn"
+          onClick={() => downloadBackupFile(library.downloadLocalRaw(), "tlc-browser-programs-backup.json")}
+        >
+          Программы этого браузера
+        </button>
+      )}
+    </>
+  )
+
   return (
     <main className="workspace-settings">
-      <aside className="settings-sidebar">
-        {showDashboardLink && (
-          <Link href="/dashboard" className="settings-home">
-            <ArrowLeft size={18} aria-hidden="true" />
-            <span>На главную</span>
-          </Link>
-        )}
-        <h1>Настройки</h1>
-        <nav aria-label="Категории настроек">
-          {categories.map((category) => (
-            <button
-              type="button"
-              key={category.id}
-              aria-current={tab === category.id ? "page" : undefined}
-              onClick={() => setTab(category.id)}
-            >
-              <category.icon size={20} aria-hidden="true" />
-              <span>{category.label}</span>
-            </button>
-          ))}
-        </nav>
-      </aside>
+      <h1 className="settings-heading">Настройки</h1>
 
-      <div className="settings-detail">
-        <h2 className="settings-title">
-          {categories.find((category) => category.id === tab)?.label}
-        </h2>
-
-        <section hidden={tab !== "sound"}>
-          <label>
-            <span>Звуки кнопок</span>
-            <input
-              type="checkbox"
-              role="switch"
-              className="settings-switch"
-              checked={sounds}
-              onChange={(e) => {
-                setSoundsEnabled(e.target.checked)
-                setSounds(e.target.checked)
-                if (e.target.checked) playUiSound("tap")
-              }}
-            />
-          </label>
-        </section>
-
-        <section hidden={tab !== "account"} className="settings-account-section">
-          {access.userId ? (
-            <div className="settings-account-panel">
+      <div className="settings-grid">
+        {access.userId ? (
+          <>
+            <section className="settings-card" aria-labelledby="settings-profile-title">
+              <h2 id="settings-profile-title">Профиль</h2>
               <form className="settings-nickname-form" onSubmit={handleNicknameSubmit} noValidate>
                 <label htmlFor="settings-nickname-input" className="settings-field-label">
                   Имя
@@ -185,8 +158,8 @@ export default function SettingsPage() {
                 <div className="settings-nickname-row">
                   <input
                     id="settings-nickname-input"
-                    type="text"
                     className="settings-input"
+                    type="text"
                     maxLength={NICKNAME_MAX_LENGTH}
                     autoComplete="name"
                     placeholder="Введите имя"
@@ -199,11 +172,7 @@ export default function SettingsPage() {
                     }}
                     aria-invalid={Boolean(nicknameError)}
                   />
-                  <button
-                    type="submit"
-                    className="settings-primary-btn"
-                    disabled={!canSubmitNickname}
-                  >
+                  <button type="submit" className="settings-primary-btn" disabled={!canSubmitNickname}>
                     {nicknameBusy ? "Сохраняем…" : "Сохранить"}
                   </button>
                 </div>
@@ -223,111 +192,87 @@ export default function SettingsPage() {
                   </p>
                 )}
               </form>
+              <button
+                type="button"
+                className="settings-signout"
+                disabled={signOutBusy}
+                onClick={() => void handleSignOut()}
+              >
+                {signOutBusy ? "Сохраняем и выходим…" : "Выйти из аккаунта"}
+              </button>
+            </section>
 
-              <div className="settings-subscription-card" style={{ display: "grid", gap: 12, paddingTop: 14, borderTop: "1px solid rgba(162,155,146,0.22)" }}>
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                  <div>
-                    <strong style={{ display: "block", fontSize: 15 }}>Подписка и школа</strong>
-                    <span style={{ fontSize: 13, opacity: 0.8 }}>
-                      {access.entitlements.isAdmin
-                        ? "Режим администратора"
-                        : access.canAccessLearning
-                          ? `Тариф: ${BILLING_PLANS.find((p) => p.id === access.entitlements.plan)?.name ?? access.entitlements.plan ?? "Активен"}${access.entitlements.orgName ? ` · ${access.entitlements.orgName}` : ""}`
-                          : "Подписка не активна"}
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    <Link href="/billing" className="settings-secondary-btn" style={{ minHeight: 44, display: "inline-flex", alignItems: "center", padding: "0 14px" }}>
-                      Тарифы
+            <section className="settings-card" aria-labelledby="settings-plan-title">
+              <h2 id="settings-plan-title">Подписка и школа</h2>
+              <div className="settings-plan-row">
+                <p className="settings-note">
+                  {access.entitlements.isAdmin
+                    ? "Режим администратора"
+                    : access.canAccessLearning
+                      ? `Тариф: ${BILLING_PLANS.find((p) => p.id === access.entitlements.plan)?.name ?? access.entitlements.plan ?? "Активен"}${access.entitlements.orgName ? ` · ${access.entitlements.orgName}` : ""}`
+                      : "Подписка не активна"}
+                </p>
+                <div className="settings-row">
+                  <Link href="/billing" className="settings-secondary-btn">
+                    Тарифы
+                  </Link>
+                  {access.canManageSchool && (
+                    <Link href="/teacher/school" className="settings-secondary-btn">
+                      Школа и коды
                     </Link>
-                    {access.canManageSchool && (
-                      <Link href="/teacher/school" className="settings-secondary-btn" style={{ minHeight: 44, display: "inline-flex", alignItems: "center", padding: "0 14px" }}>
-                        Школа и коды
-                      </Link>
-                    )}
-                  </div>
-                </div>
-                {access.role !== "parent" && <JoinSchoolForm compact={true} />}
-              </div>
-
-              <div className="settings-subscription-card" style={{ display: "grid", gap: 12, paddingTop: 14, borderTop: "1px solid rgba(162,155,146,0.22)" }}>
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                  <div>
-                    <strong style={{ display: "block", fontSize: 15 }}>Резервная копия программ</strong>
-                    <span style={{ fontSize: 13, opacity: 0.8 }}>
-                      Скачать программы в файл JSON
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    <button
-                      type="button"
-                      className="settings-secondary-btn"
-                      disabled={!library.ready && library.backupRaw() === null}
-                      onClick={() => downloadBackupFile(library.backupRaw() ?? "[]", "tlc-projects-backup.json")}
-                    >
-                      Скачать резервную копию (JSON)
-                    </button>
-                    {library.hasLocalBackup && (
-                      <button
-                        type="button"
-                        className="settings-secondary-btn"
-                        onClick={() => downloadBackupFile(library.downloadLocalRaw(), "tlc-browser-programs-backup.json")}
-                      >
-                        Программы этого браузера
-                      </button>
-                    )}
-                  </div>
+                  )}
                 </div>
               </div>
-
-              <div className="settings-account-actions">
-                <button
-                  type="button"
-                  className="settings-signout"
-                  disabled={signOutBusy}
-                  onClick={() => void handleSignOut()}
-                >
-                  {signOutBusy ? "Сохраняем и выходим…" : "Выйти из аккаунта"}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="settings-account-anon">
-              <Link href="/login" className="settings-primary-btn settings-login-link">
+              {access.role !== "parent" && <JoinSchoolForm compact={true} />}
+            </section>
+          </>
+        ) : (
+          <section className="settings-card" aria-labelledby="settings-guest-title">
+            <h2 id="settings-guest-title">Аккаунт</h2>
+            <div className="settings-row">
+              <Link href="/login" className="settings-primary-btn">
                 Войти
               </Link>
-              <Link href="/register" className="settings-secondary-btn settings-register-link">
+              <Link href="/register" className="settings-secondary-btn">
                 Регистрация
               </Link>
-              {library.hasLocalBackup && (
-                <button
-                  type="button"
-                  className="settings-secondary-btn"
-                  onClick={() => downloadBackupFile(library.downloadLocalRaw(), "tlc-browser-programs-backup.json")}
-                >
-                  Скачать программы браузера (JSON)
-                </button>
-              )}
             </div>
-          )}
-        </section>
-
-        {offerApk && tab === "account" && (
-          <section hidden={tab !== "account"} className="settings-subscription-card" style={{ display: "grid", gap: 8, paddingTop: 14, marginTop: 14, borderTop: "1px solid rgba(162,155,146,0.22)" }}>
-            <strong style={{ display: "block", fontSize: 15 }}>Приложение для Android</strong>
-            <span style={{ fontSize: 13, opacity: 0.8 }}>
-              Скачайте файл и откройте его на планшете или телефоне. Если Android спросит, разрешите установку из этого источника.
-            </span>
-            <a
-              href={ANDROID_APK_URL}
-              download="brick-studio.apk"
-              className="settings-secondary-btn"
-              style={{ minHeight: 44, display: "inline-flex", alignItems: "center", justifySelf: "start", padding: "0 14px" }}
-            >
-              Скачать APK
-            </a>
           </section>
         )}
+
+        <section className="settings-card" aria-labelledby="settings-device-title">
+          <h2 id="settings-device-title">Это устройство</h2>
+          <label className="settings-switch-row">
+            <span>Звуки кнопок</span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="settings-switch"
+              checked={sounds}
+              onChange={(e) => {
+                setSoundsEnabled(e.target.checked)
+                setSounds(e.target.checked)
+                if (e.target.checked) playUiSound("tap")
+              }}
+            />
+          </label>
+          <div className="settings-row">
+            {access.userId ? backupButtons : library.hasLocalBackup && (
+              <button
+                type="button"
+                className="settings-secondary-btn"
+                onClick={() => downloadBackupFile(library.downloadLocalRaw(), "tlc-browser-programs-backup.json")}
+              >
+                Скачать программы браузера (JSON)
+              </button>
+            )}
+            {offerApk && (
+              <a href={ANDROID_APK_URL} download="brick-studio.apk" className="settings-secondary-btn">
+                Приложение для Android
+              </a>
+            )}
+          </div>
+        </section>
       </div>
     </main>
   )

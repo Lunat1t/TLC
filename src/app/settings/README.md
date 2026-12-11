@@ -11,9 +11,9 @@ Exposes workspace appearance settings and minimal account controls (nickname edi
 ## Invariants
 
 - Appearance inputs wait for settings readiness and wallpaper work to finish.
-- Tabs: «Аккаунт» and «Звук». The sound tab switches interface sounds on this device (`setSoundsEnabled`, localStorage). Color themes were removed: the whole app uses the light «Soft Pop» palette.
-- Back-link to `/dashboard` is hidden for `parent` and anonymous users.
-- The account tab shows an Android APK download link (`ANDROID_APK_URL`, the `android-latest` release built by `.github/workflows/android-apk.yml`); the card is hidden inside the Android app. `page.tsx:SettingsPage`
+- Страница занимает весь экран и не прокручивается на компьютере, планшете и телефоне в альбомной ориентации (проверено от 740×360). Вкладок и кнопки «На главную» нет: возврат — кнопки «Назад» и «Домой» HUD. Карточки «Профиль», «Подписка и школа» и «Это устройство» стоят в ряд, на узком экране друг под другом; стили — [settings.css](./settings.css). Заголовок стоит в полосе кнопок HUD между ними.
+- «Звуки кнопок» переключает звуки интерфейса на этом устройстве (`setSoundsEnabled`, localStorage). Цветовых тем нет: всё приложение в светлой теме «Soft Pop».
+- Ссылка на Android APK (`ANDROID_APK_URL`, the `android-latest` release built by `.github/workflows/android-apk.yml`); кнопка скрыта внутри приложения Android. `page.tsx:SettingsPage`
 - Signed-in users can update `profiles.nickname` (trimmed, 1–60 characters) and sign out; anonymous users see only the `/login` link. `page.tsx:SettingsPage`
 
 ## Side Effects
