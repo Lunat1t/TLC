@@ -591,6 +591,18 @@
   .settings-detail {
     padding: 20px 16px;
   }
+  /* Вкладка уже подсвечена в шапке: повторять её название крупным заголовком незачем. */
+  .workspace-settings .settings-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
   .workspace-settings section:not(.settings-account-section) label {
     flex-wrap: wrap;
     gap: 10px;
@@ -600,6 +612,37 @@
   }
   .workspace-settings .settings-account-section {
     padding: 16px 0;
+  }
+}
+
+/* Планшет и широкий телефон (там же, где настройки стоят стопкой, см. выше, но не уже 601px): «На главную», заголовок
+   и вкладки в одну строку, а не в три, и вкладки не растягиваются на пол-экрана: остальную высоту получают сами настройки. */
+@media (min-width: 601px) and (max-width: 1080px), (min-width: 601px) and (max-width: 1200px) and (orientation: landscape) and (max-height: 820px) {
+  .settings-sidebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    padding: 8px 16px;
+  }
+  .settings-home {
+    margin: 0;
+  }
+  .workspace-settings .settings-sidebar h1 {
+    margin-right: auto;
+    padding: 0;
+    font-size: 20px;
+  }
+  .settings-sidebar nav {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+  .settings-sidebar button {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  .settings-detail {
+    padding: 16px;
   }
 }
 
