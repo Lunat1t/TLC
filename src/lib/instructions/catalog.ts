@@ -18,21 +18,6 @@ function decodeCursor(cursor?: string | null) {
   }
 }
 
-const TOPIC_MAX_PAGES = 15
-
-/** Все карточки набора и запроса: страницы каталога подряд, пока они есть. */
-async function allCards(kit: Kit | null, q: string) {
-  const items: CatalogCard[] = []
-  let after: { time: string | null; id: string | null } = { time: null, id: null }
-  for (let page = 0; page < TOPIC_MAX_PAGES; page++) {
-    const result = await cachedCatalog(kit, q, after.time, after.id)
-    items.push(...result.items)
-    if (!result.nextCursor) break
-    after = decodeCursor(result.nextCursor)
-  }
-  return items
-}
-
 /** Темы набора, самые частые первыми: из них на странице строятся кнопки. Один лёгкий запрос, не обход всего каталога. */
 const cachedTopics = unstable_cache(async (kit: Kit | null) => {
   let query = createPublicClient().from("instructions").select("topics").eq("status", "published").limit(2000)
@@ -52,23 +37,17 @@ export async function listCatalog(input: { kit?: string | null; q?: string | nul
   const kit: Kit | null = input.kit ? asKit(input.kit) : null
   const q = String(input.q || "").trim().slice(0, 100)
   const topic = String(input.topic || "").trim().slice(0, 40)
-  if (topic) {
-    const items = (await allCards(kit, q)).filter((item) => item.topics.includes(topic))
-    return { items, nextCursor: null, totalCount: items.length }
-  }
   const after = decodeCursor(input.cursor)
-  return cachedCatalog(kit, q, after.time, after.id)
+  return cachedCatalog(kit, q, topic, after.time, after.id)
 }
 
-const cachedCatalog = unstable_cache(async (kit: Kit | null, q: string, afterTime: string | null, afterId: string | null) => {
+const cachedCatalog = unstable_cache(async (kit: Kit | null, q: string, topic: string, afterTime: string | null, afterId: string | null) => {
   const client = createPublicClient()
-  const { data, error } = await client.rpc("search_instruction_cards", {
-    p_kit: kit,
-    p_query: q || null,
-    p_after_time: afterTime,
-    p_after_id: afterId,
-    p_limit: 21,
-  })
+  const args = { p_kit: kit, p_query: q || null, p_after_time: afterTime, p_after_id: afterId, p_limit: 21 }
+  // Фильтр по тегу делает база: сервер больше не просматривает каталог страницами.
+  const { data, error } = topic
+    ? await client.rpc("search_instruction_cards_by_topic", { ...args, p_topic: topic })
+    : await client.rpc("search_instruction_cards", args)
   if (error) throw new InstructionError(503, "catalog_unavailable", "Каталог временно недоступен.")
   const rows = (data || []) as CatalogRow[]
   const items: CatalogCard[] = rows.slice(0, 20).map((row) => ({
@@ -89,11 +68,12 @@ const cachedCatalog = unstable_cache(async (kit: Kit | null, q: string, afterTim
       .select("id", { count: "exact", head: true })
       .eq("status", "published")
     if (kit) countQuery = countQuery.eq("kit", kit)
+    if (topic) countQuery = countQuery.contains("topics", [topic])
     const { count, error: countError } = await countQuery
     if (!countError && typeof count === "number") totalCount = count
   }
   return { items, nextCursor, totalCount }
-}, ["published-instruction-catalog-v1"], { revalidate: 60, tags: ["instruction-catalog"] })
+}, ["published-instruction-catalog-v2"], { revalidate: 60, tags: ["instruction-catalog"] })
 
 /** Published card counts for the kit chips; cached like the catalogue itself. */
 export const catalogCounts = unstable_cache(async () => {

@@ -82,6 +82,7 @@ export default async function InstructionsPage({
         nextCursor={result.nextCursor}
         kit={kit}
         query={q}
+        topic={topic}
         totalCount={result.totalCount}
         previewOnly={view === "preview"}
         guest={!userId}

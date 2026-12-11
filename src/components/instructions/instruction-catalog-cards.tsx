@@ -3,8 +3,9 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ChevronLeft, ChevronRight, Maximize2, Plus, X } from "lucide-react"
-import { useEffect, useRef, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react"
 import { useAccess } from "@/components/auth/access-provider"
+import { topicHue } from "@/lib/instructions/topic-edit"
 import { driveDownloadPath } from "@/lib/instructions/drive-links"
 import { cardCode, catalogCoverUrl } from "@/lib/instructions/card-cover"
 import { InstructionCardFace } from "./instruction-card-face"
@@ -28,6 +29,8 @@ type CatalogProps = {
   nextCursor: string | null
   kit: string
   query: string
+  /** Выбранный тег: нужен, чтобы следующие страницы тоже были с этим тегом. */
+  topic?: string
   totalCount: number | null
   /** Тариф Free: карточки видны, но читать и скачивать PDF нельзя. */
   previewOnly?: boolean
@@ -35,7 +38,7 @@ type CatalogProps = {
   guest?: boolean
 }
 
-export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCount, previewOnly = false, guest = false }: CatalogProps) {
+export function InstructionCatalogCards({ items, nextCursor, kit, query, topic = "", totalCount, previewOnly = false, guest = false }: CatalogProps) {
   const router = useRouter()
   const { canPublishCatalog, ready } = useAccess()
   const [cards, setCards] = useState(items)
@@ -57,6 +60,7 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
       const params = new URLSearchParams({ cursor })
       if (kit) params.set("kit", kit)
       if (query) params.set("q", query)
+      if (topic) params.set("topic", topic)
       const response = await fetch("/api/instructions?" + params.toString(), { cache: "no-store" })
       const body = await response.json()
       if (!response.ok || !Array.isArray(body.items)) {
@@ -237,6 +241,7 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
             <span className="instruction-card-dialog-kit">{selected.kit === "spike" ? "SPIKE Prime" : "LEGO EV3"}</span>
             <h2 id="instruction-card-dialog-title">{selected.title}</h2>
             {selected.summary && <p className="instruction-card-dialog-summary">{selected.summary}</p>}
+            {selected.topics.length > 0 && <p className="instruction-topic-tags">{selected.topics.map((name) => <span key={name} className="instruction-topic-tag" style={{ "--h": topicHue(name) } as CSSProperties}>#{name}</span>)}</p>}
             {error && <p className="instruction-admin-error" role="alert">{error}</p>}
             <div className="instruction-card-dialog-actions">
               {previewOnly && guest
