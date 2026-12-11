@@ -11,7 +11,6 @@ import {
   Maximize2,
   Minimize2,
   RefreshCw,
-  RotateCw,
   ZoomOut,
 } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
@@ -30,7 +29,6 @@ import {
   loadStoredReaderState,
   normalizeReaderUserId,
   readCachedPdfBytes,
-  rotateClockwise,
   saveStoredReaderState,
   selectPreloadPages,
   writeCachedPdfBytes,
@@ -176,7 +174,8 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
 
     const saved = loadStoredReaderState(effectiveUserId, slug)
     setPage(saved.page)
-    setRotation(saved.rotation)
+    // Кнопки поворота больше нет: страница всегда стоит как в PDF, даже если раньше её повернули.
+    setRotation(0)
 
     async function openFromNetwork(lib: typeof import("pdfjs-dist")): Promise<PDFDocumentProxy> {
       const loadingTask = lib.getDocument({
@@ -587,19 +586,9 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
     }
   }
 
-  // «Назад» и «Домой» уже есть в HUD: название, поворот и «во весь экран» встроены в него. В полном экране HUD скрыт, поэтому те же кнопки плавают поверх страницы.
+  // «Назад» и «Домой» уже есть в HUD: название и «во весь экран» встроены в него. В полном экране HUD скрыт, поэтому те же кнопки плавают поверх страницы.
   const tools = (
     <>
-      <button
-        type="button"
-        className="instruction-chip pdf-tool-btn"
-        disabled={!pdf}
-        onClick={() => setRotation((r) => rotateClockwise(r))}
-        aria-label="Повернуть страницу"
-        title="Повернуть страницу"
-      >
-        <RotateCw size={20} aria-hidden="true" />
-      </button>
       <button
         type="button"
         className="instruction-chip pdf-tool-btn"
