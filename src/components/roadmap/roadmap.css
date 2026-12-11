@@ -870,6 +870,13 @@
   }
 }
 
+/* Планшет в альбомной ориентации: залипшая шапка с рангом вместе с кнопками «Назад/Домой» съедала пятую часть высоты. */
+@media (min-width: 601px) and (max-height: 700px) {
+  .rm-sticky {
+    position: static;
+  }
+}
+
 .rm-solo-check {
   display: grid;
   gap: 10px;
@@ -907,6 +914,8 @@
 
 /* Карточка роадмапа — та же, что в каталоге инструкций (InstructionCardFace). Здесь только состояния и значки навыков. */
 .rm-pick { position: relative; font: inherit; cursor: pointer; }
+/* Кнопка по умолчанию центрирует содержимое по вертикали: если у соседней карточки чипы перенеслись, остальные «плыли» вниз. */
+.rm-pick { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; }
 .rm-pick .rm-card-chips { margin: 0; justify-content: flex-end; gap: 10px; }
 .rm-pick .rm-chip { letter-spacing: normal; }
 .rm-pick.is-selected { outline: 3px solid #d12f20; outline-offset: 2px; }
