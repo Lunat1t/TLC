@@ -90,6 +90,10 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
     const strip = stripRef.current
     if (strip && cursor && strip.scrollWidth - strip.scrollLeft - strip.clientWidth < 700) void loadMore()
   }
+  // Лента ещё не заполнила экран (широкий экран): подгружаем дальше, не дожидаясь прокрутки.
+  useEffect(() => {
+    if (!moreError) nearEnd()
+  }, [cards, cursor]) // eslint-disable-line react-hooks/exhaustive-deps
   const [selected, setSelected] = useState<CatalogCard | null>(null)
   const [editor, setEditor] = useState<EditorData | null>(null)
   const [loadingId, setLoadingId] = useState<string | null>(null)
@@ -216,9 +220,7 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
     </div>
     <footer className="instruction-catalog-pagination">
       {moreError && <p role="alert" className="instruction-admin-error">{moreError}</p>}
-      {cursor && <button type="button" className="instruction-load-more" onClick={() => void loadMore()} disabled={loadingMore}>
-        {loadingMore ? "Загружаем…" : "Показать ещё"}
-      </button>}
+      {moreError && cursor && <button type="button" className="instruction-load-more" onClick={() => void loadMore()} disabled={loadingMore}>Повторить</button>}
     </footer>
 
     {selected && (() => {
