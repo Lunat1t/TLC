@@ -198,10 +198,9 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
       })}
     </div>
     <footer className="instruction-catalog-pagination">
-      <p aria-live="polite">{"Показано " + cards.length + (totalCount !== null ? " из " + totalCount : "") + " инструкций"}</p>
       {moreError && <p role="alert" className="instruction-admin-error">{moreError}</p>}
       {cursor && <button type="button" className="instruction-load-more" onClick={() => void loadMore()} disabled={loadingMore}>
-        {loadingMore ? "Загружаем…" : "Показать ещё 20"}
+        {loadingMore ? "Загружаем…" : "Показать ещё"}
       </button>}
     </footer>
 

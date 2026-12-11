@@ -565,4 +565,9 @@
   .pdf-header-main { width: 100%; flex-basis: auto; }
   .pdf-zoom-wrap { flex: 1 1 100px; }
 }
-.instruction-topic-chips{flex-wrap:wrap;margin:0 0 14px}
+.instruction-sr-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html body .instruction-toolbar{margin-bottom:18px}
+.instruction-filter{position:relative}
+.instruction-filter .instruction-chip{display:inline-flex;align-items:center;gap:6px}
+.instruction-filter-pop{position:absolute;z-index:30;top:calc(100% + 8px);left:0;display:flex;flex-wrap:wrap;gap:8px;width:max-content;max-width:min(92vw,420px);padding:12px;border-radius:14px;background:#fff;box-shadow:0 8px 28px #0003}
+.instruction-filter-pop p{margin:0;color:#6b655d}

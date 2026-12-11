@@ -1,0 +1,40 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import Link from "next/link"
+import { SlidersHorizontal } from "lucide-react"
+
+/** Кнопка «Фильтр»: список тем-тегов во всплывающем окне. Тема выбирается ссылкой, страница каталога перезагружается с ней. */
+export function TopicFilter({ topics, active, hrefFor }: { topics: string[]; active: string; hrefFor: (topic: string) => string }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => setOpen(false), [active])
+  useEffect(() => {
+    if (!open) return
+    const close = (e: PointerEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent) { if (e.key === "Escape") setOpen(false) }
+      else if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener("pointerdown", close)
+    document.addEventListener("keydown", close)
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", close) }
+  }, [open])
+
+  return (
+    <div className="instruction-filter" ref={ref}>
+      <button type="button" className="instruction-chip" aria-haspopup="true" aria-expanded={open} aria-current={active ? "page" : undefined} onClick={() => setOpen((v) => !v)}>
+        <SlidersHorizontal size={16} aria-hidden="true" />
+        {active || "Фильтр"}
+      </button>
+      {open && (
+        <div className="instruction-filter-pop" role="group" aria-label="Темы">
+          {active && <Link href={hrefFor("")} className="instruction-chip">Сбросить</Link>}
+          {topics.length === 0 && <p>Тем пока нет.</p>}
+          {topics.map((name) => (
+            <Link key={name} href={hrefFor(name)} className="instruction-chip" aria-current={active === name ? "page" : undefined}>{name}</Link>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
