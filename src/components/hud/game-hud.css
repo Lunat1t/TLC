@@ -1,7 +1,7 @@
 /* HUD. На главном экране: две колонки по краям (сверху профиль и настройки, снизу ранг и
    «Начать урок», между ними кнопки разделов с равными промежутками). На остальных страницах
    только «Назад» слева сверху и «Домой» справа сверху, значки без текста.
-   Кнопки мягкие серо-зелёные с нижней гранью, «Начать урок» тёмная; значки разных цветов и целиком внутри кнопок. Кнопки стоят вплотную к углам и краям экрана. */
+   Кнопки мягкие серо-зелёные с нижней гранью, «Начать урок» тёмная; значки разных цветов; у кнопок с подписью значок выходит за верхний край. */
 /* Цвета HUD заданы переменными --bs-*: плагин postcss-brick не подменяет их на цвета темы. */
 .hud {
   --bs-hud-bg: #e8eadf; --bs-hud-bg-hover: #dfe2d4; --bs-hud-bg-on: #d3d7c6; --bs-hud-lip: #c9ccbf; --bs-hud-track: #cfd3c4;
@@ -10,14 +10,14 @@
 .hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
 .hud > *, .hud-col > * { pointer-events: auto; }
 .hud-col {
-  position: absolute; top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px);
-  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  position: absolute; top: max(16px, env(safe-area-inset-top)); bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
 }
-.hud-left { left: env(safe-area-inset-left, 0px); align-items: flex-start; }
-.hud-right { right: env(safe-area-inset-right, 0px); align-items: flex-end; }
+.hud-left { left: max(16px, env(safe-area-inset-left)); align-items: flex-start; }
+.hud-right { right: max(16px, env(safe-area-inset-right)); align-items: flex-end; }
 
 /* Место под кнопки: содержимое не прячется за ними. */
-html body .tlc-os.is-app:has(.hud-full) > .os-content { padding: 92px 104px 84px; }
+html body .tlc-os.is-app:has(.hud-full) > .os-content { padding: 96px 116px 120px; }
 html body .tlc-os.is-app:has(.hud-nav-only) > .os-content { padding: 96px 24px 24px; }
 
 .hud :is(a, button):focus-visible { outline: 2px solid var(--bs-deep); outline-offset: 2px; }
@@ -63,7 +63,7 @@ html body .hud-menu-item[data-icon="billing"] { --bs-tile-ink: #e0475f; }
 html body .hud-menu-item[data-icon="school"] { --bs-tile-ink: #8f5cf0; }
 html body .hud-menu-item[data-icon="students"] { --bs-tile-ink: #f26a1b; }
 
-/* Только «назад» и «домой» */
+/* Только «назад» и «домой»: вплотную к углам, значок внутри кнопки */
 .hud-nav-only .hud-icon { position: absolute; top: env(safe-area-inset-top, 0px); }
 .hud-back { left: env(safe-area-inset-left, 0px); }
 .hud-home { right: env(safe-area-inset-right, 0px); }
@@ -76,20 +76,25 @@ html body .hud-profile-meta { display: grid; min-width: 0; line-height: 1.25; }
 html body .hud-profile-meta strong { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 600; }
 html body .hud-profile-meta small { color: var(--bs-muted); font-size: 13px; }
 
-/* Кнопки разделов, «Настройки», «Назад», «Домой»: значок целиком внутри кнопки, под ним подпись. */
-html body .hud-side { display: flex; flex-direction: column; justify-content: center; gap: 12px; margin-block: auto; }
-html body :is(.hud-tile, .hud-icon, .hud-round) {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  width: 92px; min-height: 76px; padding: 6px; font-size: 14px; font-weight: 800; line-height: 1.1; text-align: center;
+/* Настройки */
+html body .hud-round { margin-top: 28px; }
+
+/* Кнопки разделов, «Настройки», «Назад», «Домой»: значок выходит за верхний край кнопки, под ним жирная белая подпись.
+   Верхний отступ места под значок берёт gap. */
+html body .hud-side { display: flex; flex-direction: column; justify-content: center; gap: 44px; margin-block: auto; padding-top: 28px; }
+html body :is(.hud-tile, .hud-round) {
+  position: relative; display: flex; align-items: flex-end; justify-content: center;
+  width: 92px; min-height: 76px; padding: 0 6px 9px; font-size: 14px; font-weight: 800; line-height: 1.1; text-align: center;
 }
-html body :is(.hud-tile, .hud-icon, .hud-round) svg {
-  flex: none; width: 36px; height: 36px; fill-opacity: .5; stroke-width: 2.2;
+html body :is(.hud-tile, .hud-round) svg {
+  position: absolute; left: 50%; top: -28px; width: 56px; height: 56px; transform: translateX(-50%);
+  fill-opacity: .5; stroke-width: 2.2;
 }
-html body :is(.hud-tile, .hud-icon, .hud-round) span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body :is(.hud-tile, .hud-round) span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Ранг и полоска очков */
-html body .hud-rank { display: flex; align-items: center; gap: 12px; width: 272px; min-height: 64px; padding: 8px 16px 8px 12px; }
-html body .hud-rank > svg { flex: none; width: 48px; height: 48px; }
+html body .hud-rank { position: relative; display: flex; align-items: center; width: 272px; min-height: 64px; padding: 10px 16px 10px 84px; margin-left: 12px; }
+html body .hud-rank > svg { position: absolute; left: -12px; top: -22px; width: 76px; height: 76px; }
 html body .hud-rank-body { display: grid; flex: 1; gap: 6px; min-width: 0; }
 html body .hud-rank-body strong { font-size: 17px; font-weight: 800; line-height: 1.1; }
 html body .hud-rank-body small { color: var(--bs-muted); font-size: 13px; }
@@ -99,30 +104,45 @@ html body .hud-bar i { display: block; height: 100%; min-width: 4px; background:
 /* Обычные кнопки (вход гостя, «Начать урок») */
 html body .hud-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 22px; font-size: 16px; font-weight: 600; }
 html body .hud-guest { display: flex; gap: 8px; }
-html body .hud-go { min-height: 64px; padding: 0 28px 0 20px; gap: 12px; font-size: 22px; font-weight: 800; }
-html body .hud-go svg { flex: none; width: 36px; height: 36px; color: var(--bs-hud-star); fill: currentColor; fill-opacity: .7; stroke-width: 2.2; }
+html body .hud-go { position: relative; min-height: 76px; padding: 0 32px 0 88px; font-size: 22px; font-weight: 800; }
+html body .hud-go svg { position: absolute; left: 18px; top: -22px; width: 56px; height: 56px; color: var(--bs-hud-star); fill: currentColor; fill-opacity: .7; stroke-width: 2.2; }
 
 /* Телефон и низкий экран: чуть меньше, подписи профиля и очков скрыты. */
 @media (max-width: 600px), (max-height: 480px) {
-  html body .tlc-os.is-app:has(.hud-full) > .os-content { padding: 72px 88px 68px; }
+  html body .tlc-os.is-app:has(.hud-full) > .os-content { padding: 84px 108px 96px; }
   html body .tlc-os.is-app:has(.hud-nav-only) > .os-content { padding: 80px 16px 16px; }
-  .hud-col { gap: 8px; }
+  .hud-col { top: max(12px, env(safe-area-inset-top)); bottom: max(12px, env(safe-area-inset-bottom)); gap: 8px; }
+  .hud-left { left: max(12px, env(safe-area-inset-left)); }
+  .hud-right { right: max(12px, env(safe-area-inset-right)); }
   html body .hud-profile { min-height: 56px; padding: 4px; }
   html body .hud-profile-meta { display: none; }
   html body .hud-avatar { width: 48px; height: 48px; }
-  html body :is(.hud-tile, .hud-icon, .hud-round) { width: 72px; min-height: 60px; padding: 4px; gap: 2px; font-size: 12px; }
-  html body :is(.hud-tile, .hud-icon, .hud-round) svg { width: 28px; height: 28px; }
-  html body .hud-side { gap: 8px; }
-  html body .hud-rank { width: 188px; min-height: 48px; padding: 4px 12px 4px 8px; gap: 8px; }
-  html body .hud-rank > svg { width: 40px; height: 40px; }
+  html body .hud-round { margin-top: 20px; }
+  html body :is(.hud-tile, .hud-round) { width: 72px; min-height: 56px; padding-bottom: 6px; font-size: 12px; }
+  html body :is(.hud-tile, .hud-round) svg { top: -20px; width: 40px; height: 40px; }
+  html body .hud-side { gap: 30px; padding-top: 20px; }
+  html body .hud-rank { width: 188px; min-height: 48px; padding: 6px 12px 6px 62px; }
+  html body .hud-rank > svg { width: 56px; height: 56px; top: -16px; }
   html body .hud-rank-body small { display: none; }
-  html body .hud-go { min-height: 52px; padding: 0 18px 0 14px; gap: 8px; font-size: 18px; }
-  html body .hud-go svg { width: 28px; height: 28px; }
+  html body .hud-go { min-height: 56px; padding: 0 20px 0 66px; font-size: 18px; }
+  html body .hud-go svg { left: 12px; top: -14px; width: 44px; height: 44px; }
 }
 @media (max-width: 380px) {
   html body .hud-rank { width: 150px; }
 }
 html[data-lite] .hud * { transition: none !important; }
+
+/* «Назад» и «Домой»: значок целиком внутри кнопки, под ним подпись. */
+html body .hud-icon {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  width: 92px; min-height: 76px; padding: 6px; font-size: 14px; font-weight: 800; line-height: 1.1; text-align: center;
+}
+html body .hud-icon svg { flex: none; width: 36px; height: 36px; fill-opacity: .5; stroke-width: 2.2; }
+html body .hud-icon span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 600px), (max-height: 480px) {
+  html body .hud-icon { width: 72px; min-height: 60px; padding: 4px; gap: 2px; font-size: 12px; }
+  html body .hud-icon svg { width: 28px; height: 28px; }
+}
 
 /* Слот между «Назад» и «Домой»: панель страницы, например фильтры каталога инструкций. */
 .hud-slot { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 120px; right: 120px; display: flex; justify-content: center; pointer-events: none; }
