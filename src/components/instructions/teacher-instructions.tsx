@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
+import { createPortal } from "react-dom"
 import { Check, Plus, Search, X } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { SubscriptionGate } from "@/components/billing/subscription-gate"
@@ -19,6 +20,28 @@ import "./teacher-instructions.css"
 
 const PAGE = 60
 const KITS = [{ id: "", label: "Все" }, { id: "spike", label: "SPIKE" }, { id: "ev3", label: "EV3" }] as const
+
+/** Панель раздела (набор, поиск, «Добавить») живёт в HUD между «Назад» и «Домой», как панель каталога у ученика. */
+function HudBar({ kit, onKit, query, onQuery, onAdd }: {
+  kit: string; onKit: (kit: "" | "spike" | "ev3") => void; query: string; onQuery: (value: string) => void; onAdd: () => void
+}) {
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
+  useEffect(() => setSlot(document.getElementById("hud-slot")), [])
+  if (!slot) return null
+  return createPortal(
+    <div className="instruction-toolbar instruction-hud-bar ti-hud-bar">
+      <nav className="instruction-chips" aria-label="Набор">
+        {KITS.map((item) => <button key={item.id} type="button" className="instruction-chip" aria-current={kit === item.id ? "page" : undefined} onClick={() => onKit(item.id)}>{item.label}</button>)}
+      </nav>
+      <label className="instruction-search">
+        <input type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Название, номер или тег" aria-label="Поиск инструкции" />
+        <Search size={18} aria-hidden="true" />
+      </label>
+      <button type="button" className="instruction-chip ti-hud-add" onClick={onAdd}><Plus size={16} aria-hidden="true" />Добавить</button>
+    </div>,
+    slot
+  )
+}
 
 /** Раздел «Инструкции» учителя: найти карточку, нажать на неё и поправить всё в одном окне. Теги и ранг сразу у многих — через выбор галочками. */
 export function TeacherInstructions({ initialKit }: { initialKit?: string }) {
@@ -156,19 +179,10 @@ export function TeacherInstructions({ initialKit }: { initialKit?: string }) {
   const topicName = topic && topic !== NO_TOPIC ? topic : ""
   const problem = error || placement.error
 
-  return <main className="rm-page">
-    <div className="rm-shell ti-shell" data-bulk={pickedIds.length > 0 || undefined}>
-      <header className="ti-head">
-        <h1>Инструкции</h1>
-        <label className="ti-search">
-          <Search size={18} aria-hidden="true" />
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Название, номер или тег" aria-label="Поиск инструкции" />
-        </label>
-        <nav className="rm-kits" aria-label="Набор">
-          {KITS.map((item) => <button key={item.id} type="button" className="rm-kit-btn" aria-pressed={kit === item.id} onClick={() => setKit(item.id)}>{item.label}</button>)}
-        </nav>
-        <button type="button" className="rm-btn-primary ti-add" onClick={() => setEditor({ data: { ...emptyEditorData }, placement: placementFor("") })}><Plus size={18} aria-hidden="true" />Добавить</button>
-      </header>
+  return <main className="ti-page">
+    <div className="ti-shell" data-bulk={pickedIds.length > 0 || undefined}>
+      <h1 className="ti-sr-title">Инструкции</h1>
+      <HudBar kit={kit} onKit={setKit} query={query} onQuery={setQuery} onAdd={() => setEditor({ data: { ...emptyEditorData }, placement: placementFor("") })} />
 
       {notice && <p className="ti-notice" role="status"><Check size={16} aria-hidden="true" />{notice}</p>}
       {problem && <p className="ti-error" role="alert">{problem}</p>}

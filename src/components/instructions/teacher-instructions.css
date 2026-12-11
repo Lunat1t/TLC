@@ -1,15 +1,9 @@
-.ti-shell { display: grid; align-content: start; gap: 12px; padding-top: 18px; padding-bottom: 150px; }
-.ti-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
-.ti-head h1 { margin: 0; font-size: 20px; font-weight: 900; margin-right: 4px; }
-.ti-search { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--bs-glow); border-radius: 8px; background: var(--bs-card); }
-.ti-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
 .ti-notice, .ti-error { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 8px; font-weight: 700; }
 .ti-notice { background: var(--bs-tint); }
 .ti-error { background: var(--bs-danger-bg); color: var(--bs-danger); }
 
 .ti-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
 .ti-tags { position: sticky; top: 12px; display: grid; gap: 10px; padding: 14px; border: 1.5px solid var(--bs-glow); border-radius: 12px; background: var(--bs-card); box-shadow: 0 3px 0 var(--bs-lip); max-height: calc(100dvh - 40px); overflow: auto; }
-.ti-shell[data-bulk] .ti-tags { max-height: calc(100dvh - 40px - 38dvh); }
 .ti-tag-list { display: grid; gap: 4px; }
 .ti-tag-list button { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .ti-tag-list button:hover { background: var(--bs-tint); }
@@ -46,7 +40,6 @@
 .ti-bulk-row form { display: flex; gap: 8px; flex: 1 1 220px; }
 .ti-bulk-row input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--bs-glow); border-radius: 8px; background: var(--bs-card); color: inherit; font: inherit; }
 
-.ti-search:focus-within, .ti-tag-list button:focus-visible, .ti-chip:focus-visible, .ti-topic-manager input:focus-visible, .ti-bulk-row input:focus-visible, .ti-link:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 2px; }
 
 @media (max-width: 860px) {
   .ti-body { grid-template-columns: 1fr; }
@@ -55,10 +48,7 @@
   .ti-tag-list button { width: auto; border: 1px solid var(--bs-line); border-radius: 999px; min-height: 36px; }
 }
 @media (max-width: 640px) {
-  .ti-head { flex-direction: column; align-items: stretch; }
-  .ti-head .rm-kits { flex-wrap: nowrap; overflow-x: auto; }
-  .ti-head .rm-kit-btn { flex: none; }
-}
+      }
 
 .ti-open { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 4px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ti-open:hover { background: var(--bs-tint); }
@@ -84,3 +74,24 @@
 .ti-reward button:disabled { opacity: .35; cursor: default; }
 .ti-reward output { min-width: 20px; text-align: center; font-size: 18px; font-weight: 800; }
 .ti-reward-field { display: grid; gap: 6px; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
+
+/* На весь экран под HUD: страница не прокручивается, список и левая колонка листаются каждый внутри себя. */
+html body .ti-page { --ti-top: 96px; --ti-bottom: 24px; display: flex; flex-direction: column; height: calc(100dvh - var(--ti-top) - var(--ti-bottom)); min-height: 0; overflow: hidden; padding: 0 clamp(12px, 2vw, 28px); background: transparent; color: var(--bs-text); }
+@media (max-width: 600px), (max-height: 480px) { html body .ti-page { --ti-top: 80px; --ti-bottom: 16px; } }
+.ti-shell { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.ti-body { flex: 1 1 0; min-height: 0; }
+.ti-tags { position: static; max-height: none; height: 100%; min-height: 0; overflow-y: auto; align-content: start; }
+.ti-list { min-height: 0; overflow-y: auto; align-content: start; padding-right: 4px; }
+.ti-shell[data-bulk] .ti-list, .ti-shell[data-bulk] .ti-tags { padding-bottom: 150px; }
+html body .ti-hud-bar { margin: 0; flex-wrap: nowrap; justify-content: center; display: flex; gap: 8px; align-items: center; }
+html body .ti-hud-bar .instruction-search { flex: 0 1 280px; min-width: 150px; gap: 6px; padding-right: 14px; }
+html body .ti-hud-bar .instruction-chips { flex-wrap: nowrap; }
+html body .ti-hud-bar .instruction-chip { white-space: nowrap; }
+html body .ti-hud-add { display: inline-flex; align-items: center; gap: 6px; background: var(--bs-action); color: var(--bs-on-action); }
+@media (max-width: 860px) { .ti-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); } .ti-tags { height: auto; max-height: 28dvh; } }
+.ti-sr-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Сообщения о результате всплывают поверх списка: наверху страницы их закрывала панель HUD. */
+html body .ti-notice, html body .ti-error { position: fixed; z-index: 1200; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: min(92vw, 560px); box-shadow: 0 3px 0 var(--bs-lip); border: 1.5px solid var(--bs-glow); }
+html body .ti-shell[data-bulk] .ti-notice, html body .ti-shell[data-bulk] .ti-error { bottom: 170px; }
+html body .ti-notice { background: var(--bs-reward); color: var(--bs-on-reward); }
