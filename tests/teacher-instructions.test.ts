@@ -39,10 +39,12 @@ test('filterManagerCards ищет по словам, набору, тегу и �
   assert.equal(filterManagerCards(list, { query: 'животные', kit: '', topic: '' }).length, 1)
 })
 
-test('topicColor даёт тегу один и тот же цвет в пределах палитры', async () => {
-  const { topicColor, TOPIC_COLORS } = await import('../src/lib/instructions/topic-edit.ts')
-  for (const name of ['Спорт', 'SPIKE Prime', 'Роботы', 'Игры']) {
-    assert.equal(topicColor(name), topicColor(name))
-    assert.ok(topicColor(name) >= 0 && topicColor(name) < TOPIC_COLORS)
+test('topicHue даёт тегу один и тот же оттенок и разные оттенки разным тегам', async () => {
+  const { topicHue } = await import('../src/lib/instructions/topic-edit.ts')
+  const names = ['Спорт', 'SPIKE Prime', 'Роботы', 'Игры', 'Машины', 'Животные', 'Механизмы', 'Вентиляторы']
+  for (const name of names) {
+    assert.equal(topicHue(name), topicHue(name))
+    assert.ok(Number.isInteger(topicHue(name)) && topicHue(name) >= 0 && topicHue(name) < 360)
   }
+  assert.ok(new Set(names.map(topicHue)).size >= 7, 'оттенки почти не повторяются')
 })

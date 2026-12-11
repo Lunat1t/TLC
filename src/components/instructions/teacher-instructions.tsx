@@ -1,13 +1,13 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { useRouter } from "next/navigation"
 import { createPortal } from "react-dom"
 import { Check, Plus, Search, X } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { SubscriptionGate } from "@/components/billing/subscription-gate"
 import { catalogCoverUrl, cardCode } from "@/lib/instructions/card-cover"
-import { applyTopicChange, cleanTopic, countTopics, filterManagerCards, NO_TOPIC, topicColor } from "@/lib/instructions/topic-edit"
+import { applyTopicChange, cleanTopic, countTopics, filterManagerCards, NO_TOPIC, topicHue } from "@/lib/instructions/topic-edit"
 import type { CatalogCard } from "@/lib/instructions/types"
 import { ROADMAP_TIER_NUMERALS } from "@/lib/roadmap"
 import { rankNames } from "@/lib/student-level"
@@ -193,7 +193,7 @@ export function TeacherInstructions({ initialKit }: { initialKit?: string }) {
           <div className="ti-tag-list">
             <button type="button" aria-pressed={topic === ""} onClick={() => setTopic("")}>Все теги<span>{cards.length}</span></button>
             <button type="button" aria-pressed={topic === NO_TOPIC} onClick={() => setTopic(NO_TOPIC)}>Без тегов<span>{untagged}</span></button>
-            {allTopics.map((item) => <button key={item.name} type="button" aria-pressed={topic === item.name} onClick={() => setTopic(topic === item.name ? "" : item.name)}><span className="ti-tag-name"><i className="ti-hash" data-c={topicColor(item.name)}>#</i>{item.name}</span><span>{item.count}</span></button>)}
+            {allTopics.map((item) => <button key={item.name} type="button" aria-pressed={topic === item.name} onClick={() => setTopic(topic === item.name ? "" : item.name)}><span className="ti-tag-name"><i className="ti-hash" style={{ "--h": topicHue(item.name) } as CSSProperties}>#</i>{item.name}</span><span>{item.count}</span></button>)}
           </div>
           {topicName && <TopicManager
             key={topicName}
@@ -248,7 +248,7 @@ export function TeacherInstructions({ initialKit }: { initialKit?: string }) {
                   <span className="ti-main">
                     <strong>{card.title}</strong>
                     <small>{openingId === card.id ? "Открываю…" : meta.join(" · ")}</small>
-                    {card.topics.length > 0 && <span className="ti-tags-row">{card.topics.map((name) => <span key={name} className="ti-tag" data-c={topicColor(name)}>#{name}</span>)}</span>}
+                    {card.topics.length > 0 && <span className="ti-tags-row">{card.topics.map((name) => <span key={name} className="ti-tag" style={{ "--h": topicHue(name) } as CSSProperties}>#{name}</span>)}</span>}
                   </span>
                 </button>
               </li>

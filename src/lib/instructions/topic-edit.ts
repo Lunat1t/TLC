@@ -63,12 +63,11 @@ export function filterManagerCards<T extends Pick<CatalogCard, "title" | "slug" 
   })
 }
 
-/** Сколько цветов у тегов (`--bs-*` в теме): тот же тег всегда получает тот же цвет. */
-export const TOPIC_COLORS = 6
-
-/** Номер цвета тега 0..5 по его названию: так теги легко отличать глазами. */
-export function topicColor(name: string): number {
-  let hash = 0
-  for (const char of name) hash = (hash * 31 + char.codePointAt(0)!) >>> 0
-  return hash % TOPIC_COLORS
+/** Оттенок тега 0..359: «случайный», но один и тот же для одного названия, поэтому цвет не меняется между экранами и входами. Хэш FNV-1a с перемешиванием, чтобы похожие названия не попадали в соседние оттенки. */
+export function topicHue(name: string): number {
+  let hash = 2166136261
+  for (const char of name) hash = Math.imul(hash ^ char.codePointAt(0)!, 16777619) >>> 0
+  hash = Math.imul(hash ^ (hash >>> 15), 2246822507) >>> 0
+  hash = Math.imul(hash ^ (hash >>> 13), 3266489909) >>> 0
+  return ((hash ^ (hash >>> 16)) >>> 0) % 360
 }

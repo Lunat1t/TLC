@@ -96,15 +96,9 @@ html body .ti-notice, html body .ti-error { position: fixed; z-index: 1200; left
 html body .ti-shell[data-bulk] .ti-notice, html body .ti-shell[data-bulk] .ti-error { bottom: 170px; }
 html body .ti-notice { background: var(--bs-reward); color: var(--bs-on-reward); }
 
-/* Теги: решётка и свой цвет у каждого, цвета берутся из темы. */
+/* Теги: решётка и свой цвет у каждого. Оттенок --h считается по названию (`topicHue`), поэтому цветов столько, сколько тегов. */
 .ti-tags-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
-.ti-tag { --c: var(--bs-deep); display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 15%, var(--bs-card)); color: color-mix(in srgb, var(--c) 60%, #000); font-size: 13px; font-weight: 800; }
-.ti-hash { --c: var(--bs-deep); font-style: normal; font-weight: 900; color: var(--c); margin-right: 1px; }
+.ti-tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; background: hsl(var(--h) 85% 91%); color: hsl(var(--h) 70% 24%); font-size: 13px; font-weight: 800; }
+.ti-hash { font-style: normal; font-weight: 900; color: hsl(var(--h) 75% 42%); margin-right: 1px; }
 .ti-tag-name { display: inline-flex; min-width: 0; }
 .ti-tag-list button[aria-pressed="true"] .ti-hash { color: inherit; }
-:is(.ti-tag, .ti-hash)[data-c="0"] { --c: var(--bs-sky); }
-:is(.ti-tag, .ti-hash)[data-c="1"] { --c: var(--bs-leaf); }
-:is(.ti-tag, .ti-hash)[data-c="2"] { --c: var(--bs-berry); }
-:is(.ti-tag, .ti-hash)[data-c="3"] { --c: var(--bs-action-text); }
-:is(.ti-tag, .ti-hash)[data-c="4"] { --c: color-mix(in srgb, var(--bs-sky) 50%, var(--bs-berry)); }
-:is(.ti-tag, .ti-hash)[data-c="5"] { --c: color-mix(in srgb, var(--bs-leaf) 50%, var(--bs-sky)); }
