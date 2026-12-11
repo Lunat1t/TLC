@@ -272,7 +272,7 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
 
             {isAdmin && (
               <Link
-                href={`/teacher/roadmap?kit=${kit}`}
+                href={`/teacher/instructions?kit=${kit}`}
                 className="rm-icon-link"
                 aria-label="Настроить карту"
                 title="Настроить карту"
@@ -367,7 +367,7 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
                     : "Скоро здесь появятся роботы и награды навыков."}
                 </p>
                 {isAdmin && (
-                  <Link href={`/teacher/roadmap?kit=${kit}`} className="rm-btn-primary">
+                  <Link href={`/teacher/instructions?kit=${kit}`} className="rm-btn-primary">
                     Открыть конструктор карты
                   </Link>
                 )}

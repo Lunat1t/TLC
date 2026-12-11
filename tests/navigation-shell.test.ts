@@ -118,7 +118,7 @@ test('topbar filters workspace tabs and brand target for guest, parent, and stud
   )
   assert.deepEqual(
     getVisibleMainNavTabs({ userId: 'u2', role: 'teacher' }).map((t) => t.path),
-    ['/teacher/students', '/map', '/projects']
+    ['/teacher/students', '/teacher/instructions', '/map', '/projects']
   )
   assert.deepEqual(
     getVisibleMainNavTabs({ userId: 'u3', role: 'parent' }).map((t) => t.path),

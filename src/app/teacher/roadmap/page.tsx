@@ -1,10 +1,7 @@
-import { TeacherRoadmapAdmin } from "@/components/roadmap/teacher-roadmap-admin"
+import { redirect } from "next/navigation"
 
-export default async function TeacherRoadmapPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ kit?: string }>
-}) {
+// Редактор карты влился в раздел «Инструкции»: ранг ставится прямо в списке инструкций.
+export default async function TeacherRoadmapPage({ searchParams }: { searchParams: Promise<{ kit?: string }> }) {
   const { kit } = await searchParams
-  return <TeacherRoadmapAdmin initialKit={kit} />
+  redirect(kit === "spike" || kit === "ev3" ? `/teacher/instructions?kit=${kit}` : "/teacher/instructions")
 }

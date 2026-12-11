@@ -13,12 +13,16 @@
 - `InstructionCatalogCards` принимает `CatalogCard[]` и открывает выбранную карточку с действиями чтения, скачивания и редактирования. [instruction-catalog-cards.tsx](./instruction-catalog-cards.tsx)
 - `PdfReader` принимает `slug`, `title`, опциональные `kit` и `initialUserId`, поддерживает подгонку всей страницы по ширине и высоте (по умолчанию), режим по ширине, поворот 90°, зум, полноэкранный режим, предрендер `±1` страницы, свайпы/клавиатуру, ползунок и переход на `/map` и `/editor` на последней странице. [pdf-reader.tsx](./pdf-reader.tsx)
 
+- `TeacherInstructions` — раздел «Инструкции» учителя (`/teacher/instructions`): поиск, набор, фильтры по тегу и (у владельца) по рангу. Нажатие на строку открывает одно окно `InstructionEditorDialog`: название, теги, место на карте с наградой (`RankSelect` и `RewardFields`, только владелец `isAdmin`; награда спрятана в «Ещё»), файл и обложка. Выбор галочками открывает панель: теги нажатием (добавить или убрать у всех выбранных), новый тег и «Поставить на ранг». Ранги пишет `useRankPlacement` функциями `tlc_roadmap_*`. Порядок карточек внутри ранга в этом разделе не меняется. [teacher-instructions.tsx](./teacher-instructions.tsx) · [instruction-editor.tsx](./instruction-editor.tsx)
+
 ## Invariants
 
 - `InstructionCatalogCards` показывает действие редактирования после готовности `useAccess` при `canPublish`. Для обложки приоритет имеет `coverAssetId`, затем превью PDF при `hasPdf`. [instruction-catalog-cards.tsx](./instruction-catalog-cards.tsx)
 - `PdfReader` изолирует номер страницы, поворот и локальный кэш PDF в IndexedDB по `userId` (или `"anon"`), перепроверяет доступ по рангу перед выдачей из кэша и ограничивает коэффициент плотности canvas значением 2 и размер каждого canvas четырьмя миллионами пикселей. [pdf-reader.tsx](./pdf-reader.tsx) · [reader-storage.ts](../../lib/instructions/reader-storage.ts)
 
 ## Side Effects
+
+- `TeacherInstructions` читает все опубликованные карточки через `GET /api/admin/instructions`, а теги меняет через `POST /api/admin/instructions/topics` (`{ ids, add, remove }`, функция базы `change_instruction_topics_admin`). Экран обновляется сразу, список заново не грузится. Доступ только при `canPublishCatalog` (администратор или учитель с Pro).
 
 - `editCard` читает данные карточки через `GET /api/admin/instructions/{id}`. `saveCard` отправляет форму через `PATCH` на тот же адрес и вызывает `router.refresh()` после успеха. [instruction-catalog-cards.tsx](./instruction-catalog-cards.tsx)
 - `PdfReader` загружает PDF с `/api/instructions/{slug}/document` с поддержкой HTTP Range (`206`) с потоковой загрузкой, индикатором процентов и автоматическим сохранением полного документа в IndexedDB под ключом `{userId}:{slug}`. Состояние чтения хранится в `localStorage` под ключом `tlc-pdf-state:v1:{userId}:{slug}`. [pdf-reader.tsx](./pdf-reader.tsx)

@@ -19,9 +19,10 @@ export const MAIN_NAV_TABS: readonly NavItem[] = [
   { path: "/projects", label: "Проекты", iconKey: "projects" },
 ]
 
-/** Преподавателю к вкладкам ученика добавлена первая: ученики, ранги и урок. */
+/** Преподавателю к вкладкам ученика добавлены две первые: ученики с рангами и каталог инструкций с тегами. */
 export const TEACHER_NAV_TABS: readonly NavItem[] = [
   { path: "/teacher/students", label: "Ученики", iconKey: "students" },
+  { path: "/teacher/instructions", label: "Инструкции", iconKey: "instructions" },
 ]
 
 const TRANSITION_ROUTE_ORDER: readonly string[] = [
@@ -36,6 +37,7 @@ const TRANSITION_ROUTE_ORDER: readonly string[] = [
   "/join",
   "/teacher/school",
   "/teacher/students",
+  "/teacher/instructions",
   "/teacher/roadmap",
   "/admin/instructions/drive",
   "/link-student",

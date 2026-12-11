@@ -25,6 +25,7 @@ import './startup.test.ts';
 import './editor-orientation.test.ts';
 import './camera-rotation.test.ts';
 import './navigation-shell.test.ts';
+import './teacher-instructions.test.ts';
 import './guest-access.test.ts';
 import './project-list.test.ts';
 import './roadmap.test.ts';
