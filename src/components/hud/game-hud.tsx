@@ -80,8 +80,7 @@ export function GameHud(): ReactNode {
     canManageSchool: access.canManageSchool,
     guest: !access.userId,
   })
-  // «Инструкции» остаются плиткой, остальные разделы уходят в меню.
-  const tiles = extras.filter((item) => item.path === "/instructions")
+  // Инструкции открываются режимом «Свободные инструкции», отдельной кнопки у них нет.
   const menuItems: { path: string; label: string; iconKey: NavIconKey }[] = [
     { path: "/settings", label: "Настройки", iconKey: "settings" },
     ...extras.filter((item) => item.path !== "/instructions"),
@@ -260,8 +259,6 @@ export function GameHud(): ReactNode {
         ) : (
           <span aria-hidden="true" />
         )}
-
-        {renderTiles(tiles)}
 
         {lesson ? (
           <div className="hud-go-row">

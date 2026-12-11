@@ -54,3 +54,13 @@
 
 .instruction-card-title{margin:0;padding:13px 13px 0;font-size:16px;line-height:1.35;font-weight:700;color:#232120;overflow-wrap:anywhere}
 .instruction-add{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 0 18px;padding:0 18px;border-radius:999px;background:var(--bs-action);color:var(--bs-on-action);font-weight:800;text-decoration:none}
+
+.topics-field{display:grid;gap:8px}
+.topics-field-label{font-weight:700}
+.topics-field-chips{display:flex;flex-wrap:wrap;gap:6px}
+.topics-field-chip{border:1px solid #1d1b1a40;border-radius:999px;background:#fff;padding:6px 12px;font-size:14px;cursor:pointer}
+.topics-field-chip[aria-pressed="true"]{background:#555049;border-color:#555049;color:#fff}
+.instruction-admin-more{border-top:1px solid #1d1b1a1f;padding-top:10px}
+.instruction-admin-more>summary{cursor:pointer;font-weight:700}
+.instruction-admin-more[open]>summary{margin-bottom:10px}
+.instruction-admin-more>label{display:grid;gap:6px;margin-bottom:10px}

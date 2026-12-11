@@ -9,6 +9,7 @@ import { driveDownloadPath } from "@/lib/instructions/drive-links"
 import { cardCode, catalogCoverUrl } from "@/lib/instructions/card-cover"
 import { InstructionCardFace } from "./instruction-card-face"
 import { CoverArt } from "./cover-art"
+import { TopicsField } from "./topics-field"
 import type { CatalogCard } from "@/lib/instructions/types"
 import "./instruction-catalog-admin.css"
 
@@ -151,7 +152,6 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
     event.preventDefault()
     if (!editor) return
     const form = new FormData(event.currentTarget)
-    form.set("topics", JSON.stringify(String(form.get("topics") || "").split(",").map((topic) => topic.trim()).filter(Boolean)))
     setSaving(true); setError(""); setNotice("")
     try {
       const response = await fetch(`/api/admin/instructions/${encodeURIComponent(editor.id)}`, { method: "PATCH", body: form })
@@ -245,20 +245,23 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
     {editor && <div className="instruction-admin-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setEditor(null) }}>
       <section className="instruction-admin-dialog" role="dialog" aria-modal="true" aria-labelledby="instruction-admin-title">
         <header className="instruction-admin-dialog-heading">
-          <div><span>УПРАВЛЕНИЕ ИНСТРУКЦИЯМИ</span><h2 id="instruction-admin-title">{editor.id ? "Изменить инструкцию" : "Добавить инструкцию"}</h2></div>
+          <h2 id="instruction-admin-title">{editor.id ? "Изменить инструкцию" : "Добавить инструкцию"}</h2>
           <button type="button" onClick={() => setEditor(null)} disabled={saving} aria-label="Закрыть">×</button>
         </header>
         <form className="instruction-admin-form" onSubmit={saveCard}>
           <label>Название<input name="title" defaultValue={editor.title} required maxLength={120} placeholder="Например, LEGO SPIKE 0297" /></label>
-          <label>Набор LEGO<select name="kit" defaultValue={editor.kit}><option value="spike">SPIKE Prime</option><option value="ev3">LEGO EV3</option></select></label>
-          <label>Описание<textarea name="summary" defaultValue={editor.summary} maxLength={1000} rows={3} placeholder="Коротко опишите модель или сборку" /></label>
-          <label>Темы<input name="topics" defaultValue={editor.topics.join(", ")} maxLength={500} placeholder="робот, механизм, SPIKE Prime" /><small>Разделяйте темы запятыми.</small></label>
-          <label>Ссылка на PDF в Google Drive<input name="url" type="url" required defaultValue={editor.fileId ? `https://drive.google.com/file/d/${editor.fileId}/view` : ""} placeholder="https://drive.google.com/file/d/…/view" /></label>
-          {editor.coverUrl && <div className="instruction-admin-current-cover"><span>Текущая обложка</span><img src={editor.coverUrl} alt="Текущая обложка инструкции" /></div>}
-          <label>Новая обложка — необязательно<input name="cover" type="file" accept="image/jpeg,image/png,image/webp" /><small>Загрузите JPG, PNG или WebP до 3 МБ. Если заменить PDF и не выбрать изображение, обложка создастся из первой страницы PDF.</small></label>
-          <label className="instruction-admin-rights"><input type="checkbox" name="rights" required /><span>Подтверждаю право на публикацию инструкции и обложки.</span></label>
+          <TopicsField key={editor.id} initial={editor.topics} suggestions={cards.flatMap((card) => card.topics)} />
+          <details className="instruction-admin-more">
+            <summary>Файл, обложка и описание</summary>
+            <label>Набор LEGO<select name="kit" defaultValue={editor.kit}><option value="spike">SPIKE Prime</option><option value="ev3">LEGO EV3</option></select></label>
+            <label>Описание<textarea name="summary" defaultValue={editor.summary} maxLength={1000} rows={2} placeholder="Коротко опишите модель" /></label>
+            <label>Ссылка на PDF в Google Drive<input name="url" type="url" defaultValue={editor.fileId ? `https://drive.google.com/file/d/${editor.fileId}/view` : ""} placeholder="https://drive.google.com/file/d/…/view" /></label>
+            {editor.coverUrl && <div className="instruction-admin-current-cover"><img src={editor.coverUrl} alt="Текущая обложка" /></div>}
+            <label>Новая обложка<input name="cover" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+            <label className="instruction-admin-rights"><input type="checkbox" name="rights" /><span>Подтверждаю право на публикацию (нужно, только если меняете PDF или обложку).</span></label>
+          </details>
           {error && <p className="instruction-admin-error" role="alert">{error}</p>}
-          <footer><button type="button" className="instruction-admin-cancel" onClick={() => setEditor(null)} disabled={saving}>Отмена</button><button type="submit" disabled={saving}>{saving ? "Сохраняю…" : "Сохранить изменения"}</button></footer>
+          <footer><button type="button" className="instruction-admin-cancel" onClick={() => setEditor(null)} disabled={saving}>Отмена</button><button type="submit" disabled={saving}>{saving ? "Сохраняю…" : "Сохранить"}</button></footer>
         </form>
       </section>
     </div>}

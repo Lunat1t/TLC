@@ -10,6 +10,7 @@ import { DEFAULT_PLAY_MODE, PLAY_MODE_EVENT, playModeTitle, readPlayMode, type P
 import { getRoadmapCardCoverUrl, isRoadmapKit, type RoadmapKitId } from "@/lib/roadmap"
 import { parseRoadmapStatePayload, type RoadmapStatePayload } from "@/lib/roadmap-client"
 import { createClient } from "@/utils/supabase/client"
+import { FreeInstructions } from "./free-instructions"
 import "./play.css"
 
 type DeckError = "subscription" | "denied" | "failed"
@@ -31,12 +32,7 @@ function deckError(cause: unknown): DeckError {
 
 /** «Начать урок» ученика: колода роботов, открытых его рангом. Выбери карту и собирай по инструкции, учитель увидит ход сборки. */
 export function DeckView() {
-  const { userId, ready, canAccessLearning } = useAccess()
   const [mode, setMode] = useState<PlayModeId>(DEFAULT_PLAY_MODE)
-  const [kit, setKit] = useState<RoadmapKitId>("spike")
-  const [payload, setPayload] = useState<RoadmapStatePayload | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState<DeckError | null>(null)
 
   useEffect(() => {
     const sync = () => setMode(readPlayMode(window.localStorage))
@@ -44,6 +40,16 @@ export function DeckView() {
     window.addEventListener(PLAY_MODE_EVENT, sync)
     return () => window.removeEventListener(PLAY_MODE_EVENT, sync)
   }, [])
+
+  return mode === "free-instructions" ? <FreeInstructions title={playModeTitle(mode)} /> : <GloryRoad title={playModeTitle(mode)} />
+}
+
+function GloryRoad({ title }: { title: string }) {
+  const { userId, ready, canAccessLearning } = useAccess()
+  const [kit, setKit] = useState<RoadmapKitId>("spike")
+  const [payload, setPayload] = useState<RoadmapStatePayload | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState<DeckError | null>(null)
 
   useEffect(() => {
     if (!userId) return
@@ -82,7 +88,7 @@ export function DeckView() {
   return (
     <main className="deck-page">
       <header className="deck-head">
-        <h1>{playModeTitle(mode)}</h1>
+        <h1>{title}</h1>
         <nav className="deck-kits" aria-label="Набор">
           {mapKits.map((item) => (
             <button key={item.id} type="button" className="deck-kit" aria-pressed={kit === item.id} onClick={() => setKit(item.id)}>

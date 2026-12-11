@@ -4,8 +4,9 @@ import { DEFAULT_PLAY_MODE, PLAY_MODES, PLAY_MODE_KEY, isPlayMode, playModeTitle
 import { buildDeck } from '../src/lib/deck.ts'
 import type { RoadmapCard } from '../src/lib/roadmap.ts'
 
-test('there is one mode for now and unknown saved values fall back to it', () => {
-  assert.equal(PLAY_MODES.length, 1)
+test('modes are the glory road and free instructions; unknown saved values fall back to the first', () => {
+  assert.deepEqual(PLAY_MODES.map((m) => m.id), ["glory-road", "free-instructions"])
+  assert.equal(readPlayMode({ getItem: () => "free-instructions" }), "free-instructions")
   assert.equal(playModeTitle(DEFAULT_PLAY_MODE), 'Путь к славе')
   assert.equal(isPlayMode('glory-road'), true)
   assert.equal(isPlayMode('battle'), false)

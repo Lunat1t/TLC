@@ -70,8 +70,6 @@ export async function PATCH(request: Request, context: { params: Promise<{ instr
     if (!title || title.length > 120 || summary.length > 1000 || !["spike", "ev3"].includes(kit)) {
       throw new InstructionError(400, "invalid_instruction", "Проверьте название, описание и набор LEGO.")
     }
-    if (body.get("rights") !== "on") throw new InstructionError(400, "rights_required", "Подтвердите право на публикацию материала.")
-
     const { data: current, error: currentError } = await client.from("instructions")
       .select("id,slug").eq("id", instructionId).eq("status", "published").maybeSingle()
     if (currentError) throw new InstructionError(503, "instruction_unavailable", "Не удалось загрузить карточку инструкции.")
@@ -81,7 +79,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ instr
       throw new InstructionError(503, "document_unavailable", "У этой карточки нет действующей ссылки на PDF.")
     }
 
-    const fileId = driveFileId(body.get("url"))
+    const urlValue = String(body.get("url") || "").trim()
+    const fileId = urlValue ? driveFileId(urlValue) : String(currentFileId)
     if (!fileId) throw new InstructionError(400, "invalid_drive_link", "Вставьте ссылку на PDF в Google Drive.")
     let fileSize = 0
     const pdfChanged = fileId !== currentFileId
@@ -103,6 +102,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ instr
 
     const coverValue = body.get("cover")
     const manualCover = coverValue instanceof File && coverValue.size > 0 ? coverValue : null
+    // Права подтверждаются, только когда в каталог попадает новый файл: правка тем и названия их не требует.
+    if ((pdfChanged || manualCover) && body.get("rights") !== "on") {
+      throw new InstructionError(400, "rights_required", "Подтвердите право на публикацию материала.")
+    }
     let coverBytes: Uint8Array | null = null
     if (manualCover) {
       const validator = coverTypes[manualCover.type as keyof typeof coverTypes]
