@@ -586,3 +586,12 @@ html body .instruction-strip .instruction-card { display: flex; flex-direction: 
 .instruction-catalog-pagination { padding: 4px 0 12px; }
 @media (max-width: 620px) { .instruction-strip { grid-auto-columns: 200px; gap: 12px; } .instruction-strip .instruction-card-title { font-size: 15px; } }
 html body .instruction-hud-bar .instruction-chip { white-space: nowrap; }
+
+/* Красивая полоса прокрутки ленты: тонкая, круглая, в цветах HUD; края ленты мягко гаснут. */
+.instruction-strip { scrollbar-width: thin; scrollbar-color: #8aa07a #e8eadf; padding-bottom: 22px; scroll-padding-inline: 4px; }
+.instruction-strip::-webkit-scrollbar { height: 12px; }
+.instruction-strip::-webkit-scrollbar-track { margin-inline: 24px; border-radius: 999px; background: #e8eadf; box-shadow: inset 0 1px 2px #0000001a; }
+.instruction-strip::-webkit-scrollbar-thumb { border: 2px solid #e8eadf; border-radius: 999px; background: linear-gradient(180deg, #7fb069, #4f9a58); min-width: 80px; }
+.instruction-strip::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #6fa85a, #3f8a49); }
+.instruction-strip::-webkit-scrollbar-thumb:active { background: #3f8a49; }
+@media (pointer: coarse) { .instruction-strip::-webkit-scrollbar { height: 16px; } }
