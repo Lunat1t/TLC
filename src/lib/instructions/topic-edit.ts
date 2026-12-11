@@ -62,3 +62,13 @@ export function filterManagerCards<T extends Pick<CatalogCard, "title" | "slug" 
     return words.every((word) => text.includes(word))
   })
 }
+
+/** Сколько цветов у тегов (`--bs-*` в теме): тот же тег всегда получает тот же цвет. */
+export const TOPIC_COLORS = 6
+
+/** Номер цвета тега 0..5 по его названию: так теги легко отличать глазами. */
+export function topicColor(name: string): number {
+  let hash = 0
+  for (const char of name) hash = (hash * 31 + char.codePointAt(0)!) >>> 0
+  return hash % TOPIC_COLORS
+}

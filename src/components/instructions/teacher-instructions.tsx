@@ -7,7 +7,7 @@ import { Check, Plus, Search, X } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { SubscriptionGate } from "@/components/billing/subscription-gate"
 import { catalogCoverUrl, cardCode } from "@/lib/instructions/card-cover"
-import { applyTopicChange, cleanTopic, countTopics, filterManagerCards, NO_TOPIC } from "@/lib/instructions/topic-edit"
+import { applyTopicChange, cleanTopic, countTopics, filterManagerCards, NO_TOPIC, topicColor } from "@/lib/instructions/topic-edit"
 import type { CatalogCard } from "@/lib/instructions/types"
 import { ROADMAP_TIER_NUMERALS } from "@/lib/roadmap"
 import { rankNames } from "@/lib/student-level"
@@ -193,7 +193,7 @@ export function TeacherInstructions({ initialKit }: { initialKit?: string }) {
           <div className="ti-tag-list">
             <button type="button" aria-pressed={topic === ""} onClick={() => setTopic("")}>Все теги<span>{cards.length}</span></button>
             <button type="button" aria-pressed={topic === NO_TOPIC} onClick={() => setTopic(NO_TOPIC)}>Без тегов<span>{untagged}</span></button>
-            {allTopics.map((item) => <button key={item.name} type="button" aria-pressed={topic === item.name} onClick={() => setTopic(topic === item.name ? "" : item.name)}>{item.name}<span>{item.count}</span></button>)}
+            {allTopics.map((item) => <button key={item.name} type="button" aria-pressed={topic === item.name} onClick={() => setTopic(topic === item.name ? "" : item.name)}><span className="ti-tag-name"><i className="ti-hash" data-c={topicColor(item.name)}>#</i>{item.name}</span><span>{item.count}</span></button>)}
           </div>
           {topicName && <TopicManager
             key={topicName}
@@ -237,7 +237,7 @@ export function TeacherInstructions({ initialKit }: { initialKit?: string }) {
               const code = cardCode(card)
               const placed = placement.byInstruction.get(card.id)
               const isPicked = picked.has(card.id)
-              const meta = [card.kit === "spike" ? "SPIKE" : "EV3", code ? `№ ${code}` : "", mapEditor ? (placed ? `${ROADMAP_TIER_NUMERALS[placed.rankIndex]} · ${rankNames[placed.rankIndex]}` : "не на карте") : "", card.topics.join(", ")].filter(Boolean)
+              const meta = [card.kit === "spike" ? "SPIKE" : "EV3", code ? `№ ${code}` : "", mapEditor ? (placed ? `${ROADMAP_TIER_NUMERALS[placed.rankIndex]} · ${rankNames[placed.rankIndex]}` : "не на карте") : ""].filter(Boolean)
               return <li key={card.id} className="ti-row" data-picked={isPicked || undefined}>
                 <label className="ti-check"><input type="checkbox" checked={isPicked} onChange={() => togglePick(card.id)} aria-label={`Выбрать: ${card.title}`} /></label>
                 <button type="button" className="ti-open" onClick={() => void openEditor(card.id)} disabled={openingId === card.id} aria-label={`Изменить: ${card.title}`}>
@@ -248,6 +248,7 @@ export function TeacherInstructions({ initialKit }: { initialKit?: string }) {
                   <span className="ti-main">
                     <strong>{card.title}</strong>
                     <small>{openingId === card.id ? "Открываю…" : meta.join(" · ")}</small>
+                    {card.topics.length > 0 && <span className="ti-tags-row">{card.topics.map((name) => <span key={name} className="ti-tag" data-c={topicColor(name)}>#{name}</span>)}</span>}
                   </span>
                 </button>
               </li>

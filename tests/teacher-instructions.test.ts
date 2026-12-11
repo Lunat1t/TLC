@@ -38,3 +38,11 @@ test('filterManagerCards ищет по словам, набору, тегу и �
   assert.equal(filterManagerCards(list, { query: '', kit: '', topic: NO_TOPIC })[0].title, 'Вентилятор')
   assert.equal(filterManagerCards(list, { query: 'животные', kit: '', topic: '' }).length, 1)
 })
+
+test('topicColor даёт тегу один и тот же цвет в пределах палитры', async () => {
+  const { topicColor, TOPIC_COLORS } = await import('../src/lib/instructions/topic-edit.ts')
+  for (const name of ['Спорт', 'SPIKE Prime', 'Роботы', 'Игры']) {
+    assert.equal(topicColor(name), topicColor(name))
+    assert.ok(topicColor(name) >= 0 && topicColor(name) < TOPIC_COLORS)
+  }
+})
