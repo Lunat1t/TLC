@@ -17,7 +17,7 @@ import {
 type Change = (changes: Partial<WorkspaceBlock>) => void
 
 const INPUT_CLASS = "h-[38px] rounded-md px-3 bg-white text-[#272423] font-bold text-[15px] shadow-xs"
-const TEXT_CLASS = "whitespace-nowrap text-[16px] font-bold tracking-tight"
+export const TEXT_CLASS = "whitespace-nowrap text-[16px] font-bold tracking-tight"
 
 /**
  * Поле с черновиком: пока ученик печатает («-», «0.» или стёр всё), блок не меняется.
@@ -51,7 +51,7 @@ function DraftInput({
   )
 }
 
-function NumberField({ value, label, clean, onCommit }: {
+export function NumberField({ value, label, clean, onCommit }: {
   value: number
   label: string
   clean: (raw: unknown, fallback: number) => number

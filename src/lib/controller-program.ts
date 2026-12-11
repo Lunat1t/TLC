@@ -54,14 +54,16 @@ export type SensorCondition =
   | { sensorType: "color" | "force" | "imu"; port: string; checks: SensorCheck[] }
 
 export type ControllerAction =
-  | { kind: "run"; port: string; speed: number }
+  | { kind: "run"; port: string; speed: number; follow?: number }
   | { kind: "dc"; port: string; power: number }
-  | { kind: "angle"; port: string; speed: number; degrees: number }
-  | { kind: "time"; port: string; speed: number; ms: number }
+  | { kind: "angle"; port: string; speed: number; degrees: number; follow?: number }
+  | { kind: "time"; port: string; speed: number; ms: number; follow?: number }
   | { kind: "dcTime"; port: string; power: number; ms: number }
   | { kind: "stop"; port: string }
   | { kind: "stopAll" }
-  | { kind: "wait"; ms: number }
+  | { kind: "wait"; ms: number; degrees?: number; follow?: number }
+  /** Блок «Скорость»: общая скорость движения в процентах (100 % = 1000°/с). */
+  | { kind: "speed"; op: "set" | "change"; percent: number; base: number }
   | { kind: "waitSensor"; port: string; op?: "lt" | "gt"; cm?: number; sensorType?: "color" | "force" | "imu"; checks?: SensorCheck[] }
   | { kind: "sensorLights"; port: string; brightness: number }
   | { kind: "imuReset" }

@@ -70,6 +70,7 @@ export const BLOCK_TYPES = Object.freeze([
   'wait',
   'var-set',
   'var-check',
+  'set-speed',
 ]);
 
 export const ACTION_BLOCK_TYPES = Object.freeze([
@@ -82,9 +83,26 @@ export const ACTION_BLOCK_TYPES = Object.freeze([
   'wait',
   'var-set',
   'var-check',
+  'set-speed',
 ]);
 
 export const DEFAULT_WAIT_SECONDS = 1;
+/** Блок «Скорость»: проценты, 100 % = 1000°/с. */
+export const DEFAULT_SET_SPEED_PERCENT = 50;
+export const DEFAULT_CHANGE_SPEED_PERCENT = 10;
+export const MAX_SPEED_PERCENT = 100;
+export function cleanSpeedPercent(value, fallback = DEFAULT_SET_SPEED_PERCENT) {
+  const n = Math.round(Number(value));
+  return Number.isFinite(n) ? Math.max(1, Math.min(MAX_SPEED_PERCENT, n)) : fallback;
+}
+export function cleanSpeedStep(value) {
+  const n = Math.round(Number(value));
+  return Number.isFinite(n) && n !== 0 ? Math.max(-MAX_SPEED_PERCENT, Math.min(MAX_SPEED_PERCENT, n)) : DEFAULT_CHANGE_SPEED_PERCENT;
+}
+/** Скорость в °/с по процентам блока «Скорость». */
+export function percentToDegrees(percent) {
+  return Math.max(1, Math.min(1000, Math.round(percent * 10)));
+}
 export const DEFAULT_VARIABLE = 'счёт';
 export const MAX_VARIABLE_NAME = 16;
 export const MAX_VARIABLE_VALUE = 1000000;
@@ -501,9 +519,12 @@ export function expandActionBlock(child, context = {}) {
     const [leftMul, rightMul] = WHEEL_DIRECTIONS[dir] || WHEEL_DIRECTIONS.forward;
     const modules = Array.isArray(child.modules) ? child.modules : [];
     const baseSpeed = Number.isFinite(settings.speed) ? settings.speed : DEFAULT_SPEED;
-    const rawSpeed = modules.includes('speed') && Number.isFinite(child.speed) ? Number(child.speed) : baseSpeed;
+    const ownSpeed = modules.includes('speed') && Number.isFinite(child.speed);
+    const rawSpeed = ownSpeed ? Number(child.speed) : baseSpeed;
     const clampedSpeed = Math.max(1, Math.min(1000, Math.round(rawSpeed)));
     if (clampedSpeed > 600) maxProtocol = 3;
+    // Без своего модуля «Скорость» блок идёт с текущей скоростью из блока «Скорость».
+    const follow = ownSpeed || !context.followSpeed ? {} : { follow: clampedSpeed };
 
     const leftSpeed = leftMul * clampedSpeed * (settings.leftReversed ? -1 : 1);
     const rightSpeed = rightMul * clampedSpeed * (settings.rightReversed ? -1 : 1);
@@ -511,8 +532,8 @@ export function expandActionBlock(child, context = {}) {
 
     const hasTravel = modules.includes('travel');
     if (!hasTravel) {
-      actions.push({ kind: 'run', port: settings.leftPort, speed: leftSpeed });
-      actions.push({ kind: 'run', port: settings.rightPort, speed: rightSpeed });
+      actions.push({ kind: 'run', port: settings.leftPort, speed: leftSpeed, ...follow });
+      actions.push({ kind: 'run', port: settings.rightPort, speed: rightSpeed, ...follow });
       return { actions, errors, usedPorts, usedSensorPorts, maxProtocol };
     }
 
@@ -540,15 +561,15 @@ export function expandActionBlock(child, context = {}) {
 
     if (unit === 'seconds') {
       const ms = Math.max(10, Math.min(600000, Math.round(value * 1000)));
-      actions.push({ kind: 'time', port: settings.leftPort, speed: leftSpeed, ms });
-      actions.push({ kind: 'time', port: settings.rightPort, speed: rightSpeed, ms });
+      actions.push({ kind: 'time', port: settings.leftPort, speed: leftSpeed, ms, ...follow });
+      actions.push({ kind: 'time', port: settings.rightPort, speed: rightSpeed, ms, ...follow });
       actions.push({ kind: 'wait', ms });
     } else {
       const degrees = Math.max(1, Math.round(value * (unit === 'rotations' ? 360 : 1)));
-      actions.push({ kind: 'angle', port: settings.leftPort, speed: leftSpeed, degrees });
-      actions.push({ kind: 'angle', port: settings.rightPort, speed: rightSpeed, degrees });
+      actions.push({ kind: 'angle', port: settings.leftPort, speed: leftSpeed, degrees, ...follow });
+      actions.push({ kind: 'angle', port: settings.rightPort, speed: rightSpeed, degrees, ...follow });
       const waitMs = Math.round((degrees / clampedSpeed) * 1000) + 150;
-      actions.push({ kind: 'wait', ms: waitMs });
+      actions.push({ kind: 'wait', ms: waitMs, ...(ownSpeed || !context.followSpeed ? {} : { degrees, follow: clampedSpeed }) });
     }
     return { actions, errors, usedPorts, usedSensorPorts, maxProtocol };
   }
@@ -601,9 +622,11 @@ export function expandActionBlock(child, context = {}) {
       errors.push({ button: btn, blockId: child.id, code: problem.code, message: problem.short });
     }
 
-    const rawSpeed = modules.includes('speed') && Number.isFinite(child.speed) ? Number(child.speed) : DEFAULT_SPEED;
+    const ownSpeed = modules.includes('speed') && Number.isFinite(child.speed);
+    const rawSpeed = ownSpeed ? Number(child.speed) : DEFAULT_SPEED;
     const clampedSpeed = Math.max(1, Math.min(1000, Math.round(rawSpeed)));
     if (clampedSpeed > 600) maxProtocol = 3;
+    const follow = ownSpeed || !context.followSpeed ? {} : { follow: clampedSpeed };
 
     const rawPower = Number.isFinite(child.power) ? Number(child.power) : DEFAULT_POWER;
     const clampedPower = Math.max(1, Math.min(100, Math.round(rawPower)));
@@ -630,8 +653,8 @@ export function expandActionBlock(child, context = {}) {
         actions.push({ kind: 'dc', port: portA, power: signA * clampedPower });
         if (portB) actions.push({ kind: 'dc', port: portB, power: signB * clampedPower });
       } else {
-        actions.push({ kind: 'run', port: portA, speed: signA * clampedSpeed });
-        if (portB) actions.push({ kind: 'run', port: portB, speed: signB * clampedSpeed });
+        actions.push({ kind: 'run', port: portA, speed: signA * clampedSpeed, ...follow });
+        if (portB) actions.push({ kind: 'run', port: portB, speed: signB * clampedSpeed, ...follow });
       }
     } else {
       maxProtocol = 3;
@@ -641,8 +664,8 @@ export function expandActionBlock(child, context = {}) {
           actions.push({ kind: 'dcTime', port: portA, power: signA * clampedPower, ms });
           if (portB) actions.push({ kind: 'dcTime', port: portB, power: signB * clampedPower, ms });
         } else {
-          actions.push({ kind: 'time', port: portA, speed: signA * clampedSpeed, ms });
-          if (portB) actions.push({ kind: 'time', port: portB, speed: signB * clampedSpeed, ms });
+          actions.push({ kind: 'time', port: portA, speed: signA * clampedSpeed, ms, ...follow });
+          if (portB) actions.push({ kind: 'time', port: portB, speed: signB * clampedSpeed, ms, ...follow });
         }
         actions.push({ kind: 'wait', ms });
         if (powered) {
@@ -651,10 +674,10 @@ export function expandActionBlock(child, context = {}) {
         }
       } else {
         const degrees = Math.max(1, Math.round(value * (unit === 'rotations' ? 360 : 1)));
-        actions.push({ kind: 'angle', port: portA, speed: signA * clampedSpeed, degrees });
-        if (portB) actions.push({ kind: 'angle', port: portB, speed: signB * clampedSpeed, degrees });
+        actions.push({ kind: 'angle', port: portA, speed: signA * clampedSpeed, degrees, ...follow });
+        if (portB) actions.push({ kind: 'angle', port: portB, speed: signB * clampedSpeed, degrees, ...follow });
         const waitMs = Math.round((degrees / clampedSpeed) * 1000) + 150;
-        actions.push({ kind: 'wait', ms: waitMs });
+        actions.push({ kind: 'wait', ms: waitMs, ...(ownSpeed || powered || !context.followSpeed ? {} : { degrees, follow: clampedSpeed }) });
       }
     }
     return { actions, errors, usedPorts, usedSensorPorts, maxProtocol };

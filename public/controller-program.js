@@ -22,6 +22,8 @@ import {
   cleanVariableName,
   cleanVariableValue,
   cleanWaitSeconds,
+  cleanSpeedPercent,
+  cleanSpeedStep,
   isConditionType,
   variableCondition,
 } from './block-registry.js';
@@ -40,7 +42,7 @@ export {
   getStopPorts,
 };
 
-function compileDriveControls(layout, result, usedPorts, projectChassis, directWorkspaceChassis) {
+function compileDriveControls(layout, result, usedPorts, projectChassis, directWorkspaceChassis, followSpeed = false) {
   if (!Array.isArray(layout?.controls)) return 2;
   const areas = Array.isArray(layout.areas) ? layout.areas : [];
   let maxProtocol = 2;
@@ -77,8 +79,8 @@ function compileDriveControls(layout, result, usedPorts, projectChassis, directW
       const base = { target: { controlId: control.id, input }, button: input, sourceBlockId: control.id, driveAreaId: area.id };
       result.handlers.push({
         ...base, event: 'pressed', actions: [
-          { kind: 'run', port: leftPort, speed: left * speed * (leftReversed ? -1 : 1) },
-          { kind: 'run', port: rightPort, speed: right * speed * (rightReversed ? -1 : 1) },
+          { kind: 'run', port: leftPort, speed: left * speed * (leftReversed ? -1 : 1), ...(followSpeed ? { follow: speed } : {}) },
+          { kind: 'run', port: rightPort, speed: right * speed * (rightReversed ? -1 : 1), ...(followSpeed ? { follow: speed } : {}) },
         ],
       }, {
         ...base, event: 'released', actions: [
@@ -167,6 +169,10 @@ export function describeAction(action) {
       return action.op === 'change'
         ? `Изменить ${action.name} на ${action.value}`
         : `Задать ${action.name} = ${action.value}`;
+    case 'speed':
+      return action.op === 'change'
+        ? `Скорость ${action.percent > 0 ? '+' : ''}${action.percent}%`
+        : `Скорость ${action.percent}%`;
     case 'waitVar':
       return `Ждать, пока ${describeVariable(action.condition)}`;
     case 'sound': {
@@ -435,6 +441,8 @@ export function compileControllerProgram(project) {
   const rawBlocks = extractBlocks(project);
   const blocks = rawBlocks.filter(b => b && typeof b === 'object' && typeof b.id === 'string');
   const chassis = resolveProjectChassis(project);
+  // Скорость запоминается в действиях только там, где есть блок «Скорость»: остальные проекты не меняются.
+  const followSpeed = blocks.some(b => b.type === 'set-speed');
   const controls = buildKnownControls(project, blocks);
 
   const buttonRoots = blocks.filter(b => b.type === 'button' && !b.parentId);
@@ -620,6 +628,22 @@ export function compileControllerProgram(project) {
           continue;
         }
 
+        if (child.type === 'set-speed') {
+          const change = Array.isArray(child.modules) && child.modules.includes('change');
+          const percent = change ? cleanSpeedStep(child.amount) : cleanSpeedPercent(child.amount);
+          const baseSpeed = chassis?.configured && Number.isFinite(chassis.settings?.speed) ? chassis.settings.speed : DEFAULT_SPEED;
+          out.push({
+            kind: 'speed',
+            op: change ? 'change' : 'set',
+            percent,
+            // С чего начинается «Прибавить», пока скорость ещё не задана: скорость шасси.
+            base: Math.max(1, Math.min(100, Math.round(baseSpeed / 10))),
+          });
+          // Выше 600°/с хаб понимает только протокол v3.
+          if (change || percent > 60) maxProtocol = 3;
+          continue;
+        }
+
         if (child.type === 'var-check') {
           out.push({ kind: 'waitVar', condition: variableCondition(child) });
           continue;
@@ -631,7 +655,7 @@ export function compileControllerProgram(project) {
         }
 
         if (['stop', 'drive', 'pair', 'chassis', 'sensor'].includes(child.type)) {
-          const expanded = expandActionBlock(child, { hub, button: btn, chassis });
+          const expanded = expandActionBlock(child, { hub, button: btn, chassis, followSpeed });
           result.errors.push(...expanded.errors);
           out.push(...expanded.actions);
           for (const port of expanded.usedPorts) allUsedPorts.add(port);
@@ -683,7 +707,7 @@ export function compileControllerProgram(project) {
   }
 
   const directWorkspaceChassis = normalizeChassisSettings(project.workspace?.chassis);
-  const driveProtocol = compileDriveControls(project.workspace?.controlLayout, result, allUsedPorts, chassis, directWorkspaceChassis);
+  const driveProtocol = compileDriveControls(project.workspace?.controlLayout, result, allUsedPorts, chassis, directWorkspaceChassis, followSpeed);
   if (driveProtocol > maxProtocol) maxProtocol = driveProtocol;
   result.protocol = maxProtocol;
   result.ports = Array.from(allUsedPorts).sort();

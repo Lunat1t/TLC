@@ -5,6 +5,10 @@ import type { HubType } from "./projects"
 import {
   DEFAULT_VARIABLE,
   DEFAULT_WAIT_SECONDS,
+  cleanSpeedPercent,
+  cleanSpeedStep,
+  percentToDegrees,
+  DEFAULT_SET_SPEED_PERCENT,
   cleanVariableName,
   cleanVariableValue,
   cleanWaitSeconds,
@@ -68,7 +72,7 @@ export type ControllerEvent = "hold" | "pressed" | "released"
 export { isPairedBlock }
 export type { ChassisDirection, ImuAxis, SensorColor, SensorModule, SensorOp, SensorType }
 
-export type BlockType = "start" | "when" | "drive" | "pair" | "chassis" | "if" | "loop" | "button" | "stop" | "motor-buttons" | "sensor" | "sound" | "wait" | "var-set" | "var-check"
+export type BlockType = "start" | "when" | "drive" | "pair" | "chassis" | "if" | "loop" | "button" | "stop" | "motor-buttons" | "sensor" | "sound" | "wait" | "var-set" | "var-check" | "set-speed"
 const LIBRARY_BLOCK_TYPES = new Set<BlockType>(BLOCK_TYPES as readonly BlockType[])
 export type MotorDirection = "forward" | "backward"
 export type TravelUnit = "rotations" | "degrees" | "seconds"
@@ -238,7 +242,7 @@ export function blockHeight(block: Pick<WorkspaceBlock, "type" | "height">): num
       IF_FOOT_HEIGHT
     )
   if (block.type === "button") return 58
-  if (["stop", "sensor", "sound", "wait", "var-set", "var-check"].includes(block.type)) return 64
+  if (["stop", "sensor", "sound", "wait", "var-set", "var-check", "set-speed"].includes(block.type)) return 64
   if (block.type === "motor-buttons") return block.height ?? 132
   return block.type === "pair" || block.type === "drive" || block.type === "chassis" ? 64 : 58
 }
@@ -513,6 +517,14 @@ export function readBlocks(
           modules: normalizeModules("var-set", block.modules) as MotorModule[],
           variable: cleanVariableName(block.variable),
           amount: cleanVariableValue(block.amount),
+        }
+      }
+      if (type === "set-speed") {
+        const modules = normalizeModules("set-speed", block.modules) as MotorModule[]
+        return {
+          ...base,
+          modules,
+          amount: modules.includes("change" as MotorModule) ? cleanSpeedStep(block.amount) : cleanSpeedPercent(block.amount),
         }
       }
       if (type === "var-check") {
@@ -815,6 +827,9 @@ export function addBlock(
   if (type === "var-set") {
     Object.assign(block, { modules: [], variable: DEFAULT_VARIABLE, amount: 0 })
   }
+  if (type === "set-speed") {
+    Object.assign(block, { modules: [], amount: DEFAULT_SET_SPEED_PERCENT })
+  }
   if (type === "var-check") {
     Object.assign(block, { variable: DEFAULT_VARIABLE, compare: "gt", amount: 0 })
   }
@@ -906,7 +921,7 @@ export function updateDrive(
   return readBlocks(
     {
       blocks: source.map((block) => {
-        if (block.id !== id || !["drive", "pair", "chassis", "if", "loop", "button", "stop", "sensor", "sound", "wait", "var-set", "var-check"].includes(block.type)) return block
+        if (block.id !== id || !["drive", "pair", "chassis", "if", "loop", "button", "stop", "sensor", "sound", "wait", "var-set", "var-check", "set-speed"].includes(block.type)) return block
         const merged: WorkspaceBlock = { ...block, ...changes }
         if (block.type === "pair" && changes.type === "drive") {
           merged.type = "drive"
@@ -1201,8 +1216,8 @@ export function generatePybricks(
   let hasStopAll = false
   let usesSound = false
   for (const block of driveBlocks) {
-    if (block.type === "wait" || block.type === "var-set" || block.type === "var-check") {
-      // Паузы и переменные не занимают портов.
+    if (block.type === "wait" || block.type === "var-set" || block.type === "var-check" || block.type === "set-speed") {
+      // Паузы, переменные и скорость не занимают портов.
     } else if (block.type === "sound") {
       // Динамик хаба не занимает портов.
       usesSound = true
@@ -1302,10 +1317,25 @@ export function generatePybricks(
   }
   for (const [name, id] of variables) lines.push(`${id} = 0  # ${name}`)
   if (variables.size) lines.push("")
+  // Блок «Скорость»: общая скорость движения; None — у каждого блока своя.
+  const usesSpeedBlock = clean.some((b) => b.type === "set-speed")
+  if (usesSpeedBlock) {
+    lines.push(
+      "speed_now = None  # блок «Скорость»: °/с, None — как в самом блоке",
+      "",
+      "def cur_speed(base):",
+      "    return base if speed_now is None else speed_now",
+      ""
+    )
+  }
+  const speedExpr = (base: number, own: boolean) => (usesSpeedBlock && !own ? `cur_speed(${base})` : String(base))
   const variableExpr = (b: WorkspaceBlock) => {
     const { variable, op, value } = variableCondition(b)
     return `${variables.get(variable)} ${op === "gt" ? ">" : op === "lt" ? "<" : "=="} ${value}`
   }
+
+  // «-cur_speed(360)» и «-360» читаются одинаково; число без знака остаётся числом.
+  const signed = (sign: number, amount: string) => (sign < 0 ? `-${amount}` : amount)
 
   function emitBlock(block: WorkspaceBlock, indent: string) {
     if (block.type === "start" || block.type === "when" || block.type === "button") return
@@ -1322,6 +1352,18 @@ export function generatePybricks(
           ? `${indent}${id} = round(${id} + ${value}, 2)`
           : `${indent}${id} = ${value}`
       )
+      return
+    }
+    if (block.type === "set-speed") {
+      if (block.modules?.includes("change")) {
+        const base = percentToDegrees(Math.round((resolvedChassis.speed || MOTOR_SPEED) / 10))
+        const step = cleanSpeedStep(block.amount) * 10
+        lines.push(
+          `${indent}speed_now = max(10, min(1000, (${base} if speed_now is None else speed_now) + (${step})))`
+        )
+      } else {
+        lines.push(`${indent}speed_now = ${percentToDegrees(cleanSpeedPercent(block.amount))}`)
+      }
       return
     }
     if (block.type === "var-check") {
@@ -1417,8 +1459,13 @@ export function generatePybricks(
       const spd = block.modules?.includes("speed")
         ? block.speed || MOTOR_SPEED
         : resolvedChassis.speed || MOTOR_SPEED
-      const leftSpeed = lMul * spd * (resolvedChassis.leftReversed ? -1 : 1)
-      const rightSpeed = rMul * spd * (resolvedChassis.rightReversed ? -1 : 1)
+      const ownSpeed = Boolean(block.modules?.includes("speed"))
+      const wheel = (mul: number, reversed: boolean) =>
+        usesSpeedBlock && !ownSpeed
+          ? signed(mul * (reversed ? -1 : 1), speedExpr(spd, false))
+          : String(mul * spd * (reversed ? -1 : 1))
+      const leftSpeed = wheel(lMul, resolvedChassis.leftReversed)
+      const rightSpeed = wheel(rMul, resolvedChassis.rightReversed)
       const lp = resolvedChassis.leftPort.toLowerCase()
       const rp = resolvedChassis.rightPort.toLowerCase()
       if (!block.modules?.includes("travel")) {
@@ -1435,7 +1482,10 @@ export function generatePybricks(
         )
       } else {
         const deg = Math.max(1, Math.round((block.value ?? 1) * (block.unit === "rotations" ? 360 : 1)))
-        const waitMs = Math.round((deg / Math.max(1, spd)) * 1000) + 150
+        const waitMs =
+          usesSpeedBlock && !ownSpeed
+            ? `${deg * 1000} // ${speedExpr(Math.max(1, spd), false)} + 150`
+            : String(Math.round((deg / Math.max(1, spd)) * 1000) + 150)
         lines.push(
           `${indent}motor_${lp}.run_angle(${leftSpeed}, ${deg}, then=Stop.BRAKE, wait=False)`,
           `${indent}motor_${rp}.run_angle(${rightSpeed}, ${deg}, then=Stop.BRAKE, wait=False)`,
@@ -1544,9 +1594,10 @@ export function generatePybricks(
     const [problem] = validateModuleRules(block.type, block, { target: "export" })
     if (problem) throw new Error(problem.message)
     const powered = modules.includes("power")
-    const speed = modules.includes("speed")
-      ? block.speed || MOTOR_SPEED
-      : MOTOR_SPEED
+    const ownSpeed = modules.includes("speed")
+    const baseSpeed = ownSpeed ? block.speed || MOTOR_SPEED : MOTOR_SPEED
+    // Число или cur_speed(...): скорость из блока «Скорость» подхватывается при запуске.
+    const speed = speedExpr(baseSpeed, ownSpeed)
     const power = block.power || 50
     const value = block.value || 1
     const sign = block.direction === "backward" ? -1 : 1
@@ -1563,10 +1614,10 @@ export function generatePybricks(
       )
       if (block.unit === "seconds") {
         const command = powered ? "dc" : "run"
-        const amount = powered ? power : speed
+        const amount = powered ? String(power) : speed
         lines.push(
-          `${indent}    ${motor}.${command}(${sign * amount})`,
-          `${indent}    ${motor2}.${command}(${sign2 * amount})`,
+          `${indent}    ${motor}.${command}(${signed(sign, amount)})`,
+          `${indent}    ${motor2}.${command}(${signed(sign2, amount)})`,
           `${indent}    wait(${Math.round(value * 1000)})`
         )
       } else {
@@ -1577,8 +1628,8 @@ export function generatePybricks(
         const done = (name: string) =>
           hub === "ev3" ? `${name}.control.done()` : `${name}.done()`
         lines.push(
-          `${indent}    ${motor}.run_angle(${sign * speed}, ${angle}, then=Stop.BRAKE, wait=False)`,
-          `${indent}    ${motor2}.run_angle(${sign2 * speed}, ${angle}, then=Stop.BRAKE, wait=False)`,
+          `${indent}    ${motor}.run_angle(${signed(sign, speed)}, ${angle}, then=Stop.BRAKE, wait=False)`,
+          `${indent}    ${motor2}.run_angle(${signed(sign2, speed)}, ${angle}, then=Stop.BRAKE, wait=False)`,
           `${indent}    while not (${done(motor)} and ${done(motor2)}):`,
           `${indent}        wait(10)`
         )
@@ -1603,11 +1654,11 @@ export function generatePybricks(
       )
     } else if (block.unit === "seconds") {
       lines.push(
-        `${indent}${motor}.run_time(${sign * speed}, ${Math.round(value * 1000)}, then=Stop.BRAKE)`
+        `${indent}${motor}.run_time(${signed(sign, speed)}, ${Math.round(value * 1000)}, then=Stop.BRAKE)`
       )
     } else {
       lines.push(
-        `${indent}${motor}.run_angle(${sign * speed}, ${Math.max(1, Math.round(value * (block.unit === "rotations" ? 360 : 1)))}, then=Stop.BRAKE)`
+        `${indent}${motor}.run_angle(${signed(sign, speed)}, ${Math.max(1, Math.round(value * (block.unit === "rotations" ? 360 : 1)))}, then=Stop.BRAKE)`
       )
     }
   }

@@ -71,7 +71,7 @@ type Clock={now:()=>number;setTimeout:(fn:()=>void,ms:number)=>ReturnType<typeof
 const systemClock:Clock={now:()=>Date.now(),setTimeout:(fn,ms)=>setTimeout(fn,ms),clearTimeout:id=>clearTimeout(id),setInterval:(fn,ms)=>setInterval(fn,ms),clearInterval:id=>clearInterval(id)}
 const LOOP_TICK_MS=10
 /** Есть ли в списке датчики, паузы или переменные: тогда программа идёт и в пробном режиме. */
-const hasSensorFlow=(list:ControllerAction[]):boolean=>list.some(a=>a.kind==='branch'||a.kind==='waitSensor'||a.kind==='pause'||a.kind==='var'||a.kind==='waitVar'||(a.kind==='loop'&&(Boolean(a.condition)||hasSensorFlow(a.bodyActions))))
+const hasSensorFlow=(list:ControllerAction[]):boolean=>list.some(a=>a.kind==='branch'||a.kind==='waitSensor'||a.kind==='pause'||a.kind==='var'||a.kind==='waitVar'||a.kind==='speed'||(a.kind==='loop'&&(Boolean(a.condition)||hasSensorFlow(a.bodyActions))))
 const sleep=(ms:number,signal?:AbortSignal,clock:Clock=systemClock)=>new Promise<void>((resolve,reject)=>{
   if(signal?.aborted)return reject(abortError('Отменено'))
   const timer=clock.setTimeout(()=>{signal?.removeEventListener('abort',abort);resolve()},ms)
@@ -180,6 +180,17 @@ export function createControllerSession(transport:Transport,clock:Clock=systemCl
   let snapshot:ControllerProgram|null=null
   // Динамик один: новый звук прерывает предыдущий.
   let sound:{key:string;abort:AbortController;done:Promise<void>}|null=null
+  // Скорость из блока «Скорость», %. null — блоки едут со своей скоростью; сбрасывается при запуске.
+  let speedPercent:number|null=null
+  const withSpeed=(action:ControllerAction):ControllerAction=>{
+    if(speedPercent===null)return action
+    const degrees=speedPercent*10
+    if((action.kind==='run'||action.kind==='angle'||action.kind==='time')&&action.follow)
+      return {...action,speed:Math.max(-1000,Math.min(1000,Math.round(action.speed/action.follow*degrees)))}
+    // Пауза после «на угол» зависит от скорости: пересчитываем, иначе блок кончится раньше мотора.
+    if(action.kind==='wait'&&action.follow&&action.degrees)return {...action,ms:Math.round(action.degrees/degrees*1000)+150}
+    return action
+  }
   const runners=new Map<string,AbortController>();const owners=new Map<string,AbortController>();const held=new Set<string>()
   type ActiveHold={key:string;handler:ControllerHandler;ports:string[];ownedRunners:Set<AbortController>}
   const activeHolds=new Map<string,ActiveHold>()
@@ -457,7 +468,8 @@ export function createControllerSession(transport:Transport,clock:Clock=systemCl
       timer=clock.setTimeout(wake,100)
     })
     const runList=async(list:ControllerAction[])=>{
-      for(const action of list){
+      for(const planned of list){
+        const action=withSpeed(planned)
         if(runner.signal.aborted||epoch!==generation)break
         if(action.kind==='sound'){
           log(describeAction(action))
@@ -476,6 +488,12 @@ export function createControllerSession(transport:Transport,clock:Clock=systemCl
           publish({variables:{...state.variables,[action.name]:roundVariable(base+action.value)}})
           log(`${describeAction(action)} → ${state.variables[action.name]}`)
           notifySensorWaiters()
+          continue
+        }
+        if(action.kind==='speed'){
+          const current=speedPercent??action.base
+          speedPercent=Math.max(1,Math.min(100,action.op==='change'?current+action.percent:action.percent))
+          log(`${describeAction(action)} → ${speedPercent}%`)
           continue
         }
         if(action.kind==='waitSensor'||action.kind==='waitVar'){
@@ -739,7 +757,7 @@ export function createControllerSession(transport:Transport,clock:Clock=systemCl
         const errors=controllerRuntimeErrors({...program,handlers:[{button:'up',event:'pressed',sourceBlockId:'startup',actions:program.startup},...watchers.map(watcher=>({button:'up' as const,event:'pressed' as const,sourceBlockId:watcher.sourceBlockId??'startup',actions:[watcher]}))]},state.protocol,new Set(state.ports),state.sensorPortsKnown?new Set(state.sensorPorts):undefined,state.sensorPortsKnown?state.sensorTypes:undefined)
         if(errors.length){publish({message:errors[0].message});return}
       }
-      clear();snapshot=structuredClone(program);const generation=epoch
+      clear();snapshot=structuredClone(program);speedPercent=null;const generation=epoch
       publish({variables:{},program:live?'live-running':'trial-running',uploadProgress:null,message:live?'Программа запущена':'Пробный режим: команды роботу не отправляются'})
       if(program.startup.length){log('Запуск → '+program.startup.map(describeAction).filter(Boolean).join(' · '));if(live||hasSensorFlow(program.startup))void runActions('startup',program.startup,generation,live)}
       // «Когда» следит за условием всё время, пока идёт программа, и в пробном режиме тоже.

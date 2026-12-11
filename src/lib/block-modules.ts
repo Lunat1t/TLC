@@ -1,7 +1,7 @@
 import * as Raw from "../../public/block-modules.js"
 
 export type ModuleId = "pair" | "speed" | "power" | "travel" | "times" | "while" | "volume" | "wait" | "change"
-export type ModuleBlockType = "drive" | "pair" | "chassis" | "loop" | "sound" | "var-set"
+export type ModuleBlockType = "drive" | "pair" | "chassis" | "loop" | "sound" | "var-set" | "set-speed"
 export type ModuleIconKey = "gauge" | "zap" | "volume" | null
 
 export interface ModuleDef {

@@ -167,6 +167,12 @@ export const BLOCK_MODULES = Object.freeze({
     required: Object.freeze([]),
     fallback: Object.freeze([]),
   }),
+  'set-speed': Object.freeze({
+    menu: Object.freeze(['change']),
+    legacy: Object.freeze([]),
+    required: Object.freeze([]),
+    fallback: Object.freeze([]),
+  }),
   sound: Object.freeze({
     menu: Object.freeze(['volume', 'times', 'wait']),
     legacy: Object.freeze([]),
@@ -240,7 +246,8 @@ export function moduleAddPatch(blockType, id, block = {}) {
     case 'times':
       return { times: DEFAULT_LOOP_TIMES };
     case 'change':
-      return { amount: 1 };
+      // «Скорость»: шаг в процентах; «Задать переменную»: на сколько изменить.
+      return { amount: blockType === 'set-speed' ? 10 : 1 };
     case 'volume':
       return { volume: DEFAULT_SOUND_VOLUME };
     default:

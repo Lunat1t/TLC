@@ -15,6 +15,7 @@ import { LoopBlock } from "@/components/editor/loop-block"
 import { ModuleBar } from "@/components/editor/module-bar"
 import { SoundBlock } from "@/components/editor/sound-block"
 import { VariableCheckBlock, VariableSetBlock, WaitBlock } from "@/components/editor/variable-blocks"
+import { SpeedBlock } from "@/components/editor/speed-block"
 import { WhenBlock } from "@/components/editor/when-block"
 import { isConditionType, sensorPortsFor } from "@/lib/block-registry"
 import { type ControlInstance, type ControlLayout } from "@/lib/control-workspace"
@@ -218,8 +219,9 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
   const isVarSetBlock = block.type === "var-set"
   const isVarCheckBlock = block.type === "var-check"
   const isVariableBlock = isVarSetBlock || isVarCheckBlock
+  const isSpeedBlock = block.type === "set-speed"
   // Простые действия без портов: общий вид, цвет задаёт категория.
-  const isPlainBlock = isSoundBlock || isWaitBlock || isVariableBlock
+  const isPlainBlock = isSoundBlock || isWaitBlock || isVariableBlock || isSpeedBlock
   const isMotorButtons = block.type === "motor-buttons"
   const blockError = controllerErrorsByBlockId.get(block.id)
   const isSelected = block.id === selectedId
@@ -278,6 +280,8 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
               ? "Блок звука. Перетащите за заголовок"
             : isWaitBlock
               ? "Блок Ждать. Перетащите за заголовок"
+            : isSpeedBlock
+              ? "Блок скорости. Перетащите за фон"
             : isVariableBlock
               ? "Блок переменной. Перетащите за фон"
             : isStopBlock
@@ -347,7 +351,7 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
         setSelectedId(block.id)
         finishBlockMove(block.id, block.x + dx, block.y + dy)
       }}
-      data-block-cat={isMotorButtons ? undefined : isContainerBlock ? "logic" : isSensorBlock ? "sensors" : isSoundBlock ? "sound" : isVariableBlock ? "variables" : isWaitBlock ? "logic-action" : isStopBlock || isChassisBlock || motorBlock ? "motion" : "events"}
+      data-block-cat={isMotorButtons ? undefined : isContainerBlock ? "logic" : isSensorBlock ? "sensors" : isSoundBlock ? "sound" : isVariableBlock ? "variables" : isWaitBlock ? "logic-action" : isStopBlock || isChassisBlock || isSpeedBlock || motorBlock ? "motion" : "events"}
       className={`absolute touch-none select-none ${checking && isMotorButtons ? "cursor-default" : "cursor-grab"} ${
         isMoving
           ? "z-30 cursor-grabbing scale-[1.02] shadow-2xl"
@@ -802,6 +806,15 @@ export function CanvasBlock({ block }: { block: WorkspaceBlock }) {
         />
       ) : isWaitBlock ? (
         <WaitBlock
+          block={block}
+          errorMessage={blockError}
+          onChange={(changes) => {
+            if (!project) return
+            saveBlocks(updateDrive(blocks, block.id, changes, project.hub))
+          }}
+        />
+      ) : isSpeedBlock ? (
+        <SpeedBlock
           block={block}
           errorMessage={blockError}
           onChange={(changes) => {
