@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowRightLeft,
   Gamepad2,
+  Gauge,
   Hourglass,
   LayoutGrid,
   Monitor,
@@ -54,6 +55,7 @@ export const BLOCK_CATEGORIES = [
       { type: "chassis", label: "Ехать", icon: Navigation },
       { type: "drive", label: "Движение мотора", icon: ArrowRight },
       { type: "stop", label: "Стоп мотора", icon: Square },
+      { type: "set-speed", label: "Скорость", icon: Gauge },
     ],
   },
   {

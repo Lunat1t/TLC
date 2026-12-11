@@ -60,6 +60,12 @@ export const VARIABLE_OP_LABELS = RawRegistry.VARIABLE_OP_LABELS as Readonly<Rec
 export const cleanVariableName = RawRegistry.cleanVariableName as (name: unknown) => string
 export const roundVariable = RawRegistry.roundVariable as (value: number) => number
 export const cleanVariableValue = RawRegistry.cleanVariableValue as (raw: unknown, fallback?: number) => number
+export const DEFAULT_SET_SPEED_PERCENT = RawRegistry.DEFAULT_SET_SPEED_PERCENT as number
+export const DEFAULT_CHANGE_SPEED_PERCENT = RawRegistry.DEFAULT_CHANGE_SPEED_PERCENT as number
+export const MAX_SPEED_PERCENT = RawRegistry.MAX_SPEED_PERCENT as number
+export const cleanSpeedPercent = RawRegistry.cleanSpeedPercent as (value: unknown, fallback?: number) => number
+export const cleanSpeedStep = RawRegistry.cleanSpeedStep as (value: unknown) => number
+export const percentToDegrees = RawRegistry.percentToDegrees as (percent: number) => number
 export const cleanWaitSeconds = RawRegistry.cleanWaitSeconds as (raw: unknown, fallback?: number) => number
 export const isConditionType = RawRegistry.isConditionType as (type: unknown) => boolean
 export const variableCondition = RawRegistry.variableCondition as (block: unknown) => { variable: string; op: VariableOp; value: number }

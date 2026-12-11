@@ -7,6 +7,7 @@ import './loop-block.test.js';
 import './when-block.test.js';
 import './sound.test.ts';
 import './variables.test.ts';
+import './speed-block.test.ts';
 import './controller-program.test.js';
 import './app.test.js';
 import './controller-ui.test.js';
