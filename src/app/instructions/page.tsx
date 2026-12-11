@@ -3,13 +3,13 @@ import { Search } from "lucide-react"
 import { InstructionCatalogCards } from "@/components/instructions/instruction-catalog-cards"
 import { getServerEntitlements } from "@/lib/billing/server"
 import { catalogView } from "@/lib/instructions/catalog-view"
-import { catalogCounts, listCatalog } from "@/lib/instructions/catalog"
+import { catalogCounts, catalogTopics, listCatalog } from "@/lib/instructions/catalog"
 import "./instructions.css"
 
 export default async function InstructionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ kit?: string; q?: string; cursor?: string }>
+  searchParams: Promise<{ kit?: string; q?: string; cursor?: string; topic?: string }>
 }) {
   const { userId, entitlements } = await getServerEntitlements()
   const view = catalogView(userId, entitlements.canAccessLearning)
@@ -23,16 +23,19 @@ export default async function InstructionsPage({
   }
   const kit = params.kit === "spike" || params.kit === "ev3" ? params.kit : ""
   const q = String(params.q || "").slice(0, 100)
+  const topic = String(params.topic || "").slice(0, 40)
+  const topics = await catalogTopics(kit || null).catch(() => [] as string[])
   const counts = await catalogCounts().catch(() => ({ all: null, spike: null, ev3: null }))
   const chips = [
     { id: "", label: "Все", count: counts.all },
     { id: "spike", label: "SPIKE Prime", count: counts.spike },
     { id: "ev3", label: "EV3", count: counts.ev3 },
   ] as const
-  const chipHref = (id: string) => {
+  const chipHref = (id: string, nextTopic = "") => {
     const query = new URLSearchParams()
     if (id) query.set("kit", id)
     if (q) query.set("q", q)
+    if (nextTopic) query.set("topic", nextTopic)
     const text = query.toString()
     return text ? `/instructions?${text}` : "/instructions"
   }
@@ -55,10 +58,19 @@ export default async function InstructionsPage({
         </nav>
         <form action="/instructions" className="instruction-search" role="search">
           {kit && <input type="hidden" name="kit" value={kit} />}
+          {topic && <input type="hidden" name="topic" value={topic} />}
           <input name="q" type="search" defaultValue={q} placeholder="Найти сборку" aria-label="Найти сборку" />
           <button type="submit" aria-label="Найти"><Search size={18} aria-hidden="true" /></button>
         </form>
       </div>
+      {topics.length > 0 && (
+        <nav className="instruction-chips instruction-topic-chips" aria-label="Тема">
+          <Link href={chipHref(kit)} className="instruction-chip" aria-current={topic ? undefined : "page"}>Все темы</Link>
+          {topics.map((name) => (
+            <Link key={name} href={chipHref(kit, name)} className="instruction-chip" aria-current={topic === name ? "page" : undefined}>{name}</Link>
+          ))}
+        </nav>
+      )}
       {view === "preview" && (
         <p role="status" className="instruction-message">
           {userId ? (

@@ -18,9 +18,37 @@ function decodeCursor(cursor?: string | null) {
   }
 }
 
-export async function listCatalog(input: { kit?: string | null; q?: string | null; cursor?: string | null }) {
+const TOPIC_MAX_PAGES = 15
+
+/** Все карточки набора и запроса: страницы каталога подряд, пока они есть. */
+async function allCards(kit: Kit | null, q: string) {
+  const items: CatalogCard[] = []
+  let after: { time: string | null; id: string | null } = { time: null, id: null }
+  for (let page = 0; page < TOPIC_MAX_PAGES; page++) {
+    const result = await cachedCatalog(kit, q, after.time, after.id)
+    items.push(...result.items)
+    if (!result.nextCursor) break
+    after = decodeCursor(result.nextCursor)
+  }
+  return items
+}
+
+/** Темы набора, самые частые первыми: из них на странице строятся кнопки. */
+export async function catalogTopics(kitInput?: string | null): Promise<string[]> {
+  const kit: Kit | null = kitInput ? asKit(kitInput) : null
+  const count = new Map<string, number>()
+  for (const item of await allCards(kit, "")) for (const name of new Set(item.topics)) count.set(name, (count.get(name) ?? 0) + 1)
+  return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ru")).map(([name]) => name)
+}
+
+export async function listCatalog(input: { kit?: string | null; q?: string | null; cursor?: string | null; topic?: string | null }) {
   const kit: Kit | null = input.kit ? asKit(input.kit) : null
   const q = String(input.q || "").trim().slice(0, 100)
+  const topic = String(input.topic || "").trim().slice(0, 40)
+  if (topic) {
+    const items = (await allCards(kit, q)).filter((item) => item.topics.includes(topic))
+    return { items, nextCursor: null, totalCount: items.length }
+  }
   const after = decodeCursor(input.cursor)
   return cachedCatalog(kit, q, after.time, after.id)
 }

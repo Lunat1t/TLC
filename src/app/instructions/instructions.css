@@ -565,3 +565,4 @@
   .pdf-header-main { width: 100%; flex-basis: auto; }
   .pdf-zoom-wrap { flex: 1 1 100px; }
 }
+.instruction-topic-chips{flex-wrap:wrap;margin:0 0 14px}

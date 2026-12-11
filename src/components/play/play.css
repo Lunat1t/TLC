@@ -32,4 +32,3 @@ html body .hud-mode-list .hud-menu-item { justify-content: space-between; width:
   .hud-go-row { gap: 8px; }
   html body .hud-mode > .hud-btn { min-height: 44px; padding: 0 12px; font-size: 14px; }
 }
-.deck-topics { flex-wrap: wrap; }

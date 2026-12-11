@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Check, Wrench } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { buildDeck } from "@/lib/deck"
@@ -10,7 +11,6 @@ import { DEFAULT_PLAY_MODE, PLAY_MODE_EVENT, playModeTitle, readPlayMode, type P
 import { getRoadmapCardCoverUrl, isRoadmapKit, type RoadmapKitId } from "@/lib/roadmap"
 import { parseRoadmapStatePayload, type RoadmapStatePayload } from "@/lib/roadmap-client"
 import { createClient } from "@/utils/supabase/client"
-import { FreeInstructions } from "./free-instructions"
 import "./play.css"
 
 type DeckError = "subscription" | "denied" | "failed"
@@ -32,6 +32,7 @@ function deckError(cause: unknown): DeckError {
 
 /** «Начать урок» ученика: колода роботов, открытых его рангом. Выбери карту и собирай по инструкции, учитель увидит ход сборки. */
 export function DeckView() {
+  const router = useRouter()
   const [mode, setMode] = useState<PlayModeId>(DEFAULT_PLAY_MODE)
 
   useEffect(() => {
@@ -41,7 +42,12 @@ export function DeckView() {
     return () => window.removeEventListener(PLAY_MODE_EVENT, sync)
   }, [])
 
-  return mode === "free-instructions" ? <FreeInstructions title={playModeTitle(mode)} /> : <GloryRoad title={playModeTitle(mode)} />
+  // «Свободные инструкции» — это обычный каталог инструкций: он готовится на сервере и открывается сразу.
+  useEffect(() => {
+    if (mode === "free-instructions") router.replace("/instructions")
+  }, [mode, router])
+
+  return mode === "free-instructions" ? null : <GloryRoad title={playModeTitle(mode)} />
 }
 
 function GloryRoad({ title }: { title: string }) {
