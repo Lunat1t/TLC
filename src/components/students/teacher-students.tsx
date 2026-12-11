@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Check, Wrench } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
@@ -8,7 +8,7 @@ import { SubscriptionGate } from "@/components/billing/subscription-gate"
 import { rankNames } from "@/lib/student-level"
 import { RankIcon } from "@/components/roadmap/rank-icon"
 import { SkillMark } from "@/components/roadmap/skill-mark"
-import { isStudentOffline, loadOnlineStudents, PRESENCE_POLL_MS, pageProgress, setSkill, studentStatus, type ClassRpcClient, type ClassSkill, type OnlineStudent } from "@/lib/presence"
+import { isStudentOffline, loadOnlineStudents, minutesOnStep, PRESENCE_POLL_MS, pageProgress, setSkill, SLOW_STEP_MINUTES, studentStatus, trackStepSince, type ClassRpcClient, type ClassSkill, type OnlineStudent } from "@/lib/presence"
 import { mapKits, tokenSkills } from "@/lib/map-kits"
 import { computeKitRoadmapState, getRoadmapCardCoverUrl, type RoadmapCard, type RoadmapKitId } from "@/lib/roadmap"
 import { mapRpcCard } from "@/lib/roadmap-client"
@@ -29,6 +29,15 @@ export function TeacherStudents() {
   const [kit, setKit] = useState<RoadmapKitId>("spike")
   const [cards, setCards] = useState<RoadmapCard[]>([])
   const [students, setStudents] = useState<OnlineStudent[]>([])
+  // Сколько ученик на одном шаге: считаем по тому, что видел учитель с открытой страницей.
+  const stepSince = useRef(new Map<string, { key: string; since: number }>())
+  const [now, setNow] = useState(() => Date.now())
+  const applyStudents = useCallback((list: OnlineStudent[]) => {
+    const time = Date.now()
+    stepSince.current = trackStepSince(stepSince.current, list, time)
+    setNow(time)
+    setStudents(list)
+  }, [])
   const [records, setRecords] = useState<Record<string, StudentRecord | null>>({})
   const [query, setQuery] = useState("")
   const [openId, setOpenId] = useState<string | null>(null)
@@ -49,7 +58,7 @@ export function TeacherStudents() {
       if (catalog.error) throw catalog.error
       const raw = (catalog.data as { cards?: unknown } | null)?.cards
       setCards(Array.isArray(raw) ? raw.map(mapRpcCard).filter((c): c is RoadmapCard => c !== null) : [])
-      setStudents(list)
+      applyStudents(list)
       setRecords(await loadStudentRecords(client, list.map((s) => s.studentId)))
     } catch (cause) {
       setError(
@@ -60,7 +69,7 @@ export function TeacherStudents() {
     } finally {
       setLoading(false)
     }
-  }, [client])
+  }, [applyStudents, client])
 
   useEffect(() => {
     if (ready && allowed && (canManageSchool || isAdmin)) void load()
@@ -72,10 +81,10 @@ export function TeacherStudents() {
     if (!polling) return
     const timer = window.setInterval(() => {
       if (document.visibilityState !== "visible") return
-      loadOnlineStudents(client).then(setStudents, () => {})
+      loadOnlineStudents(client).then(applyStudents, () => {})
     }, PRESENCE_POLL_MS)
     return () => window.clearInterval(timer)
-  }, [client, polling])
+  }, [applyStudents, client, polling])
 
   async function toggle(studentId: string, card: RoadmapCard, skill: ClassSkill, done: boolean) {
     // Полученный ранг база не понижает, поэтому об этом спрашиваем до зачёта, который его повышает.
@@ -195,9 +204,14 @@ export function TeacherStudents() {
                     {student.online && student.title && (
                       <small>
                         {student.title}
-                        {student.page && student.pages ? ` · ${student.page}/${student.pages}` : ""}
+                        {student.page && student.pages ? ` · шаг ${student.page} из ${student.pages}` : ""}
                       </small>
                     )}
+                    {student.online && student.instructionId && !student.built && (() => {
+                      const seen = stepSince.current.get(student.studentId)
+                      const minutes = seen ? minutesOnStep(seen.since, now) : 0
+                      return minutes >= 1 ? <small className={minutes >= SLOW_STEP_MINUTES ? "st-slow" : undefined}>{minutes} мин на этом шаге</small> : null
+                    })()}
                     {student.online && student.instructionId && (
                       <span className="st-bar" aria-hidden="true"><span style={{ width: `${student.built ? 100 : pageProgress(student)}%` }} /></span>
                     )}

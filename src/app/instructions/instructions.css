@@ -67,13 +67,6 @@
   border-bottom: 1px solid var(--reader-border);
 }
 
-.pdf-header-main {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 
 .pdf-back-link {
   flex: 0 0 auto;
@@ -94,7 +87,7 @@
   background: var(--reader-control-hover);
 }
 
-.pdf-header-main strong {
+.pdf-header strong {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -104,18 +97,6 @@
   font-weight:700;
 }
 
-.pdf-counter {
-  flex: 0 0 auto;
-  padding: 4px 10px;
-  border-radius:6px;
-  border: 1px solid var(--reader-border);
-  background: var(--reader-control-bg);
-  color: var(--reader-ink);
-  font-size: 13px;
-  font-weight:700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 
 .pdf-header-actions {
   flex: 0 0 auto;
@@ -152,23 +133,6 @@
   cursor: not-allowed;
 }
 
-.pdf-zoom-wrap {
-  display: inline-flex;
-  align-items: center;
-}
-
-.pdf-zoom-wrap select {
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: 10px;
-  border: 1px solid var(--reader-border);
-  background: var(--reader-control-bg);
-  color: var(--reader-ink);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .pdf-paper-area {
   position: relative;
   flex: 1 1 0%;
@@ -178,11 +142,11 @@
   padding: 14px 12px;
   background: var(--reader-table);
   text-align: center;
-  touch-action: pan-y pinch-zoom;
+  touch-action: pan-y;
 }
 
 .pdf-paper-area.is-zoomed {
-  touch-action: pan-x pan-y pinch-zoom;
+  touch-action: pan-x pan-y;
 }
 
 .pdf-canvas {
@@ -322,6 +286,7 @@
   flex: 0 0 auto;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 14px;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   background: var(--reader-surface);
@@ -334,18 +299,20 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 56px;
-  min-height: 52px;
-  padding: 0 16px;
-  border-radius: 6px;
+  min-width: 120px;
+  min-height: 60px;
+  padding: 0 22px;
+  border-radius: 12px;
   border: 1px solid var(--reader-border);
   background: var(--reader-control-bg);
   color: var(--reader-ink);
-  font-size: 14px;
-  font-weight:700;
+  font-size: 17px;
+  font-weight: 800;
   cursor: pointer;
 }
 
+.pdf-step-next { flex: 1 1 0; max-width: 340px; }
+.pdf-step-prev { flex: 0 1 auto; }
 .pdf-step-next:not(:disabled) {
   background: var(--reader-accent);
   color: var(--reader-accent-ink);
@@ -357,122 +324,10 @@
   cursor: not-allowed;
 }
 
-.pdf-pager {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.pdf-range {
-  -webkit-appearance: none;
-  appearance: none;
-  flex: 1 1 auto;
-  min-width: 64px;
-  height: 10px;
-  border-radius:6px;
-  background: linear-gradient(
-    to right,
-    var(--reader-accent) 0%,
-    var(--reader-accent) var(--pdf-progress, 0%),
-    var(--reader-border) var(--pdf-progress, 0%),
-    var(--reader-border) 100%
-  );
-  cursor: pointer;
-}
-
-.pdf-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--reader-accent);
-  border: 3px solid var(--reader-surface);
-  box-shadow: 0 3px 0 rgba(29,27,26,.16);
-  cursor: pointer;
-}
-
-.pdf-range::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--reader-accent);
-  border: 3px solid var(--reader-surface);
-  box-shadow: 0 3px 0 rgba(29,27,26,.16);
-  cursor: pointer;
-}
-
-.pdf-range:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.pdf-page-box {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight:700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.pdf-page-box input {
-  width: 56px;
-  min-height: 44px;
-  padding: 6px 8px;
-  border-radius: 10px;
-  border: 1px solid var(--reader-border);
-  background: var(--reader-control-bg);
-  color: var(--reader-ink);
-  text-align: center;
-  font-weight:700;
-}
-
-@media (max-width: 900px) {
-  .pdf-step-label {
-    display: none;
-  }
-  .pdf-step-btn {
-    min-width: 56px;
-    min-height: 52px;
-    padding: 0 12px;
-  }
-}
-
 @media (max-width: 600px) {
-  .pdf-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    padding: 8px 10px;
-  }
-  .pdf-header-main {
-    gap: 6px;
-  }
   .pdf-back-link {
     padding: 0 6px;
     font-size: 13px;
-  }
-  .pdf-header-actions {
-    justify-content: space-between;
-    gap: 6px;
-  }
-  .pdf-btn-label {
-    display: none;
-  }
-  .pdf-tool-btn {
-    padding: 0 10px;
-  }
-  .pdf-zoom-wrap {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  .pdf-zoom-wrap select {
-    width: 100%;
   }
   .pdf-paper-area {
     padding: 10px 8px;
@@ -491,17 +346,6 @@
   .pdf-footer {
     gap: 8px;
     padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-  }
-  .pdf-pager {
-    gap: 8px;
-  }
-  .pdf-page-box {
-    gap: 4px;
-    font-size: 12px;
-  }
-  .pdf-page-box input {
-    width: 46px;
-    padding: 4px 6px;
   }
   .instruction-filters input,
   .instruction-filters select {
@@ -543,27 +387,13 @@
   .instruction-catalog-heading{margin-bottom:18px}
 }
 
-/* Reader tools fit tablet portrait and compact laptop windows. */
-@media (max-width: 1200px) {
-  .pdf-header { flex-wrap: wrap; gap: 4px; }
-  .pdf-header-main { flex-basis: 100%; }
-  .pdf-header-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
-  .pdf-btn-label { display: none; }
-}
 .pdf-status-pill { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1; }
 .pdf-state-card { width: min(100%, 440px); box-sizing: border-box; }
-@media (max-height: 600px) and (min-width: 601px) {
-  .pdf-header { flex-wrap: nowrap; padding: 4px 10px; min-height: 52px; }
-  .pdf-header-main { flex-basis: auto; }
-  .pdf-header-main strong, .pdf-back-link span { display: none; }
-  .pdf-header-actions { width: auto; flex-wrap: nowrap; }
-  .pdf-footer { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
-  .pdf-step-btn { min-height: 44px; }
-}
-
-@media (max-width: 600px) {
-  .pdf-header-main { width: 100%; flex-basis: auto; }
-  .pdf-zoom-wrap { flex: 1 1 100px; }
+/* Низкий экран (планшет лёжа): шапка и подвал тоньше, кнопки остаются крупными. */
+@media (max-height: 600px) {
+  .pdf-header { min-height: 52px; padding: 4px 10px; }
+  .pdf-header strong, .pdf-back-link span { display: none; }
+  .pdf-footer { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
 }
 .instruction-sr-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html body .instruction-toolbar{margin-bottom:18px}
@@ -614,3 +444,19 @@ html body .instruction-topic-chip[aria-current="page"] i { color: inherit; }
 html body .instruction-topic-name { color: inherit; }
 .instruction-topic-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
 .instruction-topic-tag { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: hsl(var(--h) 85% 91%); color: hsl(var(--h) 70% 24%); font-size: 13px; font-weight: 800; }
+
+/* Подвал: «Назад», шаг с полоской, крупное «Дальше». */
+.pdf-step-info { flex: 1 1 0; min-width: 0; display: grid; gap: 6px; justify-items: center; text-align: center; }
+.pdf-step-info strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.pdf-bar { width: min(100%, 260px); height: 8px; border-radius: 999px; background: var(--reader-border); overflow: hidden; }
+.pdf-bar i { display: block; height: 100%; border-radius: 999px; background: var(--reader-accent); transition: width 160ms ease-out; }
+.pdf-header .pdf-tool-btn { padding: 0; }
+.pdf-resume { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 999px; font-weight: 700; }
+.pdf-resume button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--reader-accent); color: var(--reader-accent-ink); font: inherit; font-weight: 800; cursor: pointer; }
+.pdf-zoom-reset { position: sticky; top: 8px; z-index: 2; float: right; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--reader-border); background: var(--reader-control-bg); color: var(--reader-ink); font: inherit; font-weight: 800; cursor: pointer; }
+@media (max-width: 600px) {
+  .pdf-step-btn { min-width: 64px; padding: 0 14px; }
+  .pdf-step-prev .pdf-step-label { display: none; }
+  .pdf-bar { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .pdf-bar i { transition: none; } }

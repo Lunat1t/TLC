@@ -1,17 +1,17 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from "react"
 import Link from "next/link"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 import {
   ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
+  ArrowRight,
   Download,
   Maximize2,
   Minimize2,
   RefreshCw,
   RotateCw,
+  ZoomOut,
 } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { markBuilt, reportActivity, type ClassRpcClient } from "@/lib/presence"
@@ -25,9 +25,9 @@ import {
   calculateCanvasPixelRatio,
   clampPageNumber,
   deleteCachedPdfBytes,
+  describeReaderError,
   loadStoredReaderState,
   normalizeReaderUserId,
-  normalizeZoom,
   readCachedPdfBytes,
   rotateClockwise,
   saveStoredReaderState,
@@ -61,12 +61,11 @@ interface PreRenderedEntry {
   cssHeight: number
 }
 
-const ZOOM_LABELS: Record<ReaderZoom, string> = {
-  1: "По ширине",
-  1.25: "125%",
-  1.5: "150%",
-  2: "200%",
-}
+/** Двойное касание приближает до этого масштаба и возвращает обратно. */
+const DOUBLE_TAP_ZOOM: ReaderZoom = 2
+const DOUBLE_TAP_MS = 320
+/** Страница всегда целиком: масштаб меняется двойным касанием или щипком. */
+const FIT_MODE = "page" as const
 
 export function PdfReader({ slug, title, instructionId, kit, initialUserId = "anon" }: PdfReaderProps) {
   const { userId: sessionUserId, ready: accessReady } = useAccess()
@@ -76,12 +75,11 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
 
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
   const [page, setPage] = useState(1)
-  const [pageDraft, setPageDraft] = useState("1")
   const [rotation, setRotation] = useState<PdfRotation>(0)
   const [zoom, setZoom] = useState<ReaderZoom>(1)
   const [stateReady, setStateReady] = useState(false)
   const [busy, setBusy] = useState(true)
-  const [fitMode, setFitMode] = useState<"page" | "width">("page")
+  const [resumeFrom, setResumeFrom] = useState<number | null>(null)
   const [loadProgress, setLoadProgress] = useState<number | null>(null)
   const [error, setError] = useState("")
   const [gateBlocked, setGateBlocked] = useState<GateBlockedState | null>(null)
@@ -95,6 +93,8 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const preRenderedRef = useRef<Map<string, PreRenderedEntry>>(new Map())
   const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null)
+  const lastTapRef = useRef<{ x: number; y: number; time: number } | null>(null)
+  const pinchRef = useRef<{ distance: number; ratio: number } | null>(null)
   const [size, setSize] = useState({ width: 640, height: 480 })
   const { width, height } = size
 
@@ -154,7 +154,7 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
   // Clear pre-rendered cache whenever layout/document parameters change.
   useEffect(() => {
     preRenderedRef.current.clear()
-  }, [pdf, effectiveUserId, width, height, fitMode, zoom, rotation])
+  }, [pdf, effectiveUserId, width, height, zoom, rotation])
 
   // Load document (with user-scoped IndexedDB cache + live gate re-check).
   useEffect(() => {
@@ -169,6 +169,7 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
     setGateBlocked(null)
     setOfflineCached(false)
     setLoadProgress(null)
+    setResumeFrom(null)
 
     const saved = loadStoredReaderState(effectiveUserId, slug)
     setPage(saved.page)
@@ -269,12 +270,14 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
 
         setPdf(doc)
         setPage((prev) => clampPageNumber(prev, doc.numPages))
+        // Ученик вернулся к инструкции: подсказываем, откуда продолжаем, и даём начать сначала.
+        if (saved.page > 1) setResumeFrom(clampPageNumber(saved.page, doc.numPages))
         setStateReady(true)
         setLoadProgress(100)
         setBusy(false)
-      } catch {
+      } catch (cause) {
         if (!alive) return
-        setError("Не удалось открыть PDF. Проверьте соединение и повторите или скачайте оригинал.")
+        setError(describeReaderError(cause, navigator.onLine))
         setBusy(false)
       }
     })()
@@ -285,27 +288,39 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
     }
   }, [slug, effectiveUserId, initialUserId, mapHref, retryToken])
 
+  // Подсказка «Продолжаем с шага» исчезает, как только ученик листает, или через несколько секунд.
   useEffect(() => {
-    setPageDraft(String(page))
-  }, [page])
+    if (resumeFrom === null) return
+    if (page !== resumeFrom) {
+      setResumeFrom(null)
+      return
+    }
+    const timer = window.setTimeout(() => setResumeFrom(null), 8000)
+    return () => window.clearTimeout(timer)
+  }, [page, resumeFrom])
 
-  const commitPageDraft = useCallback(
-    (raw: string) => {
-      if (!pdf) {
-        setPageDraft(String(page))
-        return
-      }
-      const trimmed = raw.trim()
-      if (!/^\d+$/.test(trimmed)) {
-        setPageDraft(String(page))
-        return
-      }
-      const next = clampPageNumber(trimmed, pdf.numPages)
-      setPage(next)
-      setPageDraft(String(next))
-    },
-    [pdf, page],
-  )
+  // Пока ученик собирает, экран планшета не гаснет.
+  useEffect(() => {
+    const wakeLock = (navigator as Navigator & { wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinel> } }).wakeLock
+    if (!wakeLock) return
+    let sentinel: WakeLockSentinel | null = null
+    let active = true
+    const acquire = () => {
+      if (!active || document.visibilityState !== "visible" || sentinel) return
+      wakeLock.request("screen").then((lock) => {
+        if (!active) { void lock.release(); return }
+        sentinel = lock
+        lock.addEventListener("release", () => { if (sentinel === lock) sentinel = null })
+      }, () => {})
+    }
+    acquire()
+    document.addEventListener("visibilitychange", acquire)
+    return () => {
+      active = false
+      document.removeEventListener("visibilitychange", acquire)
+      void sentinel?.release().catch(() => {})
+    }
+  }, [])
 
   // Persist user-scoped page & rotation once the document is hydrated.
   useEffect(() => {
@@ -322,14 +337,14 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
     const preloadRenders: RenderTask[] = []
 
     let preloadTimer: ReturnType<typeof setTimeout> | undefined
-    const currentKey = `${page}:${width}:${height}:${fitMode}:${zoom}:${rotation}`
+    const currentKey = `${page}:${width}:${height}:${FIT_MODE}:${zoom}:${rotation}`
 
     async function renderPageToCanvas(targetPage: number, targetCanvas: HTMLCanvasElement, trackActive: boolean) {
       const pdfPage = await currentPdf.getPage(targetPage)
       if (cancelled) return null
       const effectiveRotation = (pdfPage.rotate + rotation) % 360
       const baseView = pdfPage.getViewport({ scale: 1, rotation: effectiveRotation })
-      const fitScale = calculateReaderScale(width, height, baseView.width, baseView.height, fitMode)
+      const fitScale = calculateReaderScale(width, height, baseView.width, baseView.height, FIT_MODE)
       const viewport = pdfPage.getViewport({ scale: fitScale * zoom, rotation: effectiveRotation })
 
       const ratio = calculateCanvasPixelRatio(viewport.width, viewport.height, window.devicePixelRatio)
@@ -354,7 +369,7 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
       const neighbors = selectPreloadPages(page, currentPdf.numPages)
       for (const neighbor of neighbors) {
         if (cancelled) return
-        const key = `${neighbor}:${width}:${height}:${fitMode}:${zoom}:${rotation}`
+        const key = `${neighbor}:${width}:${height}:${FIT_MODE}:${zoom}:${rotation}`
         if (preRenderedRef.current.has(key)) continue
         const offscreen = document.createElement("canvas")
         try {
@@ -427,7 +442,7 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
         task.cancel()
       }
     }
-  }, [pdf, page, width, height, fitMode, zoom, rotation])
+  }, [pdf, page, width, height, zoom, rotation])
 
   // Keyboard navigation: Left/Right arrows + Escape for pseudo-fullscreen.
   useEffect(() => {
@@ -461,29 +476,73 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [pdf, isPseudoFullscreen])
 
+  const stepZoom = useCallback((direction: 1 | -1) => {
+    setZoom((current) => {
+      const index = READER_ZOOM_OPTIONS.indexOf(current)
+      return READER_ZOOM_OPTIONS[Math.max(0, Math.min(READER_ZOOM_OPTIONS.length - 1, index + direction))]
+    })
+  }, [])
+
+  const toggleZoom = useCallback(() => setZoom((current) => (current === 1 ? DOUBLE_TAP_ZOOM : 1)), [])
+
+  const touchDistance = (event: TouchEvent<HTMLDivElement>) =>
+    Math.hypot(event.touches[0].clientX - event.touches[1].clientX, event.touches[0].clientY - event.touches[1].clientY)
+
   function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
-    if (zoom !== 1 || event.touches.length !== 1) {
+    if (event.touches.length === 2) {
       touchStartRef.current = null
+      pinchRef.current = { distance: touchDistance(event), ratio: 1 }
       return
     }
+    pinchRef.current = null
     const touch = event.touches[0]
-    touchStartRef.current = { x: touch.clientX, y: touch.clientY, time: Date.now() }
+    touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY, time: Date.now() } : null
+  }
+
+  function handleTouchMove(event: TouchEvent<HTMLDivElement>) {
+    const pinch = pinchRef.current
+    if (pinch && event.touches.length === 2 && pinch.distance > 0) pinch.ratio = touchDistance(event) / pinch.distance
   }
 
   function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
+    const pinch = pinchRef.current
+    if (pinch) {
+      if (event.touches.length > 0) return
+      pinchRef.current = null
+      if (pinch.ratio > 1.15) stepZoom(1)
+      else if (pinch.ratio < 0.87) stepZoom(-1)
+      return
+    }
     const start = touchStartRef.current
     touchStartRef.current = null
-    if (!start || !pdf || zoom !== 1 || event.changedTouches.length !== 1) return
+    if (!start || !pdf || event.changedTouches.length !== 1) return
     const touch = event.changedTouches[0]
     const dx = touch.clientX - start.x
     const dy = touch.clientY - start.y
     const dt = Date.now() - start.time
-    if (dt > 800 || Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.4) return
+    // Короткое касание на месте: два подряд меняют масштаб.
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && dt < 250) {
+      const last = lastTapRef.current
+      if (last && start.time - last.time < DOUBLE_TAP_MS && Math.hypot(start.x - last.x, start.y - last.y) < 40) {
+        lastTapRef.current = null
+        toggleZoom()
+      } else {
+        lastTapRef.current = { x: start.x, y: start.y, time: start.time }
+      }
+      return
+    }
+    // Листаем свайпом только при обычном масштабе: при увеличении жест двигает страницу.
+    if (zoom !== 1 || dt > 800 || Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.4) return
     if (dx < 0) {
       setPage((p) => Math.min(pdf.numPages, p + 1))
     } else {
       setPage((p) => Math.max(1, p - 1))
     }
+  }
+
+  function handleDoubleClick(event: MouseEvent<HTMLDivElement>) {
+    // На мышке двойной щелчок по странице делает то же, что двойное касание.
+    if (pdf && event.target === canvasRef.current) toggleZoom()
   }
 
   const activeFullscreen = isFullscreen || isPseudoFullscreen
@@ -532,54 +591,22 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
       className={`pdf-reader${activeFullscreen ? " is-fullscreen" : ""}`}
     >
       <header className="pdf-header">
-        <div className="pdf-header-main">
-          <Link href={`/instructions/${encodeURIComponent(slug)}`} className="pdf-back-link">
-            <ArrowLeft size={18} aria-hidden="true" />
-            <span>Инструкция</span>
-          </Link>
-          <strong title={title}>{title}</strong>
-          <span className="pdf-counter" aria-label="Текущая страница">
-            {pdf ? `${page} / ${pdf.numPages}` : "…"}
-          </span>
-        </div>
-
+        <Link href={`/instructions/${encodeURIComponent(slug)}`} className="pdf-back-link">
+          <ArrowLeft size={20} aria-hidden="true" />
+          <span>Инструкция</span>
+        </Link>
+        <strong title={title}>{title}</strong>
         <div className="pdf-header-actions">
           <button
             type="button"
             className="pdf-tool-btn"
             disabled={!pdf}
             onClick={() => setRotation((r) => rotateClockwise(r))}
-            aria-label="Повернуть на 90°"
-            title="Повернуть на 90°"
+            aria-label="Повернуть страницу"
+            title="Повернуть страницу"
           >
-            <RotateCw size={18} aria-hidden="true" />
-            <span className="pdf-btn-label">Поворот</span>
+            <RotateCw size={20} aria-hidden="true" />
           </button>
-
-          <label className="pdf-zoom-wrap">
-            <span className="sr-only">Масштаб</span>
-            <select
-              aria-label="Масштаб"
-              value={zoom === 1 ? fitMode : zoom}
-              disabled={!pdf}
-              onChange={(e) => {
-                const value = e.target.value
-                if (value === "page" || value === "width") {
-                  setFitMode(value)
-                  setZoom(1)
-                } else setZoom(normalizeZoom(Number(value)))
-              }}
-            >
-              <option value="page">Вся страница</option>
-              <option value="width">По ширине</option>
-              {READER_ZOOM_OPTIONS.filter((opt) => opt !== 1).map((opt) => (
-                <option key={opt} value={opt}>
-                  {ZOOM_LABELS[opt]}
-                </option>
-              ))}
-            </select>
-          </label>
-
           <button
             type="button"
             className="pdf-tool-btn"
@@ -588,19 +615,8 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
             aria-label={activeFullscreen ? "Выйти из полноэкранного режима" : "Во весь экран"}
             title={activeFullscreen ? "Выйти из полноэкранного режима" : "Во весь экран"}
           >
-            {activeFullscreen ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}
-            <span className="pdf-btn-label">{activeFullscreen ? "Свернуть" : "Во весь экран"}</span>
+            {activeFullscreen ? <Minimize2 size={20} aria-hidden="true" /> : <Maximize2 size={20} aria-hidden="true" />}
           </button>
-
-          <a
-            href={downloadHref}
-            className="pdf-tool-btn"
-            aria-label="Скачать PDF"
-            title="Скачать PDF"
-          >
-            <Download size={18} aria-hidden="true" />
-            <span className="pdf-btn-label">Скачать</span>
-          </a>
         </div>
       </header>
 
@@ -609,12 +625,28 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
         className={`pdf-paper-area${zoom > 1 ? " is-zoomed" : ""}`}
         aria-busy={busy}
         onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        onDoubleClick={handleDoubleClick}
       >
         {offlineCached && (
           <div className="pdf-status-pill" role="status">
-            Офлайн-режим (из локального кэша)
+            Без интернета: открыто из памяти устройства
           </div>
+        )}
+
+        {resumeFrom !== null && !error && (
+          <div className="pdf-status-pill pdf-resume" role="status">
+            <span>Продолжаем с шага {resumeFrom}</span>
+            <button type="button" onClick={() => { setPage(1); setResumeFrom(null) }}>С начала</button>
+          </div>
+        )}
+
+        {zoom > 1 && (
+          <button type="button" className="pdf-zoom-reset" onClick={() => setZoom(1)} aria-label="Показать страницу целиком">
+            <ZoomOut size={20} aria-hidden="true" />
+            <span>Целиком</span>
+          </button>
         )}
 
         {!pdf && busy && !error && !gateBlocked && (
@@ -699,52 +731,15 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
           className="pdf-step-btn pdf-step-prev"
           disabled={!pdf || page <= 1}
           onClick={() => setPage((p) => Math.max(1, p - 1))}
-          aria-label="Предыдущая страница"
+          aria-label="Предыдущий шаг"
         >
-          <ChevronLeft size={24} aria-hidden="true" />
+          <ArrowLeft size={24} aria-hidden="true" />
           <span className="pdf-step-label">Назад</span>
         </button>
 
-        <div className="pdf-pager">
-          <input
-            className="pdf-range"
-            type="range"
-            aria-label="Ползунок страниц"
-            min={1}
-            max={pdf?.numPages || 1}
-            value={page}
-            disabled={!pdf}
-            style={{ "--pdf-progress": `${progressPct}%` } as CSSProperties}
-            onChange={(e) => {
-              if (pdf) setPage(clampPageNumber(e.target.value, pdf.numPages))
-            }}
-          />
-          <label className="pdf-page-box">
-            <span className="sr-only">Номер страницы</span>
-            <input
-              aria-label="Номер страницы"
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              value={pageDraft}
-              disabled={!pdf}
-              onChange={(e) => setPageDraft(e.target.value)}
-              onBlur={() => commitPageDraft(pageDraft)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault()
-                  commitPageDraft(pageDraft)
-                  e.currentTarget.blur()
-                } else if (e.key === "Escape") {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  setPageDraft(String(page))
-                  e.currentTarget.blur()
-                }
-              }}
-            />
-            <span>/ {pdf?.numPages || "…"}</span>
-          </label>
+        <div className="pdf-step-info" aria-live="polite">
+          <strong>{pdf ? `Шаг ${page} из ${pdf.numPages}` : "…"}</strong>
+          <span className="pdf-bar" aria-hidden="true"><i style={{ width: `${progressPct}%` }} /></span>
         </div>
 
         <button
@@ -752,10 +747,10 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
           className="pdf-step-btn pdf-step-next"
           disabled={!pdf || page >= pdf.numPages}
           onClick={() => setPage((p) => (pdf ? Math.min(pdf.numPages, p + 1) : p))}
-          aria-label="Следующая страница"
+          aria-label="Следующий шаг"
         >
           <span className="pdf-step-label">Дальше</span>
-          <ChevronRight size={24} aria-hidden="true" />
+          <ArrowRight size={24} aria-hidden="true" />
         </button>
       </footer>
     </main>

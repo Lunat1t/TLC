@@ -64,6 +64,35 @@ export function pageProgress(p: Pick<OnlineStudent, "page" | "pages">): number {
   return Math.max(0, Math.min(100, Math.round((p.page / p.pages) * 100)))
 }
 
+/** Ключ шага: инструкция и страница. Пока он не меняется, ученик остаётся на одном шаге. */
+export function stepKey(s: Pick<OnlineStudent, "instructionId" | "page">): string | null {
+  return s.instructionId ? `${s.instructionId}:${s.page ?? 0}` : null
+}
+
+/** Когда мы впервые увидели ученика на этом шаге; при смене шага отсчёт начинается заново. */
+export function trackStepSince(
+  previous: ReadonlyMap<string, { key: string; since: number }>,
+  list: readonly OnlineStudent[],
+  now: number,
+): Map<string, { key: string; since: number }> {
+  const next = new Map<string, { key: string; since: number }>()
+  for (const student of list) {
+    const key = stepKey(student)
+    if (!student.online || !key) continue
+    const old = previous.get(student.studentId)
+    next.set(student.studentId, old && old.key === key ? old : { key, since: now })
+  }
+  return next
+}
+
+/** Сколько целых минут ученик на шаге (по наблюдению учителя); меньше минуты — 0. */
+export function minutesOnStep(since: number, now: number): number {
+  return Math.max(0, Math.floor((now - since) / 60_000))
+}
+
+/** Минуты на шаге, после которых учителю стоит подойти. */
+export const SLOW_STEP_MINUTES = 5
+
 /** Короткая подпись хода сборки для строки ученика. */
 export function studentStatus(s: OnlineStudent): "offline" | "idle" | "building" | "built" {
   if (!s.online) return "offline"

@@ -48,3 +48,22 @@ test('topicHue даёт тегу один и тот же оттенок и ра�
   }
   assert.ok(new Set(names.map(topicHue)).size >= 7, 'оттенки почти не повторяются')
 })
+
+test('trackStepSince считает время на шаге и сбрасывает его при смене шага', async () => {
+  const { trackStepSince, minutesOnStep } = await import('../src/lib/presence.ts')
+  const student = (page: number, online = true) => ({ studentId: 's1', nickname: 'a', groupId: null, groupName: null, online, instructionId: 'i1', title: 't', kit: 'spike', page, pages: 20, built: false })
+  const first = trackStepSince(new Map(), [student(3)], 1_000)
+  const same = trackStepSince(first, [student(3)], 200_000)
+  assert.equal(same.get('s1')?.since, 1_000)
+  assert.equal(minutesOnStep(same.get('s1')!.since, 200_000), 3)
+  assert.equal(trackStepSince(same, [student(4)], 300_000).get('s1')?.since, 300_000)
+  assert.equal(trackStepSince(same, [student(3, false)], 300_000).has('s1'), false)
+})
+
+test('describeReaderError объясняет, что случилось с инструкцией', async () => {
+  const { describeReaderError } = await import('../src/lib/instructions/reader-storage.ts')
+  assert.match(describeReaderError({ name: 'MissingPDFException' }, true), /не найден/)
+  assert.match(describeReaderError({ status: 403 }, true), /доступа/)
+  assert.match(describeReaderError(new Error('x'), false), /Нет интернета/)
+  assert.match(describeReaderError(new Error('x'), true), /Повторить/)
+})

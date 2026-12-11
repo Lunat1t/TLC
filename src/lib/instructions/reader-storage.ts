@@ -281,3 +281,19 @@ export async function writeCachedPdfBytes(
     db.close()
   }
 }
+
+/** Понятный ребёнку текст, почему инструкция не открылась. Ошибки PDF.js отличаем по имени и коду ответа. */
+export function describeReaderError(error: unknown, online: boolean): string {
+  const info = (error && typeof error === "object" ? error : {}) as { name?: unknown; status?: unknown; message?: unknown }
+  const status = typeof info.status === "number" ? info.status : 0
+  if (info.name === "MissingPDFException" || status === 404) {
+    return "Файл инструкции не найден. Возможно, его убрали из Google Drive. Скажите учителю."
+  }
+  if (status === 401 || status === 403) {
+    return "Нет доступа к файлу инструкции. Попросите учителя проверить доступ к PDF."
+  }
+  if (!online) {
+    return "Нет интернета. Эта инструкция ещё не сохранена на устройстве: подключитесь к сети и откройте её один раз, потом она будет открываться без сети."
+  }
+  return "Не получилось открыть инструкцию. Проверьте связь и нажмите «Повторить»."
+}
