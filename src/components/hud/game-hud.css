@@ -123,3 +123,8 @@ html body .hud-go svg { flex: none; width: 36px; height: 36px; color: var(--bs-h
   html body .hud-rank { width: 150px; }
 }
 html[data-lite] .hud * { transition: none !important; }
+
+/* Слот между «Назад» и «Домой»: панель страницы, например фильтры каталога инструкций. */
+.hud-slot { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 120px; right: 120px; display: flex; justify-content: center; pointer-events: none; }
+.hud-slot > * { pointer-events: auto; }
+@media (max-width: 600px), (max-height: 480px) { .hud-slot { left: 92px; right: 92px; top: calc(env(safe-area-inset-top, 0px) + 8px); } }

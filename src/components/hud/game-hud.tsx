@@ -157,6 +157,8 @@ export function GameHud(): ReactNode {
           <Home size={30} aria-hidden="true" />
           <span>Домой</span>
         </Link>
+        {/* Сюда страница кладёт свою панель (например, фильтры каталога инструкций). */}
+        <div id="hud-slot" className="hud-slot" />
       </div>
     )
   }

@@ -73,6 +73,23 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
       setLoadingMore(false)
     }
   }
+  // Лента листается вбок: колесо мыши двигает её по горизонтали, у правого края подгружаются следующие карточки.
+  const stripRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const strip = stripRef.current
+    if (!strip) return
+    const wheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || strip.scrollWidth <= strip.clientWidth) return
+      event.preventDefault()
+      strip.scrollLeft += event.deltaY
+    }
+    strip.addEventListener("wheel", wheel, { passive: false })
+    return () => strip.removeEventListener("wheel", wheel)
+  }, [])
+  function nearEnd() {
+    const strip = stripRef.current
+    if (strip && cursor && strip.scrollWidth - strip.scrollLeft - strip.clientWidth < 700) void loadMore()
+  }
   const [selected, setSelected] = useState<CatalogCard | null>(null)
   const [editor, setEditor] = useState<EditorData | null>(null)
   const [loadingId, setLoadingId] = useState<string | null>(null)
@@ -171,7 +188,7 @@ export function InstructionCatalogCards({ items, nextCursor, kit, query, totalCo
     </Link>}
     {notice && <p className="instruction-admin-notice" role="status">{notice}</p>}
     {error && !editor && !selected && <p className="instruction-admin-error" role="alert">{error}</p>}
-    <div className={"instruction-grid" + (kit === "spike" || kit === "ev3" ? " instruction-grid--spike" : "")}>
+    <div ref={stripRef} onScroll={nearEnd} className="instruction-grid instruction-strip">
       {cards.map((item, index) => {
         const coverUrl = catalogCoverUrl(item)
         const code = cardCode(item)

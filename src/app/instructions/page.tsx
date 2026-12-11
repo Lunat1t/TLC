@@ -1,6 +1,5 @@
 import Link from "next/link"
-import { Search } from "lucide-react"
-import { TopicFilter } from "@/components/instructions/topic-filter"
+import { InstructionsHudBar } from "@/components/instructions/instructions-hud-bar"
 import { InstructionCatalogCards } from "@/components/instructions/instruction-catalog-cards"
 import { getServerEntitlements } from "@/lib/billing/server"
 import { catalogView } from "@/lib/instructions/catalog-view"
@@ -45,22 +44,14 @@ export default async function InstructionsPage({
   return (
     <main className="instruction-page">
       <h1 className="instruction-sr-title">{kit === "spike" ? "LEGO SPIKE Prime" : kit === "ev3" ? "LEGO EV3" : "Инструкции LEGO"}</h1>
-      <div className="instruction-toolbar">
-        <nav className="instruction-chips" aria-label="Набор LEGO">
-          {chips.map((chip) => (
-            <Link key={chip.id || "all"} href={chipHref(chip.id, topic)} className="instruction-chip" aria-current={kit === chip.id ? "page" : undefined}>
-              {chip.label}
-            </Link>
-          ))}
-        </nav>
-        <TopicFilter topics={topics.map((name) => ({ name, href: chipHref(kit, name) }))} active={topic} resetHref={chipHref(kit)} />
-        <form action="/instructions" className="instruction-search" role="search">
-          {kit && <input type="hidden" name="kit" value={kit} />}
-          {topic && <input type="hidden" name="topic" value={topic} />}
-          <input name="q" type="search" defaultValue={q} placeholder="Найти сборку" aria-label="Найти сборку" />
-          <button type="submit" aria-label="Найти"><Search size={18} aria-hidden="true" /></button>
-        </form>
-      </div>
+      <InstructionsHudBar
+        chips={chips.map((chip) => ({ ...chip, href: chipHref(chip.id, topic) }))}
+        kit={kit}
+        topics={topics.map((name) => ({ name, href: chipHref(kit, name) }))}
+        topic={topic}
+        resetHref={chipHref(kit)}
+        q={q}
+      />
       {view === "preview" && (
         <p role="status" className="instruction-message">
           {userId ? (

@@ -571,3 +571,18 @@ html body .instruction-toolbar{margin-bottom:18px}
 .instruction-filter .instruction-chip{display:inline-flex;align-items:center;gap:6px}
 .instruction-filter-pop{position:absolute;z-index:30;top:calc(100% + 8px);left:0;display:flex;flex-wrap:wrap;gap:8px;width:max-content;max-width:min(92vw,420px);padding:12px;border-radius:14px;background:#fff;box-shadow:0 8px 28px #0003}
 .instruction-filter-pop p{margin:0;color:#6b655d}
+
+/* Каталог: лента карточек одного размера, листается вбок. Панель фильтров лежит в HUD. */
+html body .instruction-hud-bar { margin: 0; flex-wrap: nowrap; justify-content: center; }
+html body .instruction-hud-bar .instruction-search { flex: 0 1 280px; min-width: 150px; }
+html body .instruction-hud-bar .instruction-chips { flex-wrap: nowrap; }
+.instruction-page { padding: 0; min-height: 0; background: transparent; }
+.instruction-strip { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(240px, 24vw, 340px); grid-template-rows: repeat(2, auto); gap: 20px; overflow-x: auto; overflow-y: hidden; padding: 6px 4px 18px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.instruction-strip .instruction-admin-shell { display: block; scroll-snap-align: start; min-width: 0; }
+html body .instruction-strip .instruction-card { display: flex; flex-direction: column; height: 100%; }
+.instruction-strip .instruction-cover { height: auto; aspect-ratio: 4 / 3; }
+.instruction-strip .instruction-card-title { font-size: 18px; min-height: calc(2 * 1.35em + 13px); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.instruction-strip .instruction-card-meta { margin-top: auto; }
+.instruction-catalog-pagination { padding: 4px 0 12px; }
+@media (max-width: 620px) { .instruction-strip { grid-auto-columns: 200px; gap: 12px; } .instruction-strip .instruction-card-title { font-size: 15px; } }
+html body .instruction-hud-bar .instruction-chip { white-space: nowrap; }
