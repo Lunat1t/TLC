@@ -5,7 +5,7 @@ import Link from "next/link"
 import { SlidersHorizontal } from "lucide-react"
 
 /** Кнопка «Фильтр»: список тем-тегов во всплывающем окне. Тема выбирается ссылкой, страница каталога перезагружается с ней. */
-export function TopicFilter({ topics, active, hrefFor }: { topics: string[]; active: string; hrefFor: (topic: string) => string }) {
+export function TopicFilter({ topics, active, resetHref }: { topics: { name: string; href: string }[]; active: string; resetHref: string }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => setOpen(false), [active])
@@ -28,10 +28,10 @@ export function TopicFilter({ topics, active, hrefFor }: { topics: string[]; act
       </button>
       {open && (
         <div className="instruction-filter-pop" role="group" aria-label="Темы">
-          {active && <Link href={hrefFor("")} className="instruction-chip">Сбросить</Link>}
+          {active && <Link href={resetHref} className="instruction-chip">Сбросить</Link>}
           {topics.length === 0 && <p>Тем пока нет.</p>}
-          {topics.map((name) => (
-            <Link key={name} href={hrefFor(name)} className="instruction-chip" aria-current={active === name ? "page" : undefined}>{name}</Link>
+          {topics.map(({ name, href }) => (
+            <Link key={name} href={href} className="instruction-chip" aria-current={active === name ? "page" : undefined}>{name}</Link>
           ))}
         </div>
       )}

@@ -53,7 +53,7 @@ export default async function InstructionsPage({
             </Link>
           ))}
         </nav>
-        <TopicFilter topics={topics} active={topic} hrefFor={(name) => chipHref(kit, name)} />
+        <TopicFilter topics={topics.map((name) => ({ name, href: chipHref(kit, name) }))} active={topic} resetHref={chipHref(kit)} />
         <form action="/instructions" className="instruction-search" role="search">
           {kit && <input type="hidden" name="kit" value={kit} />}
           {topic && <input type="hidden" name="topic" value={topic} />}
