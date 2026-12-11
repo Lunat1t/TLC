@@ -33,12 +33,19 @@ async function allCards(kit: Kit | null, q: string) {
   return items
 }
 
-/** Темы набора, самые частые первыми: из них на странице строятся кнопки. */
-export async function catalogTopics(kitInput?: string | null): Promise<string[]> {
-  const kit: Kit | null = kitInput ? asKit(kitInput) : null
+/** Темы набора, самые частые первыми: из них на странице строятся кнопки. Один лёгкий запрос, не обход всего каталога. */
+const cachedTopics = unstable_cache(async (kit: Kit | null) => {
+  let query = createPublicClient().from("instructions").select("topics").eq("status", "published").limit(2000)
+  if (kit) query = query.eq("kit", kit)
+  const { data, error } = await query
+  if (error) throw new InstructionError(503, "catalog_unavailable", "Каталог временно недоступен.")
   const count = new Map<string, number>()
-  for (const item of await allCards(kit, "")) for (const name of new Set(item.topics)) count.set(name, (count.get(name) ?? 0) + 1)
+  for (const row of (data || []) as { topics: string[] | null }[]) for (const name of new Set(row.topics || [])) count.set(name, (count.get(name) ?? 0) + 1)
   return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ru")).map(([name]) => name)
+}, ["instruction-catalog-topics-v1"], { revalidate: 300, tags: ["instruction-catalog"] })
+
+export async function catalogTopics(kitInput?: string | null): Promise<string[]> {
+  return cachedTopics(kitInput ? asKit(kitInput) : null)
 }
 
 export async function listCatalog(input: { kit?: string | null; q?: string | null; cursor?: string | null; topic?: string | null }) {

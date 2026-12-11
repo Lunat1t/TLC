@@ -14,6 +14,12 @@ export default async function InstructionsPage({
   const { userId, entitlements } = await getServerEntitlements()
   const view = catalogView(userId, entitlements.canAccessLearning)
   const params = await searchParams
+  const kitParam = params.kit === "spike" || params.kit === "ev3" ? params.kit : null
+  // Темы и счётчики грузятся одновременно с карточками, а не после них.
+  const sideData = Promise.all([
+    catalogTopics(kitParam).catch(() => [] as string[]),
+    catalogCounts().catch(() => ({ all: null, spike: null, ev3: null })),
+  ])
   let result: Awaited<ReturnType<typeof listCatalog>> = { items: [], nextCursor: null, totalCount: null }
   let error = false
   try {
@@ -24,8 +30,7 @@ export default async function InstructionsPage({
   const kit = params.kit === "spike" || params.kit === "ev3" ? params.kit : ""
   const q = String(params.q || "").slice(0, 100)
   const topic = String(params.topic || "").slice(0, 40)
-  const topics = await catalogTopics(kit || null).catch(() => [] as string[])
-  const counts = await catalogCounts().catch(() => ({ all: null, spike: null, ev3: null }))
+  const [topics, counts] = await sideData
   const chips = [
     { id: "", label: "Все", count: counts.all },
     { id: "spike", label: "SPIKE Prime", count: counts.spike },
