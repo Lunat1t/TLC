@@ -135,7 +135,7 @@ export function TeacherStudents() {
     const result: Record<string, ReturnType<typeof computeRibbon>> = {}
     for (const student of students) {
       const record = records[student.studentId]
-      if (record) result[student.studentId] = computeRibbon(cards, record.progress, record.savedRanks, knowledge[student.studentId] ?? 0)
+      if (record) result[student.studentId] = computeRibbon(cards, record.progress, knowledge[student.studentId] ?? 0)
     }
     return result
   }, [cards, knowledge, records, students])

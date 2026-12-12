@@ -73,7 +73,7 @@ export function RankRibbon() {
   }, [ready, userId, load])
 
   const ribbon = useMemo(
-    () => (payload ? computeRibbon(payload.cards, payload.progress, payload.savedRanks, knowledge) : null),
+    () => (payload ? computeRibbon(payload.cards, payload.progress, knowledge) : null),
     [payload, knowledge]
   )
 

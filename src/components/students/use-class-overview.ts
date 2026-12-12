@@ -7,6 +7,7 @@ import { mapRpcCard } from "@/lib/roadmap-client"
 import type { RoadmapCard } from "@/lib/roadmap"
 import { loadOnlineStudents, PRESENCE_POLL_MS, type ClassRpcClient, type OnlineStudent } from "@/lib/presence"
 import { loadClassKnowledge, loadStudentRecords, type StudentRecord } from "@/lib/teacher-students"
+import { loadSeasonArchive, type SeasonEntry } from "@/lib/seasons"
 
 export interface ClassRow {
   id: string
@@ -52,6 +53,7 @@ export function useClassOverview(enabled: boolean) {
   const [cards, setCards] = useState<RoadmapCard[]>([])
   const [records, setRecords] = useState<Record<string, StudentRecord | null>>({})
   const [knowledge, setKnowledge] = useState<Record<string, number>>({})
+  const [seasons, setSeasons] = useState<SeasonEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
@@ -66,6 +68,7 @@ export function useClassOverview(enabled: boolean) {
       setStudents(list)
       setRecords(await loadStudentRecords(client, list.map((s) => s.studentId)))
       setKnowledge(await loadClassKnowledge(client))
+      setSeasons(await loadSeasonArchive(client))
     } catch (cause) {
       setError(
         (cause as { code?: string })?.code === "42501"
@@ -96,7 +99,7 @@ export function useClassOverview(enabled: boolean) {
       students.flatMap((student) => {
         const record = records[student.studentId]
         if (!record) return []
-        const ribbon = computeRibbon(cards, record.progress, record.savedRanks, knowledge[student.studentId] ?? 0)
+        const ribbon = computeRibbon(cards, record.progress, knowledge[student.studentId] ?? 0)
         return [{
           id: student.studentId,
           name: student.nickname,
@@ -110,5 +113,5 @@ export function useClassOverview(enabled: boolean) {
     [cards, knowledge, records, students]
   )
 
-  return { rows, total: students.length, loading, error, reload: load }
+  return { rows, seasons, client, total: students.length, loading, error, reload: load }
 }

@@ -1,0 +1,34 @@
+/* Сезоны: окно «Новый сезон» и архив. Цвета заданы переменными --bs-ss-*: плагин postcss-brick
+   не подменяет их на цвета темы. */
+.ss-backdrop, .sa {
+  --bs-ss-card: #ffffff; --bs-ss-ink: #222222; --bs-ss-muted: #6b6f68; --bs-ss-line: #dcdfd2; --bs-ss-danger: #dc2626; --bs-ss-tint: #f0f2e8;
+}
+.ss-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(0, 0, 0, .55); }
+.ss-box { display: grid; gap: 12px; width: min(100%, 640px); max-height: 100%; overflow: auto; padding: 18px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-ss-card); color: var(--bs-ss-ink); box-shadow: 0 12px 32px rgba(0, 0, 0, .4); }
+.ss-box h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 22px; }
+.ss-box p { margin: 0; line-height: 1.45; }
+.ss-field { display: grid; gap: 4px; font-weight: 700; }
+.ss-field input { min-height: 44px; padding: 0 12px; border: 2px solid var(--bs-ss-line); border-radius: var(--bs-hud-r, 12px); background: var(--bs-ss-card); color: inherit; font: inherit; }
+.ss-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ss-head button { margin-left: 8px; border: 0; background: none; color: var(--bs-ss-muted); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.ss-list { display: grid; gap: 4px; max-height: 260px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.ss-list label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 6px 10px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-ss-tint); cursor: pointer; }
+.ss-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.ss-rank { display: inline-flex; align-items: center; gap: 6px; color: var(--bs-ss-muted); font-size: 13px; font-weight: 700; }
+.ss-error { color: var(--bs-ss-danger); font-weight: 700; }
+.ss-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ss-danger, .ss-secondary { min-height: 46px; padding: 0 18px; border: 0; border-radius: var(--bs-hud-r, 12px); font: inherit; font-weight: 800; cursor: pointer; }
+.ss-danger { background: var(--bs-ss-danger); color: #ffffff; }
+.ss-secondary { background: var(--bs-ss-tint); color: inherit; }
+.ss-danger:disabled, .ss-secondary:disabled { opacity: .55; cursor: default; }
+:is(.ss-danger, .ss-secondary, .ss-head button, .sa summary):focus-visible { outline: 3px solid #0ea5e9; outline-offset: 2px; }
+
+.sa { display: grid; gap: 8px; }
+.sa h2 { margin: 0; font-size: 20px; }
+.sa-group { border-radius: var(--bs-hud-r, 12px); background: var(--bs-ss-card); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); color: var(--bs-ss-ink); }
+.sa-group summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 16px; cursor: pointer; }
+.sa-group summary span { color: var(--bs-ss-muted); font-size: 13px; }
+.sa-group ol { display: grid; gap: 4px; margin: 0; padding: 0 12px 12px; list-style: none; }
+.sa-group li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 6px 10px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-ss-tint); }
+.sa-place { color: var(--bs-ss-muted); font-weight: 800; }
+.sa-rank { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }

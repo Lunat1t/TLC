@@ -35,14 +35,14 @@ test('очки EV3 и SPIKE складываются в одну ленту', ()
   assert.equal(ribbon.nextThreshold, 35)
 })
 
-test('полученный ранг не понижается, маркер не ниже его порога', () => {
-  const ribbon = computeRibbon([card('a', 'ev3', 0, 0, 2)], { a: { mechanicsDone: true } }, { ev3: 0, spike: 4 })
-  assert.equal(ribbon.computedRank, 0)
-  assert.equal(ribbon.rank, 4)
-  assert.equal(ribbon.markerPoints, 150)
-  assert.equal(ribbon.totalPoints, 2)
-  assert.equal(ribbon.nextThreshold, 190)
-  assert.equal(ribbon.fill, 0)
+test('ранг считается только по очкам, а не по прежним рангам из базы', () => {
+  const ribbon = computeRibbon([card('a', 'ev3', 0, 0, 40)], { a: { mechanicsDone: true } })
+  assert.equal(ribbon.totalPoints, 40)
+  assert.equal(ribbon.rank, 1)
+  assert.equal(ribbon.markerPoints, 40)
+  assert.equal(ribbon.nextThreshold, 70)
+  assert.equal(ribbon.fill, (40 - 35) / (70 - 35))
+  assert.equal(computeRibbon([], {}).rank, 0)
 })
 
 test('на Прайме полоска полная', () => {

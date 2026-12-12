@@ -1,5 +1,5 @@
 import { mapKits } from "./map-kits.ts"
-import { clampRankIndex, getRoadmapCardCoverUrl, type RoadmapCard, type RoadmapCardProgress, type RoadmapKitId } from "./roadmap.ts"
+import { getRoadmapCardCoverUrl, type RoadmapCard, type RoadmapCardProgress, type RoadmapKitId } from "./roadmap.ts"
 
 /**
  * Общая шкала рангов (очки в 5 раз крупнее прежних): очки всех наборов и «Знание» складываются, порог ранга задан числом и не зависит
@@ -32,11 +32,11 @@ export interface RibbonBuild {
 export interface RibbonState {
   /** Все очки ученика по всем наборам. */
   totalPoints: number
-  /** Ранг по очкам, без учёта уже полученных. */
+  /** То же, что rank: оставлено для совместимости. */
   computedRank: number
-  /** Ранг с учётом полученных раньше: он не понижается. */
+  /** Ранг ученика: только по очкам. */
   rank: number
-  /** Очки для положения маркера: не ниже порога полученного ранга. */
+  /** Очки для положения маркера. */
   markerPoints: number
   nextThreshold: number | null
   /** Доля пути до следующего ранга, от 0 до 1. */
@@ -60,7 +60,6 @@ function earnedPoints(card: RoadmapCard, progress: Partial<RoadmapCardProgress> 
 export function computeRibbon(
   cards: readonly RoadmapCard[],
   progress: Readonly<Record<string, Partial<RoadmapCardProgress>>>,
-  savedRanks: Readonly<Partial<Record<RoadmapKitId, number>>> = {},
   /** Очки «Знания» за тесты в начале урока: идут в ту же копилку, что и сборка роботов. */
   knowledgePoints = 0
 ): RibbonState {
@@ -90,12 +89,12 @@ export function computeRibbon(
     }
   })
 
-  const saved = Math.max(0, ...mapKits.map((kit) => clampRankIndex(Number(savedRanks[kit.id] ?? 0))))
   const bonus = Number.isFinite(knowledgePoints) ? Math.max(0, Math.trunc(knowledgePoints)) : 0
   total += bonus
   const computedRank = rankForPoints(total)
-  const rank = Math.max(computedRank, Math.min(saved, RANK_THRESHOLDS.length - 1))
-  const markerPoints = Math.max(total, RANK_THRESHOLDS[rank])
+  // Ранг считается только по очкам: прежние ранги по наборам из базы не учитываются, иначе они расходились бы с очками.
+  const rank = computedRank
+  const markerPoints = total
   const nextThreshold = rank < RANK_THRESHOLDS.length - 1 ? RANK_THRESHOLDS[rank + 1] : null
   const floor = RANK_THRESHOLDS[rank]
   const fill = nextThreshold === null ? 1 : Math.min(1, Math.max(0, (markerPoints - floor) / (nextThreshold - floor)))

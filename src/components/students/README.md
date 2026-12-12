@@ -9,6 +9,7 @@
 - `TeacherStudents` — список с поиском и выбором набора; кнопка «Зачёт» раскрывает роботов карты с кнопками навыков. `teacher-students.tsx`
 - В строке ученика: «не в сети», «в сети», «собирает» (робот, страница и полоска) или «собрал». Онлайн-ученики идут первыми, список обновляется раз в 10 секунд, пока вкладка открыта. У оффлайн-ученика кнопки навыков выключены.
 - На экране до 640 px (телефон) шапка и строка ученика идут в столбик, кнопки занимают всю ширину, навыки в зачёте показаны по два в ряд. `students.css`
+- «Новый сезон» на странице «Класс»: `SeasonDialog` (название, выбор учеников, предупреждение) закрывает сезон: результаты уходят в архив, очки и ранги выбранных начинаются с нуля. `SeasonArchive` показывает прошлые сезоны. `season-dialog.tsx`, `season-archive.tsx`, `season.css`
 - `ClassOverview` (`/teacher/class`) — страница «Класс»: лента класса и таблица лидеров (`ClassBoard`, места по очкам, у равных общее, первая тройка крупнее), данные собирает `useClassOverview`. `class-overview.tsx`, `use-class-overview.ts`
 - `ClassRibbon` — «Лента класса» над списком: все ученики (по поиску) на одной линии рангов, янтарная рамка у тех, кому до следующего ранга осталось 10 очков или меньше, зелёная точка у тех, кто в сети. Раскладку считает `class-ribbon.ts`. В строке ученика ранг и очки по общей шкале (сборка обоих наборов и «Знание»), рядом счётчик «Знание». `class-ribbon.tsx`, `class-ribbon.css`
 - `StudentQrDialog` — кнопка «QR» у ученика и «QR для всех» в шапке: предупреждение, выдача карточек и печатный лист (по три в ряд). `student-qr-dialog.tsx`, `student-qr.css`
@@ -26,7 +27,7 @@
 
 ## Side Effects
 
-- `POST /api/school/student-qr` → RPC `tlc_issue_student_qr` (проверка `tlc_can_teach_students`, смена пароля внутри базы, ключ сервера не нужен). RPC `tlc_class_knowledge` (очки «Знания» учеников), `tlc_roadmap_admin_catalog`, `tlc_students_online` (каждые 10 секунд), `tlc_roadmap_student_progress` (по запросу на ученика, пачками), `tlc_roadmap_set_student_skill`.
+- `POST /api/school/student-qr` → RPC `tlc_issue_student_qr` (проверка `tlc_can_teach_students`, смена пароля внутри базы, ключ сервера не нужен). RPC `tlc_season_start`, `tlc_season_archive`, `tlc_class_knowledge` (очки «Знания» учеников), `tlc_roadmap_admin_catalog`, `tlc_students_online` (каждые 10 секунд), `tlc_roadmap_student_progress` (по запросу на ученика, пачками), `tlc_roadmap_set_student_skill`.
 
 ## Verification
 

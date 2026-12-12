@@ -55,7 +55,7 @@ export function KnowledgeGate({ children }: { children: ReactNode }) {
         if (error) throw error
         const payload = parseRoadmapStatePayload(data)
         const knowledge = await loadKnowledgePoints()
-        const rank = computeRibbon(payload.cards, payload.progress, payload.savedRanks, knowledge).rank
+        const rank = computeRibbon(payload.cards, payload.progress, knowledge).rank
         const loaded = await loadKnowledgeQuiz(rank)
         if (!alive) return
         if (loaded.questions.length === 0) {

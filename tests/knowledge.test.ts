@@ -47,11 +47,11 @@ test('очки «Знания» идут в общую копилку ранга
     id: 'a', kit: 'ev3', rankIndex: 0, position: 0, instructionId: null, instructionSlug: null, title: 'a', summary: '',
     coverAssetId: null, hasPdf: false, mechanicsPoints: 2, logicPoints: 0, creativityPoints: 0,
   }
-  const ribbon = computeRibbon([card], { a: { mechanicsDone: true } }, {}, 40)
+  const ribbon = computeRibbon([card], { a: { mechanicsDone: true } }, 40)
   assert.equal(ribbon.totalPoints, 42)
   assert.equal(ribbon.rank, 1)
   assert.deepEqual(ribbon.builds.map((b) => b.at), [2])
-  assert.equal(computeRibbon([card], {}, {}, Number.NaN).totalPoints, 0)
+  assert.equal(computeRibbon([card], {}, Number.NaN).totalPoints, 0)
 })
 
 test('вопрос делится на условие и сам вопрос', async () => {

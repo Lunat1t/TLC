@@ -60,3 +60,4 @@ import './qr-login.test.ts';
 import './knowledge.test.ts';
 import './class-ribbon.test.ts';
 import './class-board.test.ts';
+import './seasons.test.ts';
