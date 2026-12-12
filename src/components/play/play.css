@@ -22,13 +22,31 @@
 .hud-go-row { display: flex; align-items: flex-end; gap: 14px; }
 .hud-mode { position: relative; }
 html body .hud-mode-list {
-  position: absolute; right: 0; bottom: calc(100% + 12px); z-index: 1; display: grid; gap: 4px; min-width: 260px; padding: 6px;
-  border-radius: var(--bs-hud-r); background: var(--bs-hud-bg); box-shadow: 0 3px 0 var(--bs-hud-lip); animation: hud-menu-in 120ms ease-out;
+  position: absolute; right: 0; bottom: calc(100% + 12px); z-index: 1; display: grid; gap: 2px; min-width: 300px; padding: 8px;
+  border-radius: var(--bs-hud-r); background: #fff; box-shadow: 0 8px 22px rgba(0, 0, 0, .2); animation: hud-menu-in 120ms ease-out;
 }
-html body .hud-mode-list .hud-menu-item { justify-content: space-between; width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
-.hud-mode-text { display: grid; gap: 2px; }
+html body .hud-mode-list .hud-menu-item { justify-content: flex-start; width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+html body .hud-mode-list .hud-menu-item[aria-checked="true"] { background: color-mix(in srgb, var(--bs-tile-ink) 18%, #fff); box-shadow: inset 0 0 0 2px var(--bs-tile-ink); }
+.hud-mode-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .hud-mode-text small { color: var(--bs-muted); font-size: 13px; font-weight: 500; }
+
+/* Кнопка режима: цвет и значок у каждого режима свои, в углу значок «что это». */
+html body .hud-mode > .hud-mode-btn {
+  min-height: 76px; max-width: 250px; padding: 0 20px 0 16px; gap: 12px; text-align: left; font-size: 18px; font-weight: 800; line-height: 1.15;
+  background: var(--mode-color); color: #222; box-shadow: 0 3px 0 color-mix(in srgb, var(--mode-color) 65%, #000);
+}
+html body .hud-mode > .hud-mode-btn:hover { background: color-mix(in srgb, var(--mode-color) 88%, #fff); }
+html body .hud-mode > .hud-mode-btn:active { box-shadow: 0 1px 0 color-mix(in srgb, var(--mode-color) 65%, #000); }
+html body .hud-mode > .hud-mode-btn svg { flex: none; box-sizing: border-box; width: 44px; height: 44px; padding: 9px; border-radius: var(--bs-hud-r); background: #fff; fill: currentColor; fill-opacity: .35; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+html body .hud-mode > .hud-mode-btn span { min-width: 0; }
+.hud-mode-info { position: absolute; top: -10px; right: -10px; z-index: 2; }
+html body .hud-mode-info > button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #222; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); cursor: help; }
+html body .hud-mode .hud-mode-info .hud-mode-hint {
+  position: absolute; right: 0; bottom: calc(100% + 8px); width: 240px; padding: 10px 12px; border-radius: var(--bs-hud-r);
+  background: #222; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.35; text-align: left; box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
+}
 @media (max-width: 600px), (max-height: 480px) {
   .hud-go-row { gap: 8px; }
-  html body .hud-mode > .hud-btn { min-height: 44px; padding: 0 12px; font-size: 14px; }
+  html body .hud-mode > .hud-mode-btn { min-height: 56px; max-width: 170px; padding: 0 12px 0 10px; gap: 8px; font-size: 13px; }
+  html body .hud-mode > .hud-mode-btn svg { width: 34px; height: 34px; padding: 7px; }
 }
