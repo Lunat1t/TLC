@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import jsQR from 'jsqr'
 import QRCode from 'qrcode'
-import { QR_PASSWORD_ALPHABET, QR_PASSWORD_LENGTH, generateQrPassword } from '../src/lib/qr-login-server.ts'
 import { buildQrPayload, parseQrPayload } from '../src/lib/qr-login.ts'
 
 test('код собирается и читается обратно', () => {
@@ -18,18 +17,6 @@ test('чужие и испорченные коды не принимаются'
   }
   assert.throws(() => buildQrPayload({ login: 'Алуа', password: 'K7MQ2RT9XW4B' }))
   assert.throws(() => buildQrPayload({ login: 'Alua', password: 'коротко' }))
-})
-
-test('пароль для карточки длинный и без похожих знаков', () => {
-  const seen = new Set<string>()
-  for (let i = 0; i < 200; i += 1) {
-    const password = generateQrPassword()
-    assert.equal(password.length, QR_PASSWORD_LENGTH)
-    for (const char of password) assert.ok(QR_PASSWORD_ALPHABET.includes(char), char)
-    seen.add(password)
-  }
-  assert.equal(seen.size, 200)
-  assert.ok(!/[01OIL]/.test(QR_PASSWORD_ALPHABET))
 })
 
 /** Рисует QR как картинку RGBA: с белой рамкой и масштабом, как её видит камера. */

@@ -24,7 +24,7 @@
 
 ## Side Effects
 
-- `POST /api/school/student-qr` (проверка `tlc_can_teach_students`, смена пароля административным ключом). RPC `tlc_roadmap_admin_catalog`, `tlc_students_online` (каждые 10 секунд), `tlc_roadmap_student_progress` (по запросу на ученика, пачками), `tlc_roadmap_set_student_skill`.
+- `POST /api/school/student-qr` → RPC `tlc_issue_student_qr` (проверка `tlc_can_teach_students`, смена пароля внутри базы, ключ сервера не нужен). RPC `tlc_roadmap_admin_catalog`, `tlc_students_online` (каждые 10 секунд), `tlc_roadmap_student_progress` (по запросу на ученика, пачками), `tlc_roadmap_set_student_skill`.
 
 ## Verification
 
