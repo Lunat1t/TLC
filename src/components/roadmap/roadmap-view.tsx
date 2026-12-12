@@ -38,11 +38,14 @@ import "@/app/instructions/instructions.css"
 import "@/components/instructions/instruction-catalog-admin.css"
 import "./roadmap.css"
 
+/** VEX на роадмапе не показываем: остаются EV3 и SPIKE. */
+const roadmapKits = mapKits.filter((item) => item.id !== "vex")
+
 export function RoadmapView({ initialKit }: { initialKit?: string }) {
   const router = useRouter()
   const { userId, role, isAdmin, canPublish, canAccessLearning, ready, error: accessError, refreshProfile } = useAccess()
   const [kit, setKitState] = useState<RoadmapKitId>(() =>
-    isRoadmapKit(initialKit) ? initialKit : mapKits[0].id
+    isRoadmapKit(initialKit) && initialKit !== "vex" ? initialKit : roadmapKits[0].id
   )
   const [payload, setPayload] = useState<RoadmapStatePayload | null>(null)
   const [loading, setLoading] = useState(true)
@@ -256,7 +259,7 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
         <div className="rm-sticky-inner">
           <div className="rm-top-row">
             <nav className="rm-kits" aria-label="Выбор набора роботов">
-              {mapKits.map((item) => (
+              {roadmapKits.map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -620,7 +623,7 @@ export function RoadmapView({ initialKit }: { initialKit?: string }) {
                         <div className="rm-solo-options">
                           {(soloCheckSpec?.options.length
                             ? soloCheckSpec.options.map((opt) => ({ value: opt, label: opt }))
-                            : mapKits.map((k) => ({ value: k.id, label: k.label }))
+                            : roadmapKits.map((k) => ({ value: k.id, label: k.label }))
                           ).map((opt) => (
                             <button
                               key={opt.value}

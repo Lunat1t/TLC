@@ -923,3 +923,23 @@
 .rm-pick.is-completed .rm-card-mark { background: #5aa84a; color: #fff; }
 .rm-pick.is-locked { border-style: dashed; border-color: #d2cfcb; }
 .rm-pick.is-locked img, .rm-pick.is-locked .rm-card-chips { opacity: .5; }
+
+/* Единый стиль HUD: белые карточки с мягкой тенью вместо чёрных обводок и жёстких граней. */
+html body .rm-sticky { background: var(--bs-bg, #f7f8f2); border-bottom: 0; backdrop-filter: none; }
+html body .rm-page .rm-kit-btn[data-kit] {
+  border: 0; border-radius: var(--bs-hud-r, 12px); background: #fff; color: var(--bs-hud-ink, #222); box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+html body .rm-page .rm-kit-btn[data-kit]:hover { background: #fff; box-shadow: 0 5px 10px rgba(0, 0, 0, .2); transform: translateY(-2px); }
+html body .rm-page .rm-kit-btn[data-kit][aria-pressed="true"] { background: var(--bs-hud-ink, #222); color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+html body .rm-page .rm-rank-bar { padding: 10px 16px; border: 0; border-radius: var(--bs-hud-r, 12px); background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
+html body .rm-page .rm-card {
+  border: 0; border-radius: var(--bs-hud-r, 12px); background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+html body .rm-page .rm-card:hover, html body .rm-page .rm-card:focus-visible { border: 0; box-shadow: 0 5px 10px rgba(0, 0, 0, .2); transform: translateY(-2px); }
+html body .rm-page .rm-card:active { transform: translateY(1px); box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+html body .rm-page .rm-card.is-selected { border: 0; box-shadow: 0 0 0 3px var(--bs-hud-ink, #222), 0 2px 6px rgba(0, 0, 0, .18); }
+html body .rm-page .rm-card.is-completed { border: 0; background: #e3f6ec; box-shadow: 0 0 0 3px #2fa37a, 0 2px 6px rgba(0, 0, 0, .18); }
+html body .rm-page .rm-card.is-locked { background: #ecefe4; box-shadow: none; }
+html body .rm-page .rm-card-cover { border-radius: var(--bs-hud-r, 12px); }
