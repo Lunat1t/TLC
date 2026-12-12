@@ -209,3 +209,16 @@ html body .hud-icon svg {
   background: color-mix(in srgb, var(--bs-tile-ink) 20%, #fff); transform: rotate(-6deg); box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
 }
 @media (max-width: 600px), (max-height: 480px) { html body .hud-icon svg { width: 34px; height: 34px; padding: 6px; } }
+
+/* Панель страницы в слоте HUD (фильтры каталога, поиск, инструменты читалки): тот же стиль, что у остального HUD. */
+html body .hud-slot :is(.instruction-chip, .instruction-search, .pdf-tool-btn, .pdf-step-btn) {
+  border: 0; background: #fff; color: var(--bs-hud-ink); box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+  border-radius: var(--bs-hud-r); transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+html body .hud-slot :is(.instruction-chip, .pdf-tool-btn, .pdf-step-btn):hover:not(:disabled) { background: #fff; box-shadow: 0 5px 10px rgba(0, 0, 0, .2); transform: translateY(-2px); }
+html body .hud-slot :is(.instruction-chip, .pdf-tool-btn, .pdf-step-btn):active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+html body .hud-slot .instruction-chip[aria-current="page"] { background: var(--bs-hud-ink); color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+html body .hud-slot .instruction-chip[aria-current="page"] span { background: rgba(255, 255, 255, .2); color: #fff; }
+html body .hud-slot .instruction-search:focus-within { box-shadow: 0 2px 6px rgba(0, 0, 0, .18), inset 0 0 0 2px var(--bs-hud-ink); }
+html body .hud-slot .instruction-search button { border-radius: var(--bs-hud-r); background: var(--bs-hud-ink); color: #fff; box-shadow: none; }
+html body .hud-slot .instruction-filter-pop { background: #fff; border-radius: var(--bs-hud-r); box-shadow: 0 8px 22px rgba(0, 0, 0, .2); }
