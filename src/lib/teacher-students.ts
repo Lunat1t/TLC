@@ -33,3 +33,20 @@ export async function loadStudentRecords(
   }
   return result
 }
+
+/** Очки «Знания» учеников преподавателя. Нет функции в базе или сбой: считаем, что очков нет, остальное работает. */
+export async function loadClassKnowledge(client: ClassRpcClient): Promise<Record<string, number>> {
+  try {
+    const { data, error } = await client.rpc("tlc_class_knowledge")
+    if (error || !Array.isArray(data)) return {}
+    const result: Record<string, number> = {}
+    for (const item of data) {
+      const row = (item && typeof item === "object" ? item : {}) as Record<string, unknown>
+      const points = Number(row.points)
+      if (typeof row.student_id === "string" && Number.isFinite(points)) result[row.student_id] = Math.max(0, Math.trunc(points))
+    }
+    return result
+  } catch {
+    return {}
+  }
+}

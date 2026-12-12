@@ -2,18 +2,20 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Check, QrCode, Wrench } from "lucide-react"
+import { Check, Lightbulb, QrCode, Wrench } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { SubscriptionGate } from "@/components/billing/subscription-gate"
 import { rankNames } from "@/lib/student-level"
 import { RankIcon } from "@/components/roadmap/rank-icon"
 import { StudentQrDialog, type QrStudent } from "./student-qr-dialog"
+import { ClassRibbon } from "./class-ribbon"
+import { computeRibbon } from "@/lib/rank-scale"
 import { SkillMark } from "@/components/roadmap/skill-mark"
 import { isStudentOffline, loadOnlineStudents, minutesOnStep, PRESENCE_POLL_MS, pageProgress, setSkill, SLOW_STEP_MINUTES, studentStatus, trackStepSince, type ClassRpcClient, type ClassSkill, type OnlineStudent } from "@/lib/presence"
 import { mapKits, tokenSkills } from "@/lib/map-kits"
 import { computeKitRoadmapState, getRoadmapCardCoverUrl, type RoadmapCard, type RoadmapKitId } from "@/lib/roadmap"
 import { mapRpcCard } from "@/lib/roadmap-client"
-import { loadStudentRecord, loadStudentRecords, type StudentRecord } from "@/lib/teacher-students"
+import { loadClassKnowledge, loadStudentRecord, loadStudentRecords, type StudentRecord } from "@/lib/teacher-students"
 import { createClient } from "@/utils/supabase/client"
 import "@/components/roadmap/roadmap.css"
 import "./students.css"
@@ -40,6 +42,7 @@ export function TeacherStudents() {
     setStudents(list)
   }, [])
   const [records, setRecords] = useState<Record<string, StudentRecord | null>>({})
+  const [knowledge, setKnowledge] = useState<Record<string, number>>({})
   const [query, setQuery] = useState("")
   const [openId, setOpenId] = useState<string | null>(null)
   const [qrFor, setQrFor] = useState<QrStudent[] | null>(null)
@@ -62,6 +65,7 @@ export function TeacherStudents() {
       setCards(Array.isArray(raw) ? raw.map(mapRpcCard).filter((c): c is RoadmapCard => c !== null) : [])
       applyStudents(list)
       setRecords(await loadStudentRecords(client, list.map((s) => s.studentId)))
+      setKnowledge(await loadClassKnowledge(client))
     } catch (cause) {
       setError(
         (cause as { code?: string })?.code === "42501"
@@ -126,6 +130,22 @@ export function TeacherStudents() {
     return q ? students.filter((s) => s.nickname.toLowerCase().includes(q)) : students
   }, [query, students])
   const onlineCount = students.filter((s) => s.online).length
+  // Для ленты класса и строк: ранг и очки по общей шкале, как у самого ученика.
+  const ribbons = useMemo(() => {
+    const result: Record<string, ReturnType<typeof computeRibbon>> = {}
+    for (const student of students) {
+      const record = records[student.studentId]
+      if (record) result[student.studentId] = computeRibbon(cards, record.progress, record.savedRanks, knowledge[student.studentId] ?? 0)
+    }
+    return result
+  }, [cards, knowledge, records, students])
+  const classMarkers = useMemo(
+    () => visible.flatMap((student) => {
+      const ribbon = ribbons[student.studentId]
+      return ribbon ? [{ id: student.studentId, name: student.nickname, points: ribbon.totalPoints, rank: ribbon.rank, online: student.online }] : []
+    }),
+    [ribbons, visible]
+  )
 
   if (!ready || (!allowed && !accessError)) {
     return (
@@ -194,6 +214,8 @@ export function TeacherStudents() {
 
         {error && <div className="rm-banner is-error" role="alert">{error}</div>}
 
+        {!loading && classMarkers.length > 0 && <ClassRibbon students={classMarkers} />}
+
         {loading ? (
           <div className="rm-empty" role="status">Загружаем учеников…</div>
         ) : students.length === 0 ? (
@@ -230,13 +252,18 @@ export function TeacherStudents() {
                   {state ? (
                     <>
                       <div className="st-rank">
-                        <RankIcon index={state.unlockedRank} size={32} />
+                        <RankIcon index={ribbons[student.studentId]?.rank ?? state.unlockedRank} size={32} />
                         <span>
-                          <strong>{rankNames[state.unlockedRank]}</strong>
-                          <small>{state.totalPoints} очк.</small>
+                          <strong>{rankNames[ribbons[student.studentId]?.rank ?? state.unlockedRank]}</strong>
+                          <small>{ribbons[student.studentId]?.totalPoints ?? state.totalPoints} очк.</small>
                         </span>
                       </div>
                       <div className="st-skills">
+                        <span title="Знание: очки за тесты в начале урока">
+                          <Lightbulb size={16} aria-hidden="true" />
+                          <span className="st-skill-name">Знание</span>
+                          <strong>{knowledge[student.studentId] ?? 0}</strong>
+                        </span>
                         {tokenSkills.map((skill) => (
                           <span key={skill.id} title={skill.label}>
                             <SkillMark id={skill.id} />
