@@ -1,6 +1,6 @@
 /* Лента рангов: одна линия слева направо, метки роботов под ней, мини-значки рангов внизу. */
 .rr-page { --bs-rr-ring: #dcdfd2; --bs-rr-white: #fff; --bs-rr-c0: #0369a1; --bs-rr-c1: #0ea5e9; --bs-rr-c2: #222; --bs-rr-c3: #2a1100; --bs-rr-c4: #38bdf8; --bs-rr-c5: #666; --bs-rr-c6: #c2410c; --bs-rr-c7: #c3c7b8; --bs-rr-c8: #cbd5e1; --bs-rr-c9: #ccc; --bs-rr-c10: #dcdfd2; --bs-rr-c11: #f0f2e8; --bs-rr-c12: #f5a524; --bs-rr-c13: #f5a52488; --bs-rr-c14: #fb923c; --bs-rr-c15: #ff8a3d; --bs-rr-c16: #fff; }
-.rr-page { --rr-u: clamp(1px, min(calc(100vw / 1100), calc(100vh / 560)), 1.7px); --rr-seg: calc(300 * var(--rr-u)); --rr-ink: var(--bs-rr-c2); color: var(--rr-ink); }
+.rr-page { --rr-u: clamp(1px, min(calc(100vw / 1100), calc(100vh / 560)), 1.7px); --rr-seg: calc(520 * var(--rr-u)); --rr-ink: var(--bs-rr-c2); color: var(--rr-ink); }
 .rr-sr { position: absolute; width: calc(1 * var(--rr-u)); height: calc(1 * var(--rr-u)); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .rr-empty { display: grid; gap: calc(12 * var(--rr-u)); justify-items: center; padding: calc(48 * var(--rr-u)) calc(16 * var(--rr-u)); text-align: center; }
 html body .rr-btn { display: inline-flex; align-items: center; justify-content: center; min-height: calc(44 * var(--rr-u)); padding: 0 calc(18 * var(--rr-u)); border: 0; border-radius: var(--bs-hud-r, calc(12 * var(--rr-u))); background: var(--rr-ink); color: var(--bs-rr-c16); font-weight: 700; cursor: pointer; }
@@ -69,7 +69,7 @@ html body .rr-btn { display: inline-flex; align-items: center; justify-content: 
 .rr-page :is(button, a):focus-visible { outline: calc(3 * var(--rr-u)) solid var(--bs-rr-c1); outline-offset: calc(2 * var(--rr-u)); }
 @media (prefers-reduced-motion: reduce) { .rr-pop .rr-ic, .rr-cf, .rr-banner { animation: none; } }
 @media (max-width: 560px) {
-  .rr-page { --rr-seg: calc(240 * var(--rr-u)); }
+  .rr-page { --rr-seg: calc(320 * var(--rr-u)); }
   .rr-nav button { width: calc(56 * var(--rr-u)); font-size: calc(10 * var(--rr-u)); }
   .rr-nav button svg { width: calc(28 * var(--rr-u)); height: calc(28 * var(--rr-u)); }
 }
