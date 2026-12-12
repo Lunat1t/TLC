@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Check, Wrench } from "lucide-react"
+import { Check, QrCode, Wrench } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { SubscriptionGate } from "@/components/billing/subscription-gate"
 import { rankNames } from "@/lib/student-level"
 import { RankIcon } from "@/components/roadmap/rank-icon"
+import { StudentQrDialog, type QrStudent } from "./student-qr-dialog"
 import { SkillMark } from "@/components/roadmap/skill-mark"
 import { isStudentOffline, loadOnlineStudents, minutesOnStep, PRESENCE_POLL_MS, pageProgress, setSkill, SLOW_STEP_MINUTES, studentStatus, trackStepSince, type ClassRpcClient, type ClassSkill, type OnlineStudent } from "@/lib/presence"
 import { mapKits, tokenSkills } from "@/lib/map-kits"
@@ -41,6 +42,7 @@ export function TeacherStudents() {
   const [records, setRecords] = useState<Record<string, StudentRecord | null>>({})
   const [query, setQuery] = useState("")
   const [openId, setOpenId] = useState<string | null>(null)
+  const [qrFor, setQrFor] = useState<QrStudent[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -179,6 +181,15 @@ export function TeacherStudents() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+          {visible.length > 0 && (
+            <button
+              type="button"
+              className="rm-btn-secondary"
+              onClick={() => setQrFor(visible.map((student) => ({ studentId: student.studentId, nickname: student.nickname })))}
+            >
+              <QrCode size={16} aria-hidden="true" /> QR для всех ({visible.length})
+            </button>
+          )}
         </div>
 
         {error && <div className="rm-banner is-error" role="alert">{error}</div>}
@@ -234,6 +245,15 @@ export function TeacherStudents() {
                           </span>
                         ))}
                       </div>
+                      <button
+                        type="button"
+                        className="rm-btn-secondary"
+                        aria-label={`QR-вход: ${student.nickname}`}
+                        title="QR-вход"
+                        onClick={() => setQrFor([{ studentId: student.studentId, nickname: student.nickname }])}
+                      >
+                        <QrCode size={16} aria-hidden="true" />
+                      </button>
                       <button
                         type="button"
                         className={open ? "rm-btn-secondary" : "rm-btn-primary"}
@@ -300,6 +320,7 @@ export function TeacherStudents() {
           })
         )}
       </div>
+      {qrFor && <StudentQrDialog students={qrFor} onClose={() => setQrFor(null)} />}
     </main>
   )
 }

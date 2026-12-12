@@ -17,6 +17,8 @@ import {
   loadAuthState,
   signInStudentWithSupabase,
 } from "@/lib/auth"
+import { QrLoginScanner } from "@/components/auth/qr-login-scanner"
+import type { QrCredentials } from "@/lib/qr-login"
 
 export default function LoginPage() {
   const [busy, setBusy] = React.useState(false)
@@ -38,15 +40,27 @@ export default function LoginPage() {
     setLogin(e.target.value)
   }
 
+  const [scanning, setScanning] = React.useState(false)
+
+  async function handleQrResult(credentials: QrCredentials) {
+    setScanning(false)
+    setLogin(credentials.login)
+    await signIn(credentials.login, credentials.password)
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    await signIn(login, password)
+  }
+
+  async function signIn(loginValue: string, passwordValue: string) {
     if (busy) return
     setBusy(true)
     setStatus(null)
     try {
       const next = await signInStudentWithSupabase(window.localStorage, {
-        login,
-        password,
+        login: loginValue,
+        password: passwordValue,
       })
       setStatus({
         message: `Добро пожаловать, ${next.user?.nickname}! Переходим к проектам...`,
@@ -145,6 +159,9 @@ export default function LoginPage() {
                 <Button id="studentLoginBtn" type="submit" disabled={busy} className="w-full">
                   Войти в аккаунт <span aria-hidden="true">→</span>
                 </Button>
+                <Button id="qrLoginBtn" type="button" variant="outline" disabled={busy} className="w-full" onClick={() => setScanning(true)}>
+                  Войти по QR-коду
+                </Button>
 
               </div>
             </form>
@@ -166,6 +183,7 @@ export default function LoginPage() {
           </CardContent>
         </Card>
       </main>
+      {scanning && <QrLoginScanner onResult={handleQrResult} onClose={() => setScanning(false)} />}
     </div>
   )
 }

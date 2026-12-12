@@ -1,0 +1,32 @@
+/* Выдача QR-карточек преподавателем: окно с предупреждением и лист для печати. */
+.sqr-backdrop { --bs-sqr-c0: #a9352e; --bs-sqr-c1: #0ea5e9; --bs-sqr-c2: #bbb; --bs-sqr-c3: #eee; --bs-sqr-c4: #fff; --bs-sqr-c5: #666; --bs-sqr-c6: #222; }
+.sqr-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(0, 0, 0, .55); }
+.sqr-box { display: grid; gap: 14px; width: min(100%, 880px); max-height: 100%; overflow: auto; padding: 18px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-card, var(--bs-sqr-c4)); color: var(--bs-text, var(--bs-sqr-c6)); box-shadow: 0 12px 32px rgba(0, 0, 0, .4); }
+.sqr-box h2 { margin: 0; font-size: 22px; }
+.sqr-box p { margin: 0; line-height: 1.45; }
+.sqr-note { color: var(--bs-muted, var(--bs-sqr-c5)); font-size: 14px; }
+.sqr-error { color: var(--bs-sqr-c0); font-weight: 700; }
+.sqr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.sqr-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.sqr-primary, .sqr-secondary { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 0; border-radius: var(--bs-hud-r, 12px); font: inherit; font-weight: 700; cursor: pointer; }
+.sqr-primary { background: var(--bs-hud-ink, var(--bs-sqr-c6)); color: var(--bs-sqr-c4); }
+.sqr-secondary { background: var(--bs-tint, var(--bs-sqr-c3)); color: inherit; }
+.sqr-primary:disabled { opacity: .6; cursor: default; }
+.sqr-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.sqr-card { display: grid; gap: 6px; justify-items: center; margin: 0; padding: 10px; border: 2px dashed var(--bs-line, var(--bs-sqr-c2)); border-radius: var(--bs-hud-r, 12px); text-align: center; break-inside: avoid; }
+.sqr-card img { width: 100%; max-width: 200px; height: auto; image-rendering: pixelated; }
+.sqr-card figcaption { display: grid; gap: 2px; }
+.sqr-card strong { font-size: 16px; }
+.sqr-card span { font-size: 13px; }
+.sqr-card small { color: var(--bs-muted, var(--bs-sqr-c5)); font-size: 11px; }
+:is(.sqr-primary, .sqr-secondary):focus-visible { outline: 3px solid var(--bs-sqr-c1); outline-offset: 2px; }
+
+/* Печать: на бумаге только лист карточек, по три в ряд. */
+@media print {
+  body * { visibility: hidden; }
+  .sqr-backdrop, .sqr-backdrop * { visibility: visible; }
+  .sqr-backdrop { position: absolute; inset: 0; padding: 0; overflow: visible; background: none; }
+  .sqr-box { width: 100%; max-height: none; padding: 0; overflow: visible; box-shadow: none; }
+  .no-print { display: none !important; }
+  .sqr-sheet { grid-template-columns: repeat(3, 1fr); }
+}
