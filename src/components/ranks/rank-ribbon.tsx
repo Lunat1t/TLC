@@ -155,16 +155,36 @@ export function RankRibbonView({ ribbon, nickname, storageKey }: { ribbon: Ribbo
   function onScroll() {
     const rib = ribRef.current
     if (!rib) return
-    const x = rib.scrollLeft + 80
+    const middle = rib.scrollLeft + rib.clientWidth / 2
     let current = 0
+    let best = Infinity
     segRefs.current.forEach((seg, index) => {
-      if (seg && seg.offsetLeft <= x) current = index
+      if (!seg) return
+      const distance = Math.abs(seg.offsetLeft - middle)
+      if (distance < best) {
+        best = distance
+        current = index
+      }
     })
     setActive(current)
   }
 
-  function scrollBy(delta: number) {
-    ribRef.current?.scrollBy({ left: delta, behavior: "smooth" })
+  // Колесо мыши листает ленту вбок, стрелки клавиатуры тоже.
+  useEffect(() => {
+    const rib = ribRef.current
+    if (!rib) return
+    function onWheel(event: WheelEvent) {
+      if (!rib || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
+      event.preventDefault()
+      rib.scrollLeft += event.deltaY
+    }
+    rib.addEventListener("wheel", onWheel, { passive: false })
+    return () => rib.removeEventListener("wheel", onWheel)
+  }, [])
+
+  function onKeyDown(event: React.KeyboardEvent) {
+    if (event.key === "ArrowRight") ribRef.current?.scrollBy({ left: 240, behavior: "smooth" })
+    if (event.key === "ArrowLeft") ribRef.current?.scrollBy({ left: -240, behavior: "smooth" })
   }
 
   const meSegment = segmentOf(ribbon.markerPoints)
@@ -178,9 +198,7 @@ export function RankRibbonView({ ribbon, nickname, storageKey }: { ribbon: Ribbo
             <div>Новый ранг<small>{rankNames[banner]}</small></div>
           </div>
         )}
-        <button type="button" className="rr-arrow rr-left" aria-label="Назад по ленте" onClick={() => scrollBy(-300)}>‹</button>
-        <button type="button" className="rr-arrow rr-right" aria-label="Вперёд по ленте" onClick={() => scrollBy(300)}>›</button>
-        <div className="rr-rib" ref={ribRef} onScroll={onScroll}>
+        <div className="rr-rib" ref={ribRef} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0} role="region" aria-label="Лента рангов, листается вбок">
           <div className="rr-track">
             {rankNames.map((name, index) => {
               const last = index === rankNames.length - 1

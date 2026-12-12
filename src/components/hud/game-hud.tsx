@@ -192,7 +192,8 @@ export function GameHud(): ReactNode {
           </div>
         )}
 
-        {renderTiles(tabs)}
+        {/* Плашка ранга ведёт на ленту рангов, отдельная кнопка «Роадмап» на главном экране не нужна. */}
+        {renderTiles(progress ? tabs.filter((item) => item.path !== "/map") : tabs)}
 
         {progress ? (
           <Link
