@@ -180,7 +180,8 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
     async function openFromNetwork(lib: typeof import("pdfjs-dist")): Promise<PDFDocumentProxy> {
       const loadingTask = lib.getDocument({
         url: `/api/instructions/${encodeURIComponent(slug)}/document`,
-        rangeChunkSize: 262144,
+        // Каждый кусок — отдельный запрос с проверкой доступа на сервере, поэтому куски крупные.
+        rangeChunkSize: 1048576,
         wasmUrl: PDFJS_WASM_URL,
       })
       task = loadingTask
@@ -191,12 +192,16 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
         }
       }
       const doc = await loadingTask.promise
-      void doc
-        .getData()
-        .then((bytes) => {
-          if (alive) return writeCachedPdfBytes(effectiveUserId, slug, bytes)
-        })
-        .catch(() => {})
+      // getData() докачивает весь файл; ждём, пока читалка покажет страницу, чтобы не мешать ей.
+      setTimeout(() => {
+        if (!alive) return
+        void doc
+          .getData()
+          .then((bytes) => {
+            if (alive) return writeCachedPdfBytes(effectiveUserId, slug, bytes)
+          })
+          .catch(() => {})
+      }, 4000)
       return doc
     }
 

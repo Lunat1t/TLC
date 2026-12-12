@@ -7,12 +7,26 @@ import { checkInstructionGate } from "@/lib/instructions/roadmap-gate"
 import { PdfReader } from "@/components/instructions/pdf-reader"
 import "../../instructions.css"
 
+async function currentUserId() {
+  try {
+    const client = await serverClient()
+    const { data } = await client.auth.getUser()
+    return data.user?.id ?? "anon"
+  } catch {
+    return "anon"
+  }
+}
+
 export default async function ReaderPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const card = await publishedCard(slug)
+  // Три независимых запроса идут вместе, а не по очереди.
+  const [card, gate, initialUserId] = await Promise.all([
+    publishedCard(slug),
+    checkInstructionGate(slug),
+    currentUserId(),
+  ])
   if (!card?.hasPdf) notFound()
 
-  const gate = await checkInstructionGate(slug)
   if (!gate.allowed) {
     if (gate.code === "not_found") notFound()
     if (gate.code === "subscription_required") {
@@ -44,15 +58,6 @@ export default async function ReaderPage({ params }: { params: Promise<{ slug: s
         </section>
       </main>
     )
-  }
-
-  let initialUserId = "anon"
-  try {
-    const client = await serverClient()
-    const { data } = await client.auth.getUser()
-    if (data.user?.id) initialUserId = data.user.id
-  } catch {
-    initialUserId = "anon"
   }
 
   return <PdfReader slug={slug} title={card.title} instructionId={card.id} kit={card.kit} initialUserId={initialUserId} />
