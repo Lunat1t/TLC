@@ -17,7 +17,7 @@ test('main top bar tabs match agreed routes and labels without battle-pass', () 
     MAIN_NAV_TABS.map((t) => [t.path, t.label]),
     [
       ['/map', 'Роадмап'],
-      ['/projects', 'Проекты'],
+      ['/projects', 'Программы'],
     ]
   )
 })

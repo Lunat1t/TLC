@@ -16,7 +16,7 @@ export interface NavItem {
 
 export const MAIN_NAV_TABS: readonly NavItem[] = [
   { path: "/map", label: "Роадмап", iconKey: "map" },
-  { path: "/projects", label: "Проекты", iconKey: "projects" },
+  { path: "/projects", label: "Программы", iconKey: "projects" },
 ]
 
 /** Преподавателю к вкладкам ученика добавлены две первые: ученики с рангами и каталог инструкций с тегами. */

@@ -80,7 +80,7 @@ export function GameHud(): ReactNode {
     canManageSchool: access.canManageSchool,
     guest: !access.userId,
   })
-  // Инструкции открываются режимом «Свободные инструкции», отдельной кнопки у них нет.
+  // Инструкции открываются режимом «Песочница», отдельной кнопки у них нет.
   const menuItems: { path: string; label: string; iconKey: NavIconKey }[] = [
     { path: "/settings", label: "Настройки", iconKey: "settings" },
     ...extras.filter((item) => item.path !== "/instructions"),

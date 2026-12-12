@@ -222,3 +222,9 @@ html body .hud-slot .instruction-chip[aria-current="page"] span { background: rg
 html body .hud-slot .instruction-search:focus-within { box-shadow: 0 2px 6px rgba(0, 0, 0, .18), inset 0 0 0 2px var(--bs-hud-ink); }
 html body .hud-slot .instruction-search button { border-radius: var(--bs-hud-r); background: var(--bs-hud-ink); color: #fff; box-shadow: none; }
 html body .hud-slot .instruction-filter-pop { background: #fff; border-radius: var(--bs-hud-r); box-shadow: 0 8px 22px rgba(0, 0, 0, .2); }
+
+/* Кнопки разделов у нижнего края, над рангом: до них дотягивается большой палец. */
+html body .hud-side { margin-block: auto 32px; justify-content: flex-end; }
+/* Подпись «Программы» длиннее прежних: кнопка чуть шире, чтобы она не обрезалась. */
+html body .hud-tile { width: 108px; padding-inline: 2px; }
+@media (max-width: 600px), (max-height: 480px) { html body .hud-tile { width: 84px; font-size: 11px; } }

@@ -7,7 +7,7 @@ import type { RoadmapCard } from '../src/lib/roadmap.ts'
 test('modes are the glory road and free instructions; unknown saved values fall back to the first', () => {
   assert.deepEqual(PLAY_MODES.map((m) => m.id), ["glory-road", "free-instructions"])
   assert.equal(readPlayMode({ getItem: () => "free-instructions" }), "free-instructions")
-  assert.equal(playModeTitle(DEFAULT_PLAY_MODE), 'Путь к славе')
+  assert.equal(playModeTitle(DEFAULT_PLAY_MODE), 'Путь к прайму')
   assert.equal(isPlayMode('glory-road'), true)
   assert.equal(isPlayMode('battle'), false)
   assert.equal(readPlayMode({ getItem: () => 'battle' }), DEFAULT_PLAY_MODE)

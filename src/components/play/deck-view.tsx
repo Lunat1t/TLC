@@ -42,7 +42,7 @@ export function DeckView() {
     return () => window.removeEventListener(PLAY_MODE_EVENT, sync)
   }, [])
 
-  // «Свободные инструкции» — это обычный каталог инструкций: он готовится на сервере и открывается сразу.
+  // «Песочница» — это обычный каталог инструкций: он готовится на сервере и открывается сразу.
   useEffect(() => {
     if (mode === "free-instructions") router.replace("/instructions")
   }, [mode, router])
