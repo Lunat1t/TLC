@@ -2,12 +2,12 @@ import { mapKits } from "./map-kits.ts"
 import { clampRankIndex, getRoadmapCardCoverUrl, type RoadmapCard, type RoadmapCardProgress, type RoadmapKitId } from "./roadmap.ts"
 
 /**
- * Общая шкала рангов: очки всех наборов складываются, порог ранга задан числом и не зависит
+ * Общая шкала рангов (очки в 5 раз крупнее прежних): очки всех наборов и «Знание» складываются, порог ранга задан числом и не зависит
  * от карточек набора. Порог ранга i лежит в RANK_THRESHOLDS[i], после Прайма лента ещё немного
  * продолжается до RANK_RIBBON_END.
  */
-export const RANK_THRESHOLDS = [0, 7, 14, 22, 30, 38, 46, 55] as const
-export const RANK_RIBBON_END = 60
+export const RANK_THRESHOLDS = [0, 35, 70, 110, 150, 190, 230, 275] as const
+export const RANK_RIBBON_END = 300
 
 export function rankForPoints(points: number): number {
   const safe = Number.isFinite(points) ? Math.max(0, points) : 0

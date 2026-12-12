@@ -7,7 +7,8 @@ export type RoadmapKitId = (typeof mapKits)[number]["id"]
 export type RoadmapSkillId = (typeof tokenSkills)[number]["id"]
 
 export const ROADMAP_TIER_NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"] as const
-export const SKILL_LEVEL_STEP = 5
+/** Очки роботов в 5 раз крупнее прежних (миграция points_scale), поэтому уровень навыка тоже каждые 25. */
+export const SKILL_LEVEL_STEP = 25
 /**
  * Доля очков ранга (в процентах), которую нужно набрать, чтобы открыть следующий ранг, по рангам 0..7.
  * Первые ранги проходятся быстро, старшие дольше: при одном роботе в неделю и примерно 20 роботах на ранг

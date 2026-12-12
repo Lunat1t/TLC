@@ -15,18 +15,18 @@ export interface SuggestedPlacement {
 
 /**
  * Стартовые очки робота по рангу: механика и логика, творчество 0. Сложнее робот, больше награда:
- * 2, 3, 4, 6, 8, 10, 13 и 16 очков на робота от Железа до Прайма. Учитель потом правит в таблице.
+ * 10, 15, 20, 30, 40, 50, 65 и 80 очков на робота от Железа до Прайма. Учитель потом правит в таблице.
  * На скорость роста ранга общая сумма не влияет: порог считается долей от очков самого ранга.
  */
 const POINTS_BY_RANK = [
-  { mechanicsPoints: 1, logicPoints: 1 },
-  { mechanicsPoints: 2, logicPoints: 1 },
-  { mechanicsPoints: 3, logicPoints: 1 },
-  { mechanicsPoints: 4, logicPoints: 2 },
-  { mechanicsPoints: 5, logicPoints: 3 },
-  { mechanicsPoints: 6, logicPoints: 4 },
-  { mechanicsPoints: 8, logicPoints: 5 },
-  { mechanicsPoints: 10, logicPoints: 6 },
+  { mechanicsPoints: 5, logicPoints: 5 },
+  { mechanicsPoints: 10, logicPoints: 5 },
+  { mechanicsPoints: 15, logicPoints: 5 },
+  { mechanicsPoints: 20, logicPoints: 10 },
+  { mechanicsPoints: 25, logicPoints: 15 },
+  { mechanicsPoints: 30, logicPoints: 20 },
+  { mechanicsPoints: 40, logicPoints: 25 },
+  { mechanicsPoints: 50, logicPoints: 30 },
 ] as const
 
 export function suggestedPoints(rankIndex: number) {

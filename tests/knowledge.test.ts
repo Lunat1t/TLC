@@ -6,20 +6,20 @@ import type { RoadmapCard } from '../src/lib/roadmap.ts'
 
 test('вопросы теста разбираются, лишнее отбрасывается', () => {
   const quiz = parseKnowledgeQuiz({
-    pointsLeft: 3,
+    questionsLeft: 3,
     todayPoints: 1,
     questions: [
-      { id: 'a', concept: 'Передача', rank: 1, prompt: 'Вопрос?', options: ['да', 'нет'], review: true },
+      { id: 'a', concept: 'Передача', rank: 1, prompt: 'Вопрос?', options: ['да', 'нет'], points: 3, review: true },
       { id: 'b', prompt: 'Без вариантов', options: ['один'] },
       { prompt: 'Без id', options: ['да', 'нет'] },
       'мусор',
     ],
   })
   assert.equal(quiz.questions.length, 1)
-  assert.deepEqual(quiz.questions[0], { id: 'a', concept: 'Передача', rank: 1, prompt: 'Вопрос?', options: ['да', 'нет'], review: true })
-  assert.equal(quiz.pointsLeft, 3)
+  assert.deepEqual(quiz.questions[0], { id: 'a', concept: 'Передача', rank: 1, prompt: 'Вопрос?', options: ['да', 'нет'], points: 3, review: true })
+  assert.equal(quiz.questionsLeft, 3)
   assert.equal(quiz.todayPoints, 1)
-  assert.deepEqual(parseKnowledgeQuiz(null), { questions: [], pointsLeft: 0, todayPoints: 0 })
+  assert.deepEqual(parseKnowledgeQuiz(null), { questions: [], questionsLeft: 0, todayPoints: 0 })
 })
 
 test('правильный ответ клиенту в вопросах не приходит', () => {
@@ -47,8 +47,8 @@ test('очки «Знания» идут в общую копилку ранга
     id: 'a', kit: 'ev3', rankIndex: 0, position: 0, instructionId: null, instructionSlug: null, title: 'a', summary: '',
     coverAssetId: null, hasPdf: false, mechanicsPoints: 2, logicPoints: 0, creativityPoints: 0,
   }
-  const ribbon = computeRibbon([card], { a: { mechanicsDone: true } }, {}, 6)
-  assert.equal(ribbon.totalPoints, 8)
+  const ribbon = computeRibbon([card], { a: { mechanicsDone: true } }, {}, 40)
+  assert.equal(ribbon.totalPoints, 42)
   assert.equal(ribbon.rank, 1)
   assert.deepEqual(ribbon.builds.map((b) => b.at), [2])
   assert.equal(computeRibbon([card], {}, {}, Number.NaN).totalPoints, 0)

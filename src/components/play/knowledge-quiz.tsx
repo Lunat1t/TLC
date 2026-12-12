@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ArrowRight, Check, Lightbulb, Star, X } from "lucide-react"
 import { RankIcon } from "@/components/roadmap/rank-icon"
 import {
-  KNOWLEDGE_DAILY_CAP,
   KNOWLEDGE_OPTION_LETTERS,
   knowledgeVerdict,
   splitPrompt,
@@ -52,7 +51,7 @@ export function KnowledgeQuizView({
 
   const question = questions[index]
   const correctCount = outcomes.filter((o) => o === "right").length
-  const today = Math.min(KNOWLEDGE_DAILY_CAP, quiz.todayPoints + gained)
+  const today = quiz.todayPoints + gained
 
   const choose = useCallback(
     async (option: string) => {
@@ -142,7 +141,7 @@ export function KnowledgeQuizView({
   return (
     <section className="kq" aria-labelledby="kq-prompt">
       <header className="kq-top">
-        <p className="kq-know"><Lightbulb size={20} aria-hidden="true" /> Знание <b>{today}</b><span>/{KNOWLEDGE_DAILY_CAP}</span></p>
+        <p className="kq-know"><Lightbulb size={20} aria-hidden="true" /> Знание <b>{today}</b><span>сегодня</span></p>
         <ol className="kq-steps" aria-label={`Вопрос ${index + 1} из ${questions.length}`}>
           {questions.map((item, i) => (
             <li key={item.id} className={i < outcomes.length ? `is-${outcomes[i]}` : i === index ? "is-now" : ""} />
@@ -158,6 +157,7 @@ export function KnowledgeQuizView({
           {question.review && <span className="kq-review">Повторение</span>}
           <small>{rankNames[question.rank]}</small>
         </p>
+        <span className="kq-worth" title="Очков за верный ответ"><Lightbulb size={18} aria-hidden="true" /> +{question.points}</span>
         <h2 id="kq-prompt" className="kq-prompt">
           {prompt?.context && <span className="kq-context">{prompt.context}</span>}
           <span className="kq-ask">{prompt?.ask}</span>

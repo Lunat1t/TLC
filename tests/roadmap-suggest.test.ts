@@ -27,14 +27,14 @@ test("suggestPlacements: равные страницы дают один ран�
   assert.deepEqual(suggestPlacements([]), [])
 })
 
-test("suggestedPoints растут со сложностью: 2, 3, 4, 6, 8, 10, 13 и 16 очков на робота", () => {
-  assert.deepEqual(suggestedPoints(0), { mechanicsPoints: 1, logicPoints: 1, creativityPoints: 0 })
-  assert.deepEqual(suggestedPoints(7), { mechanicsPoints: 10, logicPoints: 6, creativityPoints: 0 })
+test("suggestedPoints растут со сложностью: 10, 15, 20, 30, 40, 50, 65 и 80 очков на робота", () => {
+  assert.deepEqual(suggestedPoints(0), { mechanicsPoints: 5, logicPoints: 5, creativityPoints: 0 })
+  assert.deepEqual(suggestedPoints(7), { mechanicsPoints: 50, logicPoints: 30, creativityPoints: 0 })
   const totals = [0, 1, 2, 3, 4, 5, 6, 7].map((rank) => {
     const p = suggestedPoints(rank)
     return p.mechanicsPoints + p.logicPoints + p.creativityPoints
   })
-  assert.deepEqual(totals, [2, 3, 4, 6, 8, 10, 13, 16])
+  assert.deepEqual(totals, [10, 15, 20, 30, 40, 50, 65, 80])
   assert.deepEqual(suggestedPoints(99), suggestedPoints(7))   // номер вне диапазона не ломает расчёт
-  for (let rank = 0; rank < 8; rank += 1) assert.ok(suggestedPoints(rank).mechanicsPoints <= 20)
+  for (let rank = 0; rank < 8; rank += 1) assert.ok(suggestedPoints(rank).mechanicsPoints <= 100)
 })

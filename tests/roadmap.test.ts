@@ -66,15 +66,15 @@ test("rank shares in TypeScript match the SQL function compute_kit_rank", () => 
   assert.deepEqual(match[1].split(",").map((value) => Number(value.trim())), [...RANK_UNLOCK_PERCENT])
 })
 
-test("skill levels advance every 5 points independently of rank", () => {
+test("skill levels advance every 25 points independently of rank", () => {
   const mech = tokenSkills[0]
   assert.equal(computeSkillLevel(mech, 0).level, 1)
-  assert.equal(computeSkillLevel(mech, 4).level, 1)
-  assert.equal(computeSkillLevel(mech, 4).currentInLevel, 4)
-  assert.equal(computeSkillLevel(mech, 5).level, 2)
-  assert.equal(computeSkillLevel(mech, 5).currentInLevel, 0)
-  assert.equal(computeSkillLevel(mech, 12).level, 3)
-  assert.equal(computeSkillLevel(mech, 12).currentInLevel, 2)
+  assert.equal(computeSkillLevel(mech, 24).level, 1)
+  assert.equal(computeSkillLevel(mech, 24).currentInLevel, 24)
+  assert.equal(computeSkillLevel(mech, 25).level, 2)
+  assert.equal(computeSkillLevel(mech, 25).currentInLevel, 0)
+  assert.equal(computeSkillLevel(mech, 60).level, 3)
+  assert.equal(computeSkillLevel(mech, 60).currentInLevel, 10)
 })
 
 test("rank progression is per-kit, uses any skill points, and unlocks next tier at cumulative per-rank thresholds", () => {

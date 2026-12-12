@@ -12,14 +12,14 @@ function card(id: string, kit: 'ev3' | 'spike', rankIndex: number, position: num
 
 test('ранг по очкам берётся с порогов общей шкалы', () => {
   assert.equal(rankForPoints(0), 0)
-  assert.equal(rankForPoints(6), 0)
-  assert.equal(rankForPoints(7), 1)
-  assert.equal(rankForPoints(29), 3)
-  assert.equal(rankForPoints(30), 4)
-  assert.equal(rankForPoints(55), 7)
+  assert.equal(rankForPoints(34), 0)
+  assert.equal(rankForPoints(35), 1)
+  assert.equal(rankForPoints(149), 3)
+  assert.equal(rankForPoints(150), 4)
+  assert.equal(rankForPoints(275), 7)
   assert.equal(rankForPoints(999), 7)
   assert.equal(rankForPoints(Number.NaN), 0)
-  assert.deepEqual([...RANK_THRESHOLDS], [0, 7, 14, 22, 30, 38, 46, 55])
+  assert.deepEqual([...RANK_THRESHOLDS], [0, 35, 70, 110, 150, 190, 230, 275])
 })
 
 test('очки EV3 и SPIKE складываются в одну ленту', () => {
@@ -32,21 +32,21 @@ test('очки EV3 и SPIKE складываются в одну ленту', ()
   assert.equal(ribbon.totalPoints, 6)
   assert.deepEqual(ribbon.builds.map((b) => [b.cardId, b.at]), [['a', 3], ['b', 6]])
   assert.equal(ribbon.rank, 0)
-  assert.equal(ribbon.nextThreshold, 7)
+  assert.equal(ribbon.nextThreshold, 35)
 })
 
 test('полученный ранг не понижается, маркер не ниже его порога', () => {
   const ribbon = computeRibbon([card('a', 'ev3', 0, 0, 2)], { a: { mechanicsDone: true } }, { ev3: 0, spike: 4 })
   assert.equal(ribbon.computedRank, 0)
   assert.equal(ribbon.rank, 4)
-  assert.equal(ribbon.markerPoints, 30)
+  assert.equal(ribbon.markerPoints, 150)
   assert.equal(ribbon.totalPoints, 2)
-  assert.equal(ribbon.nextThreshold, 38)
+  assert.equal(ribbon.nextThreshold, 190)
   assert.equal(ribbon.fill, 0)
 })
 
 test('на Прайме полоска полная', () => {
-  const ribbon = computeRibbon([card('a', 'ev3', 0, 0, 20, 20, 20)], { a: { mechanicsDone: true, logicDone: true, creativityDone: true } })
+  const ribbon = computeRibbon([card('a', 'ev3', 0, 0, 100, 100, 100)], { a: { mechanicsDone: true, logicDone: true, creativityDone: true } })
   assert.equal(ribbon.rank, 7)
   assert.equal(ribbon.nextThreshold, null)
   assert.equal(ribbon.fill, 1)

@@ -2,7 +2,8 @@
  * «Знание»: тест в начале урока. Вопросы и проверка ответов лежат в базе (правильный ответ клиент
  * не получает), здесь только разбор ответов функций `tlc_knowledge_*` и общие правила.
  */
-export const KNOWLEDGE_DAILY_CAP = 4
+/** Сколько вопросов в сутки приносят очки: четыре в тесте урока. Очки у каждого вопроса свои, чем сложнее, тем больше. */
+export const KNOWLEDGE_DAILY_QUESTIONS = 4
 /** Сколько минут после теста урок идёт без нового теста. */
 export const KNOWLEDGE_PASS_MINUTES = 90
 export const KNOWLEDGE_OPTION_LETTERS = ["А", "Б", "В", "Г", "Д", "Е"] as const
@@ -14,13 +15,16 @@ export interface KnowledgeQuestion {
   rank: number
   prompt: string
   options: string[]
+  /** Сколько очков «Знания» даёт верный ответ. */
+  points: number
   /** Вопрос уже задавался раньше и пришёл срок повторить его. */
   review: boolean
 }
 
 export interface KnowledgeQuiz {
   questions: KnowledgeQuestion[]
-  pointsLeft: number
+  /** Сколько вопросов ещё принесут очки сегодня. */
+  questionsLeft: number
   todayPoints: number
 }
 
@@ -55,10 +59,11 @@ export function parseKnowledgeQuiz(raw: unknown): KnowledgeQuiz {
       rank: Math.min(7, count(q.rank)),
       prompt: q.prompt,
       options,
+      points: Math.max(1, count(q.points)),
       review: q.review === true,
     })
   }
-  return { questions, pointsLeft: count(data.pointsLeft), todayPoints: count(data.todayPoints) }
+  return { questions, questionsLeft: count(data.questionsLeft), todayPoints: count(data.todayPoints) }
 }
 
 export function parseKnowledgeAnswer(raw: unknown): KnowledgeAnswer {
