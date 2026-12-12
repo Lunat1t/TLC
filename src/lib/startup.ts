@@ -1,5 +1,5 @@
 export function isApplicationPath(path: string) {
-  return ["/home", "/map", "/play", "/battle-pass", "/dashboard", "/instructions", "/editor", "/teacher", "/admin", "/link-student", "/billing", "/join"]
+  return ["/home", "/map", "/ranks", "/play", "/battle-pass", "/dashboard", "/instructions", "/editor", "/teacher", "/admin", "/link-student", "/billing", "/join"]
     .some(base => path === base || path.startsWith(`${base}/`))
 }
 

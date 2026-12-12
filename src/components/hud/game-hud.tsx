@@ -192,17 +192,16 @@ export function GameHud(): ReactNode {
           </div>
         )}
 
-        {/* Роадмап открывает плашка ранга, отдельная кнопка не нужна. */}
-        {renderTiles(progress ? tabs.filter((item) => item.path !== "/map") : tabs)}
+        {renderTiles(tabs)}
 
         {progress ? (
           <Link
-            href="/map"
+            href="/ranks"
             className="hud-rank"
             aria-label={`Ранг ${rankNames[progress.rank]}, опыта ${progress.points}${
               progress.nextThreshold !== null ? ` из ${progress.nextThreshold}` : ""
-            }. Открыть роадмап`}
-            onPointerEnter={() => warm("/map")}
+            }. Открыть ленту рангов`}
+            onPointerEnter={() => warm("/ranks")}
           >
             <RankIcon index={progress.rank} size={48} />
             <span className="hud-rank-body">

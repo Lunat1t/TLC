@@ -9,7 +9,7 @@
 - `GameHud` без свойств: читает маршрут и доступ сам. Главный экран определяет `getTopbarBrandTarget` (`/home` для ученика, преподавателя и гостя, родитель — настройки). [game-hud.tsx](./game-hud.tsx)
 - «Назад» делает `router.back()`, а если истории нет, ведёт домой.
 - `useAccountProgress` читает `tlc_roadmap_state` и отдаёт ранг, очки и долю полоски; обновляется при смене страницы не чаще раза в 30 секунд. [use-account-progress.ts](./use-account-progress.ts)
-- `pickHudProgress` выбирает набор с самым высоким рангом (при равенстве — с большим числом очков). [hud-progress.ts](../../lib/hud-progress.ts)
+- `pickHudProgress` считает ранг и очки по общей шкале ([rank-scale.ts](../../lib/rank-scale.ts)): очки EV3 и SPIKE складываются. Плашка ранга ведёт на [ленту рангов](../ranks/README.md), «Роадмап» остаётся отдельной кнопкой раздела. [hud-progress.ts](../../lib/hud-progress.ts)
 
 ## Invariants
 

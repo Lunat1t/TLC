@@ -1,0 +1,76 @@
+/* Лента рангов: одна линия слева направо, метки роботов под ней, мини-значки рангов внизу. */
+.rr-page { --bs-rr-ring: #dcdfd2; --bs-rr-white: #fff; --bs-rr-c0: #0369a1; --bs-rr-c1: #0ea5e9; --bs-rr-c2: #222; --bs-rr-c3: #2a1100; --bs-rr-c4: #38bdf8; --bs-rr-c5: #666; --bs-rr-c6: #c2410c; --bs-rr-c7: #c3c7b8; --bs-rr-c8: #cbd5e1; --bs-rr-c9: #ccc; --bs-rr-c10: #dcdfd2; --bs-rr-c11: #f0f2e8; --bs-rr-c12: #f5a524; --bs-rr-c13: #f5a52488; --bs-rr-c14: #fb923c; --bs-rr-c15: #ff8a3d; --bs-rr-c16: #fff; }
+.rr-page { --rr-seg: 300px; --rr-ink: var(--bs-rr-c2); color: var(--rr-ink); }
+.rr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rr-empty { display: grid; gap: 12px; justify-items: center; padding: 48px 16px; text-align: center; }
+html body .rr-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--bs-hud-r, 12px); background: var(--rr-ink); color: var(--bs-rr-c16); font-weight: 700; cursor: pointer; }
+.rr-screen { position: relative; display: grid; gap: 10px; overflow: hidden; border-radius: var(--bs-hud-r, 12px); }
+.rr-rib { position: relative; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 16px; }
+.rr-rib::-webkit-scrollbar { display: none; }
+.rr-track { display: flex; position: relative; width: max-content; height: 340px; }
+.rr-seg { position: relative; flex: none; width: var(--rr-seg); scroll-snap-align: start; }
+.rr-seg.rr-last { width: calc(var(--rr-seg) * .75); }
+
+/* Линия цельная: куски участков стыкуются без зазоров, скруглены только крайние концы. */
+.rr-line, .rr-fill { position: absolute; top: 190px; height: 20px; left: 0; }
+.rr-line { right: 0; background: var(--bs-rr-c10); }
+.rr-fill { background: var(--bs-rr-c12); }
+.rr-first .rr-line, .rr-first .rr-fill { border-radius: 10px 0 0 10px; }
+.rr-last .rr-line { border-radius: 0 10px 10px 0; }
+.rr-fill.rr-partial { border-radius: 0 10px 10px 0; }
+.rr-first .rr-fill.rr-partial { border-radius: 10px; }
+
+.rr-stn { position: absolute; left: 0; top: 0; z-index: 2; display: grid; justify-items: center; gap: 4px; width: 110px; padding: 0; transform: translateX(-50%); border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.rr-ic { position: relative; display: grid; place-items: center; width: 76px; height: 76px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-rr-c16); box-shadow: 0 0 0 4px var(--bs-rr-c16), 0 3px 8px rgba(0, 0, 0, .25); transform: rotate(-4deg); transition: transform 150ms; }
+.rr-stn:hover .rr-ic { transform: rotate(0) translateY(-3px); }
+.rr-stn.rr-lock .rr-ic { filter: grayscale(1); opacity: .55; }
+.rr-stn b { margin-top: 6px; font-size: 15px; }
+.rr-pop .rr-ic { animation: rr-pop 1s ease-out; }
+@keyframes rr-pop {
+  0% { transform: rotate(-4deg) scale(1); }
+  25% { transform: rotate(6deg) scale(1.35); box-shadow: 0 0 0 4px var(--bs-rr-c16), 0 0 0 14px var(--bs-rr-c13), 0 3px 8px rgba(0, 0, 0, .25); }
+  60% { transform: rotate(-6deg) scale(1.12); }
+  100% { transform: rotate(-4deg) scale(1); }
+}
+.rr-cf { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-radius: 3px; pointer-events: none; animation: rr-cf 1.1s ease-out forwards; }
+@keyframes rr-cf { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+
+/* Порог ранга: число очков на линии под значком */
+.rr-th { position: absolute; left: 0; top: 185px; z-index: 2; display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 4px; border-radius: 50%; transform: translateX(-50%); background: var(--bs-rr-white); box-shadow: 0 0 0 3px var(--bs-rr-ring), 0 1px 4px rgba(0, 0, 0, .25); font-size: 12px; font-weight: 800; }
+
+/* Маркер ученика */
+.rr-me { position: absolute; top: 118px; z-index: 3; display: grid; justify-items: center; transform: translateX(-50%); pointer-events: none; }
+.rr-av { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-rr-c15); color: var(--bs-rr-c3); font-size: 20px; font-weight: 800; transform: rotate(-5deg); box-shadow: 0 0 0 3px var(--bs-rr-c16), 0 3px 8px rgba(0, 0, 0, .3); }
+.rr-pt { margin-top: 6px; padding: 0 8px; border-radius: 8px; background: var(--rr-ink); color: var(--bs-rr-c16); font-size: 12px; font-weight: 800; }
+.rr-me::after { content: ""; margin-top: -2px; border: 7px solid transparent; border-top-color: var(--bs-rr-c16); filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .25)); }
+
+/* Метки роботов: обложка, ножка к линии, два ряда через одного */
+.rr-bot { --stem: 8px; position: absolute; top: 228px; z-index: 1; width: 50px; height: 50px; border-radius: var(--bs-hud-r, 12px); transform: translateX(-50%) rotate(var(--rot)); background: var(--bs-rr-c8); box-shadow: 0 0 0 3px var(--bs-rr-c16), 0 3px 8px rgba(0, 0, 0, .28); display: grid; place-items: center; font-size: 24px; }
+.rr-bot.rr-ev3 { background: linear-gradient(145deg, var(--bs-rr-c14), var(--bs-rr-c6)); }
+.rr-bot.rr-spike { background: linear-gradient(145deg, var(--bs-rr-c4), var(--bs-rr-c0)); }
+.rr-bot.rr-low { top: 286px; --stem: 58px; }
+.rr-bot img { width: 100%; height: 100%; border-radius: var(--bs-hud-r, 12px); object-fit: cover; }
+.rr-bot::before { content: ""; position: absolute; left: 50%; bottom: 100%; z-index: -1; width: 3px; height: var(--stem); margin-left: -1.5px; background: var(--bs-rr-c7); }
+
+.rr-arrow { position: absolute; top: 100px; z-index: 5; width: 44px; height: 44px; border: 0; border-radius: var(--bs-hud-r, 12px); background: var(--bs-rr-c16); box-shadow: 0 2px 6px rgba(0, 0, 0, .25); color: var(--rr-ink); font-size: 22px; cursor: pointer; }
+.rr-left { left: 6px; }
+.rr-right { right: 6px; }
+
+/* Мини-значки рангов */
+.rr-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-rr-c16); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
+.rr-nav button { display: grid; justify-items: center; gap: 2px; width: 68px; padding: 6px 0; border: 0; border-radius: var(--bs-hud-r, 12px); background: transparent; color: var(--rr-ink); font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+.rr-nav button:hover { background: var(--bs-rr-c11); }
+.rr-nav button.rr-act { background: var(--rr-ink); color: var(--bs-rr-c16); }
+.rr-nav button.rr-lock svg { filter: grayscale(1); opacity: .5; }
+
+.rr-banner { position: absolute; left: 50%; top: 14px; z-index: 9; display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 10px; border-radius: var(--bs-hud-r, 12px); background: var(--rr-ink); color: var(--bs-rr-c16); font-weight: 800; box-shadow: 0 6px 16px rgba(0, 0, 0, .3); transform: translateX(-50%); animation: rr-ban 2.6s ease-out forwards; pointer-events: none; }
+.rr-banner small { display: block; color: var(--bs-rr-c9); font-size: 12px; font-weight: 600; }
+@keyframes rr-ban { 0% { opacity: 0; transform: translate(-50%, -14px); } 12% { opacity: 1; transform: translate(-50%, 0); } 80% { opacity: 1; } 100% { opacity: 0; } }
+
+.rr-page :is(button, a):focus-visible { outline: 3px solid var(--bs-rr-c1); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .rr-pop .rr-ic, .rr-cf, .rr-banner { animation: none; } }
+@media (max-width: 560px) {
+  .rr-page { --rr-seg: 240px; }
+  .rr-nav button { width: 56px; font-size: 10px; }
+  .rr-nav button svg { width: 28px; height: 28px; }
+}

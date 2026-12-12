@@ -28,6 +28,7 @@ export const TEACHER_NAV_TABS: readonly NavItem[] = [
 const TRANSITION_ROUTE_ORDER: readonly string[] = [
   "/home",
   "/map",
+  "/ranks",
   "/play",
   "/projects",
   "/battle-pass",
@@ -47,6 +48,7 @@ const APP_PAGE_PREFIXES: readonly string[] = [
   "/home",
   "/projects",
   "/map",
+  "/ranks",
   "/play",
   "/battle-pass",
   "/settings",
