@@ -1,0 +1,34 @@
+/* Страница «Класс»: таблица лидеров в стиле HUD. Цвета заданы переменными --bs-co-*: плагин postcss-brick
+   не подменяет их на цвета темы. */
+.co-shell {
+  --bs-co-card: #ffffff; --bs-co-ink: #222222; --bs-co-muted: #6b6f68; --bs-co-line: #dcdfd2; --bs-co-green: #22c55e;
+  --bs-co-gold: #f5c542; --bs-co-silver: #cbd5e1; --bs-co-bronze: #e0a070;
+  display: grid; gap: 16px; padding-top: 12px;
+}
+.co-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.co-head h1 { margin: 0; font-size: 26px; }
+.co-board { display: grid; gap: 10px; }
+.co-board h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; }
+.co-board ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.co-row {
+  display: grid; grid-template-columns: 46px minmax(0, 1fr) auto auto auto auto; align-items: center; gap: 12px; padding: 10px 16px 10px 10px;
+  border-radius: var(--bs-hud-r, 12px); background: var(--bs-co-card); color: var(--bs-co-ink); box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+}
+.co-row.is-top { padding-block: 14px; box-shadow: 0 3px 10px rgba(0, 0, 0, .22); }
+.co-place { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-co-line); font-weight: 900; transform: rotate(-4deg); }
+.co-row.is-p1 .co-place { background: var(--bs-co-gold); }
+.co-row.is-p2 .co-place { background: var(--bs-co-silver); }
+.co-row.is-p3 .co-place { background: var(--bs-co-bronze); }
+.co-row.is-top .co-place { box-shadow: 0 0 0 3px var(--bs-co-card), 0 2px 5px rgba(0, 0, 0, .3); }
+.co-name { display: grid; min-width: 0; }
+.co-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.co-name small { color: var(--bs-co-muted); font-size: 12px; }
+.co-online { padding: 2px 10px; border-radius: 999px; background: var(--bs-co-green); color: #ffffff; font-size: 12px; font-weight: 800; }
+.co-rank { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; }
+.co-know { display: inline-flex; align-items: center; gap: 4px; color: var(--bs-co-muted); font-weight: 800; }
+.co-points { display: inline-flex; align-items: baseline; gap: 4px; min-width: 70px; justify-content: flex-end; font-size: 22px; font-variant-numeric: tabular-nums; }
+.co-points small { color: var(--bs-co-muted); font-size: 12px; font-weight: 700; }
+@media (max-width: 720px) {
+  .co-row { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .co-row .co-rank span, .co-row .co-know, .co-row .co-online { display: none; }
+}

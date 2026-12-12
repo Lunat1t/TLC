@@ -36,10 +36,10 @@ export default async function ReaderPage({ params }: { params: Promise<{ slug: s
         </main>
       )
     }
-    const mapHref = gate.requiredKit ? `/map?kit=${encodeURIComponent(gate.requiredKit)}` : "/map"
+    const mapHref = "/ranks"
     return (
       <main className="instruction-page instruction-detail">
-        <Link href={mapHref} className="instruction-back">← На роадмап</Link>
+        <Link href={mapHref} className="instruction-back">← К рангам</Link>
         <section className="instruction-message" aria-label="Доступ по рангу">
           <p className="instruction-kit">{card.kit === "spike" ? "SPIKE Prime" : "LEGO EV3"}</p>
           <h1>{card.title}</h1>
@@ -51,7 +51,7 @@ export default async function ReaderPage({ params }: { params: Promise<{ slug: s
               </Link>
             ) : (
               <Link className="instruction-next" href={mapHref}>
-                Открыть роадмап
+                Открыть ранги
               </Link>
             )}
           </div>

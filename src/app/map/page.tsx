@@ -1,10 +1,6 @@
-import { RoadmapView } from "@/components/roadmap/roadmap-view"
+import { redirect } from "next/navigation"
 
-export default async function MapPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ kit?: string }>
-}) {
-  const { kit } = await searchParams
-  return <RoadmapView initialKit={kit} />
+/** Страница роадмапа убрана: ранги теперь на ленте рангов. Старые ссылки и закладки ведут туда. */
+export default function MapPage() {
+  redirect("/ranks")
 }

@@ -6,9 +6,9 @@ import "./billing.css"
 
 export function SubscriptionGate({
   title = "Нужна подписка или код школы",
-  description = "Роадмап и библиотека инструкций доступны по подписке Solo / School или по коду приглашения от вашей школы.",
+  description = "Ранги и библиотека инструкций доступны по подписке Solo / School или по коду приглашения от вашей школы.",
   userId,
-  nextPath = "/map",
+  nextPath = "/ranks",
   canJoinSchool = true,
 }: {
   title?: string

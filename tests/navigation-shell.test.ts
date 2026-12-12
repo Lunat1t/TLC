@@ -16,7 +16,6 @@ test('main top bar tabs match agreed routes and labels without battle-pass', () 
   assert.deepEqual(
     MAIN_NAV_TABS.map((t) => [t.path, t.label]),
     [
-      ['/map', 'Роадмап'],
       ['/projects', 'Программы'],
     ]
   )
@@ -114,11 +113,11 @@ test('topbar filters workspace tabs and brand target for guest, parent, and stud
   )
   assert.deepEqual(
     getVisibleMainNavTabs({ userId: 'u1', role: 'student' }).map((t) => t.path),
-    ['/map', '/projects']
+    ['/projects']
   )
   assert.deepEqual(
     getVisibleMainNavTabs({ userId: 'u2', role: 'teacher' }).map((t) => t.path),
-    ['/teacher/students', '/teacher/instructions', '/map', '/projects']
+    ['/teacher/students', '/teacher/instructions', '/projects']
   )
   assert.deepEqual(
     getVisibleMainNavTabs({ userId: 'u3', role: 'parent' }).map((t) => t.path),

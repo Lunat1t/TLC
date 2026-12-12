@@ -17,11 +17,11 @@ export default function BattlePassPage() {
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link
-            href="/map"
+            href="/ranks"
             className="game-btn inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 text-sm"
           >
             <Map size={17} aria-hidden="true" />
-            Открыть роадмап
+            Открыть ранги
           </Link>
           <Link
             href="/projects"

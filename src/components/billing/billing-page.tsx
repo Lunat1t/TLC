@@ -204,7 +204,7 @@ export function BillingPageClient() {
           <div>
             <h1 className="bs-title">Подписка для учеников и школ</h1>
             <p className="bs-muted" style={{ marginTop: 6 }}>
-              Проекты и редактор программ всегда открыты. Подписка или код школы открывают роадмап, PDF-инструкции и классы.
+              Проекты и редактор программ всегда открыты. Подписка или код школы открывают ранги, PDF-инструкции и классы.
             </p>
           </div>
 
@@ -245,9 +245,9 @@ export function BillingPageClient() {
             </Link>
           )}
           {ent.canAccessLearning && (
-            <Link href="/map" className="bs-btn-primary">
+            <Link href="/ranks" className="bs-btn-primary">
               <Sparkles size={17} aria-hidden="true" />
-              <span>Открыть роадмап</span>
+              <span>Открыть ранги</span>
             </Link>
           )}
         </div>

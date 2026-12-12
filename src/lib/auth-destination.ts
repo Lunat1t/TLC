@@ -23,6 +23,7 @@ export function afterLoginPath(value: string | null) {
       "/teacher/school",
       "/teacher/roadmap",
       "/teacher/students",
+      "/teacher/class",
     ].includes(path.pathname) ||
     path.pathname.startsWith("/instructions/")
   ) {
@@ -50,7 +51,8 @@ export function classifyMiddlewareRoute(path: string, search = ""): MiddlewareRo
   const uploadPage = path === "/admin/instructions/drive"
   const teacherRoadmapPage = path === "/teacher/roadmap" || path.startsWith("/teacher/roadmap/")
   const teacherSchoolPage = path === "/teacher/school" || path.startsWith("/teacher/school/")
-  const teacherStudentsPage = path === "/teacher/students" || path.startsWith("/teacher/students/")
+  const teacherStudentsPage =
+    path === "/teacher/students" || path.startsWith("/teacher/students/") || path === "/teacher/class" || path.startsWith("/teacher/class/")
   const guestWorkspacePage =
     path === "/dashboard" || path === "/home" || path === "/editor" || path === "/billing" || path === "/join"
   const authRequiredPage =

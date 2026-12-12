@@ -15,7 +15,6 @@ export interface NavItem {
 }
 
 export const MAIN_NAV_TABS: readonly NavItem[] = [
-  { path: "/map", label: "Роадмап", iconKey: "map" },
   { path: "/projects", label: "Программы", iconKey: "projects" },
 ]
 
@@ -38,6 +37,7 @@ const TRANSITION_ROUTE_ORDER: readonly string[] = [
   "/join",
   "/teacher/school",
   "/teacher/students",
+  "/teacher/class",
   "/teacher/instructions",
   "/teacher/roadmap",
   "/admin/instructions/drive",
@@ -131,7 +131,7 @@ export function getVisibleMainNavTabs(access: {
   if (access.userId) {
     return access.role ? [...MAIN_NAV_TABS] : []
   }
-  return MAIN_NAV_TABS.filter((tab) => tab.path !== "/map")
+  return [...MAIN_NAV_TABS]
 }
 
 export function getTopbarBrandTarget(access: {

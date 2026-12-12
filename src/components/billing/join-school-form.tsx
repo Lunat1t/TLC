@@ -118,7 +118,7 @@ export function JoinSchoolForm({
           <p className="bs-eyebrow">Подключение к классу</p>
           <h1 className="bs-title">Введите код школы</h1>
           <p className="bs-muted">
-            Код выдаёт учитель. После активации откроются роадмап и инструкции вашего курса.
+            Код выдаёт учитель. После активации откроются ранги и инструкции вашего курса.
           </p>
         </>
       )}
@@ -130,8 +130,8 @@ export function JoinSchoolForm({
             {ent.groupName ? ` (группа «${ent.groupName}»)` : ""}.
           </div>
           <div className="bs-actions-row">
-            <Link href="/map" className="bs-btn-primary">
-              <span>Открыть роадмап</span>
+            <Link href="/ranks" className="bs-btn-primary">
+              <span>Открыть ранги</span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
             {ent.orgRole !== "school_admin" && (
@@ -194,10 +194,10 @@ export function JoinSchoolForm({
           </div>
           <div className="bs-actions-row">
             <Link
-              href={joinedOrg.orgRole === "teacher" ? "/teacher/school" : "/map"}
+              href={joinedOrg.orgRole === "teacher" ? "/teacher/school" : "/ranks"}
               className="bs-btn-primary"
             >
-              <span>{joinedOrg.orgRole === "teacher" ? "Перейти в школу" : "Открыть роадмап"}</span>
+              <span>{joinedOrg.orgRole === "teacher" ? "Перейти в школу" : "Открыть ранги"}</span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>

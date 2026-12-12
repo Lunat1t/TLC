@@ -9,6 +9,7 @@ import {
   CreditCard,
   FolderOpen,
   GraduationCap,
+  Trophy,
   Home,
   KeyRound,
   LogIn,
@@ -35,6 +36,7 @@ import {
 } from "@/lib/navigation-shell"
 import { rankNames } from "@/lib/student-level"
 import { useAccountProgress } from "./use-account-progress"
+import { useClassSummary } from "@/components/students/use-class-overview"
 import "./game-hud.css"
 
 const ICONS: Partial<Record<NavIconKey, LucideIcon>> = {
@@ -53,6 +55,7 @@ const SHORT_LABELS: Record<string, string> = {
   "/billing": "Тарифы",
   "/teacher/school": "Школа",
   "/teacher/students": "Ученики",
+  "/teacher/class": "Класс",
   "/settings": "Настройки",
 }
 
@@ -70,6 +73,7 @@ export function GameHud(): ReactNode {
   const warm = useRouteWarmup()
   const { settings } = useWorkspaceSettings()
   const progress = useAccountProgress()
+  const classSummary = useClassSummary(access.role === "teacher" && Boolean(access.userId))
   const home = getTopbarBrandTarget({ userId: access.userId, role: access.role }).href
   const onHome = path === home
 
@@ -192,8 +196,7 @@ export function GameHud(): ReactNode {
           </div>
         )}
 
-        {/* Плашка ранга ведёт на ленту рангов, отдельная кнопка «Роадмап» на главном экране не нужна. */}
-        {renderTiles(progress ? tabs.filter((item) => item.path !== "/map") : tabs)}
+        {renderTiles(tabs)}
 
         {progress ? (
           <Link
@@ -214,6 +217,22 @@ export function GameHud(): ReactNode {
                 {progress.points}
                 {progress.nextThreshold !== null && ` / ${progress.nextThreshold}`} опыта
               </small>
+            </span>
+          </Link>
+        ) : access.role === "teacher" && access.userId ? (
+          <Link
+            href="/teacher/class"
+            className="hud-rank hud-class"
+            aria-label={`Класс${classSummary ? `: учеников ${classSummary.total}, в сети ${classSummary.online}` : ""}. Лента класса и таблица лидеров`}
+            onPointerEnter={() => warm("/teacher/class")}
+          >
+            <Trophy size={48} aria-hidden="true" style={{ color: "var(--rank-3-ink)" }} />
+            <span className="hud-rank-body">
+              <strong>Класс</strong>
+              <span className="hud-bar" aria-hidden="true">
+                <i style={{ width: `${classSummary && classSummary.total > 0 ? Math.round((classSummary.online / classSummary.total) * 100) : 0}%` }} />
+              </span>
+              <small>{classSummary ? `Учеников ${classSummary.total}, в сети ${classSummary.online}` : "Лента и лидеры"}</small>
             </span>
           </Link>
         ) : (

@@ -99,7 +99,7 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
   const [size, setSize] = useState({ width: 640, height: 480 })
   const { width, height } = size
 
-  const mapHref = kit ? `/map?kit=${encodeURIComponent(kit)}` : "/map"
+  const mapHref = "/ranks"
   const downloadHref = `/api/instructions/${encodeURIComponent(slug)}/download`
 
   useEffect(() => {
@@ -227,7 +227,7 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
                 res.status === 401
                   ? `/login?next=${encodeURIComponent(`/instructions/${slug}/read`)}`
                   : mapHref,
-              cta: res.status === 401 ? "Войти в аккаунт" : "Открыть роадмап",
+              cta: res.status === 401 ? "Войти в аккаунт" : "Открыть ранги",
             })
             setBusy(false)
           }
