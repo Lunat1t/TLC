@@ -73,6 +73,18 @@ export function parseKnowledgeAnswer(raw: unknown): KnowledgeAnswer {
   }
 }
 
+/**
+ * Делит вопрос на условие и сам вопрос: «Робот едет прямо, но уходит влево. Какое колесо медленнее?»
+ * даёт условие «Робот едет прямо, но уходит влево.» и вопрос «Какое колесо медленнее?».
+ * Так условие читается спокойно, а сам вопрос выделяется крупно.
+ */
+export function splitPrompt(prompt: string): { context: string; ask: string } {
+  const text = prompt.trim()
+  const match = text.match(/^(.*[.!»])\s+([^.!?]*\?)$/s)
+  if (!match) return { context: "", ask: text }
+  return { context: match[1].trim(), ask: match[2].trim() }
+}
+
 /** Слова под итогом теста по доле верных ответов. */
 export function knowledgeVerdict(correct: number, total: number): { title: string; hint: string } {
   if (total <= 0) return { title: "Разминка пройдена", hint: "" }

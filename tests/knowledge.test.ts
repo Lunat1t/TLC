@@ -53,3 +53,15 @@ test('очки «Знания» идут в общую копилку ранга
   assert.deepEqual(ribbon.builds.map((b) => b.at), [2])
   assert.equal(computeRibbon([card], {}, {}, Number.NaN).totalPoints, 0)
 })
+
+test('вопрос делится на условие и сам вопрос', async () => {
+  const { splitPrompt } = await import('../src/lib/knowledge.ts')
+  assert.deepEqual(splitPrompt('Робот едет прямо, но уходит влево. Какое колесо медленнее?'), {
+    context: 'Робот едет прямо, но уходит влево.', ask: 'Какое колесо медленнее?',
+  })
+  assert.deepEqual(splitPrompt('«Если расстояние меньше 10, остановиться». Что это?'), {
+    context: '«Если расстояние меньше 10, остановиться».', ask: 'Что это?',
+  })
+  assert.deepEqual(splitPrompt('Что делает кулачок?'), { context: '', ask: 'Что делает кулачок?' })
+  assert.deepEqual(splitPrompt('Две сцепленные шестерёнки вращаются…'), { context: '', ask: 'Две сцепленные шестерёнки вращаются…' })
+})

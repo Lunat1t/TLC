@@ -7,6 +7,7 @@ import {
   KNOWLEDGE_DAILY_CAP,
   KNOWLEDGE_OPTION_LETTERS,
   knowledgeVerdict,
+  splitPrompt,
   type KnowledgeAnswer,
   type KnowledgeQuiz,
 } from "@/lib/knowledge"
@@ -107,6 +108,7 @@ export function KnowledgeQuizView({
     if (answer) nextRef.current?.focus()
   }, [answer])
 
+  const prompt = useMemo(() => (question ? splitPrompt(question.prompt) : null), [question])
   const verdict = useMemo(() => knowledgeVerdict(correctCount, questions.length), [correctCount, questions.length])
 
   if (finished) {
@@ -156,7 +158,10 @@ export function KnowledgeQuizView({
           {question.review && <span className="kq-review">Повторение</span>}
           <small>{rankNames[question.rank]}</small>
         </p>
-        <h2 id="kq-prompt" className="kq-prompt">{question.prompt}</h2>
+        <h2 id="kq-prompt" className="kq-prompt">
+          {prompt?.context && <span className="kq-context">{prompt.context}</span>}
+          <span className="kq-ask">{prompt?.ask}</span>
+        </h2>
 
         <div className="kq-options" role="group" aria-label="Варианты ответа">
           {question.options.map((option, i) => {
