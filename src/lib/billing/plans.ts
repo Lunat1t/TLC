@@ -29,7 +29,7 @@ export const BILLING_PLANS: readonly BillingPlan[] = [
     supportsGroups: false,
     supportsSoloCheck: true,
     features: [
-      "Доступ к роадмапу EV3, VEX и SPIKE Prime",
+      "Доступ к роадмапу EV3 и SPIKE Prime",
       "Полный каталог и PDF-инструкции по рангу",
       "Самопроверка карточек (Solo) для роста ранга",
     ],

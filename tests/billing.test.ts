@@ -158,7 +158,7 @@ test("parseEntitlementsPayload, mapBillingErrorCode, and parseRoadmapStatePayloa
     },
     cards: [],
     progress: {},
-    saved_ranks: { ev3: 1, vex: 0, spike: 0 },
+    saved_ranks: { ev3: 1, spike: 0 },
   })
   assert.equal(rm.canUseSoloCheck, true)
   assert.equal(rm.isSchoolStudent, false)

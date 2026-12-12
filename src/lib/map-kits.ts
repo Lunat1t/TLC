@@ -1,6 +1,5 @@
 export const mapKits = [
   { id: "ev3", label: "LEGO EV3" },
-  { id: "vex", label: "VEX" },
   { id: "spike", label: "LEGO SPIKE" },
 ] as const
 

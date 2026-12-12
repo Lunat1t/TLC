@@ -159,13 +159,13 @@ test("ratchet rule prevents rank rollback when new cards are added to already pa
 })
 
 test("1-2 card tiers unlock cleanly without fractional deadlocks and completion helper checks positive rewards", () => {
-  const oneCard = makeCard("single", "vex", 0, 0, 1, 0, 0)
-  const twoCardsA = makeCard("a", "vex", 1, 0, 1, 1, 0) // 2
-  const twoCardsB = makeCard("b", "vex", 1, 1, 1, 0, 0) // 1 -> tier 1 total = 3, step = ceil(1.35) = 2
-  const r2 = makeCard("r2", "vex", 2, 0, 2, 0, 0)
+  const oneCard = makeCard("single", "ev3", 0, 0, 1, 0, 0)
+  const twoCardsA = makeCard("a", "ev3", 1, 0, 1, 1, 0) // 2
+  const twoCardsB = makeCard("b", "ev3", 1, 1, 1, 0, 0) // 1 -> tier 1 total = 3, step = ceil(1.35) = 2
+  const r2 = makeCard("r2", "ev3", 2, 0, 2, 0, 0)
 
   const cards = [oneCard, twoCardsA, twoCardsB, r2]
-  const s1 = computeKitRoadmapState("vex", cards, { single: { mechanicsDone: true } })
+  const s1 = computeKitRoadmapState("ev3", cards, { single: { mechanicsDone: true } })
   assert.equal(s1.unlockedRank, 1)
   assert.equal(isRoadmapCardCompleted(oneCard, { mechanicsDone: true }), true)
   assert.equal(isRoadmapCardCompleted(twoCardsA, { mechanicsDone: true }), false)

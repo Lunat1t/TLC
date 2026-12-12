@@ -88,7 +88,7 @@ export function mapRpcProgress(raw: unknown): Record<string, RoadmapCardProgress
 }
 
 export function mapRpcSavedRanks(raw: unknown): Record<RoadmapKitId, number> {
-  const out: Record<RoadmapKitId, number> = { ev3: 0, vex: 0, spike: 0 }
+  const out: Record<RoadmapKitId, number> = { ev3: 0, spike: 0 }
   if (!raw || typeof raw !== "object") return out
   const r = raw as Record<string, unknown>
   for (const item of mapKits) {
