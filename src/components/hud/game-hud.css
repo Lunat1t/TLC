@@ -92,6 +92,11 @@ html body :is(.hud-tile, .hud-round) svg {
 }
 html body :is(.hud-tile, .hud-round) span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Кнопки разделов без фона: только значок и подпись; нажатие чуть проседает. */
+html body .hud-tile, html body .hud-tile:hover, html body .hud-tile[aria-current="page"] { background: transparent; box-shadow: none; }
+html body .hud-tile:active { transform: translateY(2px); box-shadow: none; }
+html body .hud-tile[aria-current="page"] span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+
 /* Ранг и полоска очков */
 html body .hud-rank { position: relative; display: flex; align-items: center; width: 272px; min-height: 64px; padding: 10px 16px 10px 84px; margin-left: 12px; }
 html body .hud-rank > svg { position: absolute; left: -12px; top: -22px; width: 76px; height: 76px; }
