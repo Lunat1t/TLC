@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { useAccess } from "@/components/auth/access-provider"
 import { pickHudProgress, type HudProgress } from "@/lib/hud-progress"
 import { parseRoadmapStatePayload } from "@/lib/roadmap-client"
+import { loadKnowledgePoints } from "@/lib/knowledge-client"
 import { createClient } from "@/utils/supabase/client"
 
 const REFRESH_MS = 30_000
@@ -33,7 +34,9 @@ export function useAccountProgress(): HudProgress | null {
       try {
         const { data, error } = await createClient().rpc("tlc_roadmap_state")
         if (!alive.current || error) return
-        setProgress(pickHudProgress(parseRoadmapStatePayload(data)))
+        const knowledge = await loadKnowledgePoints()
+        if (!alive.current) return
+        setProgress(pickHudProgress(parseRoadmapStatePayload(data), knowledge))
       } catch {
         /* виджет просто не показываем */
       }

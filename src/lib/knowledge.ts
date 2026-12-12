@@ -1,0 +1,83 @@
+/**
+ * «Знание»: тест в начале урока. Вопросы и проверка ответов лежат в базе (правильный ответ клиент
+ * не получает), здесь только разбор ответов функций `tlc_knowledge_*` и общие правила.
+ */
+export const KNOWLEDGE_DAILY_CAP = 4
+/** Сколько минут после теста урок идёт без нового теста. */
+export const KNOWLEDGE_PASS_MINUTES = 90
+export const KNOWLEDGE_OPTION_LETTERS = ["А", "Б", "В", "Г", "Д", "Е"] as const
+
+export interface KnowledgeQuestion {
+  id: string
+  concept: string
+  /** Ранг, к которому относится понятие (0 — Железо). */
+  rank: number
+  prompt: string
+  options: string[]
+  /** Вопрос уже задавался раньше и пришёл срок повторить его. */
+  review: boolean
+}
+
+export interface KnowledgeQuiz {
+  questions: KnowledgeQuestion[]
+  pointsLeft: number
+  todayPoints: number
+}
+
+export interface KnowledgeAnswer {
+  correct: boolean
+  correctAnswer: string
+  explanation: string | null
+  points: number
+  todayPoints: number
+  totalPoints: number
+}
+
+function obj(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" ? (value as Record<string, unknown>) : {}
+}
+
+function count(value: unknown): number {
+  const n = Number(value)
+  return Number.isFinite(n) ? Math.max(0, Math.trunc(n)) : 0
+}
+
+export function parseKnowledgeQuiz(raw: unknown): KnowledgeQuiz {
+  const data = obj(raw)
+  const questions: KnowledgeQuestion[] = []
+  for (const item of Array.isArray(data.questions) ? data.questions : []) {
+    const q = obj(item)
+    const options = Array.isArray(q.options) ? q.options.filter((o): o is string => typeof o === "string") : []
+    if (typeof q.id !== "string" || typeof q.prompt !== "string" || options.length < 2) continue
+    questions.push({
+      id: q.id,
+      concept: typeof q.concept === "string" ? q.concept : "",
+      rank: Math.min(7, count(q.rank)),
+      prompt: q.prompt,
+      options,
+      review: q.review === true,
+    })
+  }
+  return { questions, pointsLeft: count(data.pointsLeft), todayPoints: count(data.todayPoints) }
+}
+
+export function parseKnowledgeAnswer(raw: unknown): KnowledgeAnswer {
+  const data = obj(raw)
+  return {
+    correct: data.correct === true,
+    correctAnswer: typeof data.correctAnswer === "string" ? data.correctAnswer : "",
+    explanation: typeof data.explanation === "string" && data.explanation.trim() ? data.explanation : null,
+    points: count(data.points),
+    todayPoints: count(data.todayPoints),
+    totalPoints: count(data.totalPoints),
+  }
+}
+
+/** Слова под итогом теста по доле верных ответов. */
+export function knowledgeVerdict(correct: number, total: number): { title: string; hint: string } {
+  if (total <= 0) return { title: "Разминка пройдена", hint: "" }
+  const share = correct / total
+  if (share === 1) return { title: "Отлично!", hint: "Все ответы верные. Можно собирать." }
+  if (share >= 0.5) return { title: "Хорошо!", hint: "Неверные вопросы вернутся позже, чтобы закрепить." }
+  return { title: "Есть что повторить", hint: "Эти вопросы вернутся скоро. Посмотри ответы, пока собираешь." }
+}

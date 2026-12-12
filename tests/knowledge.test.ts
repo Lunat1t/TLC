@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { knowledgeVerdict, parseKnowledgeAnswer, parseKnowledgeQuiz } from '../src/lib/knowledge.ts'
+import { computeRibbon } from '../src/lib/rank-scale.ts'
+import type { RoadmapCard } from '../src/lib/roadmap.ts'
+
+test('вопросы теста разбираются, лишнее отбрасывается', () => {
+  const quiz = parseKnowledgeQuiz({
+    pointsLeft: 3,
+    todayPoints: 1,
+    questions: [
+      { id: 'a', concept: 'Передача', rank: 1, prompt: 'Вопрос?', options: ['да', 'нет'], review: true },
+      { id: 'b', prompt: 'Без вариантов', options: ['один'] },
+      { prompt: 'Без id', options: ['да', 'нет'] },
+      'мусор',
+    ],
+  })
+  assert.equal(quiz.questions.length, 1)
+  assert.deepEqual(quiz.questions[0], { id: 'a', concept: 'Передача', rank: 1, prompt: 'Вопрос?', options: ['да', 'нет'], review: true })
+  assert.equal(quiz.pointsLeft, 3)
+  assert.equal(quiz.todayPoints, 1)
+  assert.deepEqual(parseKnowledgeQuiz(null), { questions: [], pointsLeft: 0, todayPoints: 0 })
+})
+
+test('правильный ответ клиенту в вопросах не приходит', () => {
+  const quiz = parseKnowledgeQuiz({ questions: [{ id: 'a', prompt: 'В?', options: ['да', 'нет'], correct: 'да', correctAnswer: 'да' }] })
+  assert.ok(!('correct' in quiz.questions[0]))
+  assert.ok(!('correctAnswer' in quiz.questions[0]))
+})
+
+test('ответ базы разбирается с запасными значениями', () => {
+  assert.deepEqual(parseKnowledgeAnswer({ correct: true, correctAnswer: 'да', explanation: ' ', points: 1, todayPoints: 2, totalPoints: 9 }), {
+    correct: true, correctAnswer: 'да', explanation: null, points: 1, todayPoints: 2, totalPoints: 9,
+  })
+  assert.deepEqual(parseKnowledgeAnswer({}), { correct: false, correctAnswer: '', explanation: null, points: 0, todayPoints: 0, totalPoints: 0 })
+})
+
+test('слова под итогом зависят от доли верных', () => {
+  assert.equal(knowledgeVerdict(4, 4).title, 'Отлично!')
+  assert.equal(knowledgeVerdict(2, 4).title, 'Хорошо!')
+  assert.equal(knowledgeVerdict(1, 4).title, 'Есть что повторить')
+  assert.equal(knowledgeVerdict(0, 0).title, 'Разминка пройдена')
+})
+
+test('очки «Знания» идут в общую копилку ранга', () => {
+  const card: RoadmapCard = {
+    id: 'a', kit: 'ev3', rankIndex: 0, position: 0, instructionId: null, instructionSlug: null, title: 'a', summary: '',
+    coverAssetId: null, hasPdf: false, mechanicsPoints: 2, logicPoints: 0, creativityPoints: 0,
+  }
+  const ribbon = computeRibbon([card], { a: { mechanicsDone: true } }, {}, 6)
+  assert.equal(ribbon.totalPoints, 8)
+  assert.equal(ribbon.rank, 1)
+  assert.deepEqual(ribbon.builds.map((b) => b.at), [2])
+  assert.equal(computeRibbon([card], {}, {}, Number.NaN).totalPoints, 0)
+})

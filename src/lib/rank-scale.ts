@@ -60,7 +60,9 @@ function earnedPoints(card: RoadmapCard, progress: Partial<RoadmapCardProgress> 
 export function computeRibbon(
   cards: readonly RoadmapCard[],
   progress: Readonly<Record<string, Partial<RoadmapCardProgress>>>,
-  savedRanks: Readonly<Partial<Record<RoadmapKitId, number>>> = {}
+  savedRanks: Readonly<Partial<Record<RoadmapKitId, number>>> = {},
+  /** Очки «Знания» за тесты в начале урока: идут в ту же копилку, что и сборка роботов. */
+  knowledgePoints = 0
 ): RibbonState {
   const kitOrder = new Map<string, number>(mapKits.map((kit, index) => [kit.id, index]))
   const done = cards
@@ -89,6 +91,8 @@ export function computeRibbon(
   })
 
   const saved = Math.max(0, ...mapKits.map((kit) => clampRankIndex(Number(savedRanks[kit.id] ?? 0))))
+  const bonus = Number.isFinite(knowledgePoints) ? Math.max(0, Math.trunc(knowledgePoints)) : 0
+  total += bonus
   const computedRank = rankForPoints(total)
   const rank = Math.max(computedRank, Math.min(saved, RANK_THRESHOLDS.length - 1))
   const markerPoints = Math.max(total, RANK_THRESHOLDS[rank])

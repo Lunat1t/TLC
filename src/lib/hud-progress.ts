@@ -11,8 +11,8 @@ export interface HudProgress {
 }
 
 /** Ранг и очки для мини-полоски в углу экрана: очки всех наборов складываются, как на ленте рангов. */
-export function pickHudProgress(payload: RoadmapStatePayload | null): HudProgress | null {
+export function pickHudProgress(payload: RoadmapStatePayload | null, knowledgePoints = 0): HudProgress | null {
   if (!payload) return null
-  const ribbon = computeRibbon(payload.cards, payload.progress, payload.savedRanks)
+  const ribbon = computeRibbon(payload.cards, payload.progress, payload.savedRanks, knowledgePoints)
   return { rank: ribbon.rank, points: ribbon.markerPoints, nextThreshold: ribbon.nextThreshold, fill: ribbon.fill }
 }

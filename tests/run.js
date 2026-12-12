@@ -57,3 +57,4 @@ import './ui-sound.test.ts';
 import './cover-tone.test.ts';
 import './rank-scale.test.ts';
 import './qr-login.test.ts';
+import './knowledge.test.ts';

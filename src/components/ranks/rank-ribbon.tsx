@@ -9,6 +9,7 @@ import { isMissingRoadmapMigrationError } from "@/lib/roadmap"
 import { parseRoadmapStatePayload, type RoadmapStatePayload } from "@/lib/roadmap-client"
 import { RANK_RIBBON_END, RANK_THRESHOLDS, computeRibbon, type RibbonState } from "@/lib/rank-scale"
 import { rankNames } from "@/lib/student-level"
+import { loadKnowledgePoints } from "@/lib/knowledge-client"
 import { createClient } from "@/utils/supabase/client"
 import "./rank-ribbon.css"
 
@@ -32,6 +33,7 @@ function segmentOf(points: number): number {
 export function RankRibbon() {
   const { userId, role, canAccessLearning, ready, error: accessError, refreshProfile, profile } = useAccess()
   const [payload, setPayload] = useState<RoadmapStatePayload | null>(null)
+  const [knowledge, setKnowledge] = useState(0)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState("")
   const [subscriptionRequired, setSubscriptionRequired] = useState(false)
@@ -58,6 +60,7 @@ export function RankRibbon() {
         throw error
       }
       setPayload(parseRoadmapStatePayload(data))
+      setKnowledge(await loadKnowledgePoints())
     } catch {
       setLoadError("Не удалось загрузить ленту рангов. Попробуйте обновить страницу.")
     } finally {
@@ -70,8 +73,8 @@ export function RankRibbon() {
   }, [ready, userId, load])
 
   const ribbon = useMemo(
-    () => (payload ? computeRibbon(payload.cards, payload.progress, payload.savedRanks) : null),
-    [payload]
+    () => (payload ? computeRibbon(payload.cards, payload.progress, payload.savedRanks, knowledge) : null),
+    [payload, knowledge]
   )
 
   if (!ready || (userId && loading && !payload)) {
