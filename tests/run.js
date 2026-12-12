@@ -61,3 +61,4 @@ import './knowledge.test.ts';
 import './class-ribbon.test.ts';
 import './class-board.test.ts';
 import './seasons.test.ts';
+import './teacher-quizzes.test.ts';

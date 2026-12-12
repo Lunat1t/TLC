@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { ArrowRight, Check, Lightbulb, Star, X } from "lucide-react"
+import { ArrowRight, Check, GraduationCap, Lightbulb, Star, X } from "lucide-react"
 import { RankIcon } from "@/components/roadmap/rank-icon"
 import {
   KNOWLEDGE_OPTION_LETTERS,
@@ -31,8 +31,11 @@ export function KnowledgeQuizView({
   onAnswer,
   onFinish,
   onSkip,
+  title,
 }: {
   quiz: KnowledgeQuiz
+  /** Название квиза преподавателя: показывается вверху вместо счёта «Знания» за сегодня. */
+  title?: string
   onAnswer: (questionId: string, choice: string) => Promise<KnowledgeAnswer>
   onFinish: (result: KnowledgeQuizResult) => void
   onSkip: () => void
@@ -141,7 +144,11 @@ export function KnowledgeQuizView({
   return (
     <section className="kq" aria-labelledby="kq-prompt">
       <header className="kq-top">
-        <p className="kq-know"><Lightbulb size={20} aria-hidden="true" /> Знание <b>{today}</b><span>сегодня</span></p>
+        {title ? (
+          <p className="kq-know kq-know-quiz"><GraduationCap size={20} aria-hidden="true" /> {title}</p>
+        ) : (
+          <p className="kq-know"><Lightbulb size={20} aria-hidden="true" /> Знание <b>{today}</b><span>сегодня</span></p>
+        )}
         <ol className="kq-steps" aria-label={`Вопрос ${index + 1} из ${questions.length}`}>
           {questions.map((item, i) => (
             <li key={item.id} className={i < outcomes.length ? `is-${outcomes[i]}` : i === index ? "is-now" : ""} />
@@ -150,12 +157,19 @@ export function KnowledgeQuizView({
         <button type="button" className="kq-skip" onClick={onSkip}>Пропустить</button>
       </header>
 
-      <article key={question.id} className="kq-card" style={{ "--kq-rank": `var(--rank-${question.rank})` } as React.CSSProperties}>
-        <span className="kq-badge" aria-hidden="true"><RankIcon index={question.rank} size={44} /></span>
+      <article
+        key={question.id}
+        className="kq-card"
+        data-source={question.source}
+        style={{ "--kq-rank": question.source === "teacher" ? "var(--bs-deep)" : `var(--rank-${question.rank})` } as React.CSSProperties}
+      >
+        <span className="kq-badge" aria-hidden="true">
+          {question.source === "teacher" ? <GraduationCap size={40} /> : <RankIcon index={question.rank} size={44} />}
+        </span>
         <p className="kq-concept">
-          {question.concept}
+          {question.source === "teacher" ? "Вопрос учителя" : question.concept}
           {question.review && <span className="kq-review">Повторение</span>}
-          <small>{rankNames[question.rank]}</small>
+          {question.source !== "teacher" && <small>{rankNames[question.rank]}</small>}
         </p>
         <span className="kq-worth" title="Очков за верный ответ"><Lightbulb size={18} aria-hidden="true" /> +{question.points}</span>
         <h2 id="kq-prompt" className="kq-prompt">

@@ -7,10 +7,12 @@ import { loadKnowledgeQuiz, sendKnowledgeAnswer } from "@/lib/knowledge-client"
 import { KNOWLEDGE_PASS_MINUTES, type KnowledgeQuiz } from "@/lib/knowledge"
 import { computeRibbon } from "@/lib/rank-scale"
 import { loadKnowledgePoints } from "@/lib/knowledge-client"
+import { loadMyTeacherQuiz, sendTeacherQuizAnswer } from "@/lib/teacher-quizzes-client"
+import type { StudentTeacherQuiz } from "@/lib/teacher-quizzes"
 import { parseRoadmapStatePayload } from "@/lib/roadmap-client"
 import { createClient } from "@/utils/supabase/client"
 
-type Phase = "checking" | "quiz" | "pass"
+type Phase = "checking" | "teacher" | "quiz" | "pass"
 
 function passKey(userId: string): string {
   return `tlc:knowledge-pass:${userId}`
@@ -25,6 +27,26 @@ function recentlyPassed(userId: string): boolean {
   }
 }
 
+function skipKey(userId: string, quizId: string): string {
+  return `tlc:teacher-quiz-skip:${userId}:${quizId}`
+}
+
+function skippedTeacherQuiz(userId: string, quizId: string): boolean {
+  try {
+    return window.sessionStorage.getItem(skipKey(userId, quizId)) === "1"
+  } catch {
+    return false
+  }
+}
+
+function markTeacherQuizSkipped(userId: string, quizId: string) {
+  try {
+    window.sessionStorage.setItem(skipKey(userId, quizId), "1")
+  } catch {
+    // Память вкладки недоступна: квиз может показаться ещё раз.
+  }
+}
+
 function markPassed(userId: string) {
   try {
     window.sessionStorage.setItem(passKey(userId), String(Date.now()))
@@ -35,21 +57,34 @@ function markPassed(userId: string) {
 
 /**
  * Тест «Знание» в начале урока ученика. Вопросы подбирает база по рангу и по срокам повторения.
- * Нет вопросов, сбой или не ученик: страница открывается сразу. Тест можно пропустить.
+ * Если преподаватель открыл квиз и в нём есть вопросы без ответа, вместо теста идёт квиз (даже в первые
+ * 90 минут после теста). Нет вопросов, сбой или не ученик: страница открывается сразу. Тест и квиз можно пропустить.
  */
 export function KnowledgeGate({ children }: { children: ReactNode }) {
   const { userId, role, ready, canAccessLearning } = useAccess()
   const [phase, setPhase] = useState<Phase>("checking")
   const [quiz, setQuiz] = useState<KnowledgeQuiz | null>(null)
+  const [teacherQuiz, setTeacherQuiz] = useState<StudentTeacherQuiz | null>(null)
 
   useEffect(() => {
     if (!ready) return
-    if (!userId || role !== "student" || !canAccessLearning || recentlyPassed(userId)) {
+    if (!userId || role !== "student" || !canAccessLearning) {
       setPhase("pass")
       return
     }
     let alive = true
     void (async () => {
+      const fromTeacher = await loadMyTeacherQuiz()
+      if (!alive) return
+      if (fromTeacher && !skippedTeacherQuiz(userId, fromTeacher.id)) {
+        setTeacherQuiz(fromTeacher)
+        setPhase("teacher")
+        return
+      }
+      if (recentlyPassed(userId)) {
+        setPhase("pass")
+        return
+      }
       try {
         const { data, error } = await createClient().rpc("tlc_roadmap_state")
         if (error) throw error
@@ -80,6 +115,22 @@ export function KnowledgeGate({ children }: { children: ReactNode }) {
   }
 
   if (phase === "checking") return <main className="deck-page"><p className="deck-note" role="status">Готовим урок…</p></main>
+  if (phase === "teacher" && teacherQuiz) {
+    return (
+      <main className="deck-page">
+        <KnowledgeQuizView
+          quiz={teacherQuiz.quiz}
+          title={teacherQuiz.title}
+          onAnswer={sendTeacherQuizAnswer}
+          onFinish={finish}
+          onSkip={() => {
+            if (userId) markTeacherQuizSkipped(userId, teacherQuiz.id)
+            finish()
+          }}
+        />
+      </main>
+    )
+  }
   if (phase === "quiz" && quiz) {
     return (
       <main className="deck-page">

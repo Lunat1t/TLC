@@ -12,6 +12,7 @@ import {
   Trophy,
   Home,
   KeyRound,
+  Lightbulb,
   LogIn,
   Map,
   Menu,
@@ -48,6 +49,7 @@ const ICONS: Partial<Record<NavIconKey, LucideIcon>> = {
   instructions: BookOpen,
   billing: CreditCard,
   school: KeyRound,
+  quizzes: Lightbulb,
 }
 
 /** Короткие подписи для боковых кнопок; полное название остаётся в aria-label. */
@@ -56,6 +58,7 @@ const SHORT_LABELS: Record<string, string> = {
   "/teacher/school": "Школа",
   "/teacher/students": "Ученики",
   "/teacher/class": "Класс",
+  "/teacher/quizzes": "Квизы",
   "/settings": "Настройки",
 }
 

@@ -112,3 +112,7 @@
 @media (prefers-reduced-motion: reduce) {
   .kq-card, .kq-feedback, .kq-plus, .kq-done, .kq-stars li, .kq-option[data-state] { animation: none; }
 }
+
+/* Квиз преподавателя: индиго вместо цвета ранга, вверху название квиза. */
+.kq-card[data-source="teacher"] .kq-badge { color: var(--bs-deep); }
+.kq-know-quiz svg { color: var(--bs-deep); }

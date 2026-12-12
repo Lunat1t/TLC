@@ -7,6 +7,7 @@ export type NavIconKey =
   | "billing"
   | "school"
   | "students"
+  | "quizzes"
 
 export interface NavItem {
   path: string
@@ -18,10 +19,14 @@ export const MAIN_NAV_TABS: readonly NavItem[] = [
   { path: "/projects", label: "Программы", iconKey: "projects" },
 ]
 
-/** Преподавателю к вкладкам ученика добавлены две первые: ученики с рангами и каталог инструкций с тегами. */
+/**
+ * Преподавателю к вкладкам ученика добавлены три первые: ученики с рангами, каталог инструкций с тегами
+ * и квизы со своими вопросами (кнопку «Квизы» добавил владелец, 12 декабря 2026).
+ */
 export const TEACHER_NAV_TABS: readonly NavItem[] = [
   { path: "/teacher/students", label: "Ученики", iconKey: "students" },
   { path: "/teacher/instructions", label: "Инструкции", iconKey: "instructions" },
+  { path: "/teacher/quizzes", label: "Квизы", iconKey: "quizzes" },
 ]
 
 const TRANSITION_ROUTE_ORDER: readonly string[] = [
@@ -39,6 +44,7 @@ const TRANSITION_ROUTE_ORDER: readonly string[] = [
   "/teacher/students",
   "/teacher/class",
   "/teacher/instructions",
+  "/teacher/quizzes",
   "/teacher/roadmap",
   "/admin/instructions/drive",
   "/link-student",

@@ -11,6 +11,7 @@ React-компоненты страниц TLC. Основная оболочка
 - Карточки каталога и постраничный PDF описаны в [instructions](./instructions/README.md).
 - Хранилище настроек и программ описано в [lab](./lab/README.md).
 - Оболочка и каталог приложений описаны в [navigation](./navigation/README.md).
+- Квизы преподавателя описаны в [quizzes](./quizzes/README.md).
 - Базовые элементы и анимированный орб описаны в [ui](./ui/README.md).
 
 ## Invariants

@@ -54,10 +54,11 @@
 | `roadmap_card_checks`, `solo_check_attempts` | Вопросы самопроверки для тарифа Solo и попытки ответа. |
 | `student_presence` | Кто из учеников в сети, какого робота собирает, на какой странице инструкции и когда отметил «Собрал». Заменила прежние уроки класса: таблицы `class_sessions` и `class_session_participants` удалены миграцией [`20261210120000_student_presence.sql`](../supabase/migrations/20261210120000_student_presence.sql). |
 | `knowledge_questions`, `knowledge_progress`, `knowledge_log` | Тест «Знание»: вопросы с очками по сложности, интервальное повторение (коробки 0–4) и журнал ответов. |
+| `teacher_quizzes`, `teacher_quiz_questions` | Квизы преподавателя: название, открыт ли ученикам, вопросы с ответами и очками (1–10). Удалённые только скрываются (`archived_at`). Ответы учеников пишутся в `knowledge_log` с `teacher_question_id`. |
 | `season_archive` | Итоги закрытых сезонов: очки за роботов и «Знание», ранг и снимок на момент закрытия. |
 | `seasons`, `levels`, `lessons`, `shop`, `owned_items`, `claims`, `completions`, `achievements`, `achievement_catalog` | Таблицы ранней игровой механики (сезонный Battle Pass, магазин). Интерфейс убран, таблицы оставлены, чтобы не терять записи. |
 
-Основные функции: `tlc_roadmap_*` (карта и зачёты), `tlc_presence_*` и `tlc_students_online` (присутствие), `tlc_knowledge_quiz`, `tlc_knowledge_answer`, `tlc_knowledge_points`, `tlc_class_knowledge` («Знание»), `tlc_season_start`, `tlc_season_archive` (сезоны), `tlc_issue_student_qr` (карточки входа по QR). Как всё это складывается в ранги, описано в [режимах и рангах](./learning-modes-and-ranks.md).
+Основные функции: `tlc_roadmap_*` (карта и зачёты), `tlc_presence_*` и `tlc_students_online` (присутствие), `tlc_knowledge_quiz`, `tlc_knowledge_answer`, `tlc_knowledge_points`, `tlc_class_knowledge` («Знание»), `tlc_teacher_quiz*` и `tlc_teacher_question_*` (квизы преподавателя), `tlc_season_start`, `tlc_season_archive` (сезоны), `tlc_issue_student_qr` (карточки входа по QR). Как всё это складывается в ранги, описано в [режимах и рангах](./learning-modes-and-ranks.md).
 
 ## Школы и оплата (`tlc_billing`)
 
