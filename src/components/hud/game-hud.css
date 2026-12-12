@@ -40,6 +40,7 @@ html body .hud-tile[data-icon="projects"] { --bs-tile-ink: #e89a0c; }
 html body .hud-tile[data-icon="instructions"] { --bs-tile-ink: #0ea5e9; }
 html body .hud-tile[data-icon="students"] { --bs-tile-ink: #f26a1b; }
 html body .hud-tile[data-icon="battle-pass"] { --bs-tile-ink: #d946ef; }
+html body .hud-tile[data-icon="quizzes"] { --bs-tile-ink: var(--bs-deep); }
 html body .hud-icon { --bs-tile-ink: #22a35f; }
 html body .hud-round { --bs-tile-ink: #7c4dff; }
 

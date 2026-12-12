@@ -1,0 +1,111 @@
+/* Страница «Квизы»: белые карточки в стиле HUD и страницы «Класс». Цвета заданы переменными --bs-tq-*:
+   плагин postcss-brick не подменяет их на цвета темы. Индиго и янтарь — из темы (--bs-deep, --bs-action). */
+.tq-shell {
+  --bs-tq-card: #ffffff; --bs-tq-ink: #222222; --bs-tq-muted: #6b6f68; --bs-tq-line: #dcdfd2; --bs-tq-tint: #f0f2e8;
+  --bs-tq-lip: #c9ccbf; --bs-tq-right: #16a34a; --bs-tq-right-bg: #dcfce7; --bs-tq-danger: #dc2626; --bs-tq-idea: #0ea5e9;
+  display: grid; gap: 14px; max-width: 920px; padding-top: 12px; color: var(--bs-tq-ink);
+}
+.tq-shell p, .tq-shell h1, .tq-shell h3 { margin: 0; }
+.tq-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.tq-head h1 { display: inline-flex; align-items: center; gap: 10px; font-size: 26px; }
+.tq-head h1 svg { color: var(--bs-deep); }
+.tq-head-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tq-lead { color: var(--bs-tq-muted); line-height: 1.45; }
+.tq-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Кнопки: плоские, с нижней гранью, при нажатии проседают. Главная — индиго. */
+.tq-btn, .tq-add, .tq-icon-btn, .tq-correct {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; font: inherit; font-weight: 800; cursor: pointer;
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+}
+.tq-btn { min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--bs-tq-tint); color: var(--bs-tq-ink); box-shadow: 0 3px 0 var(--bs-tq-lip); }
+.tq-btn-main { background: var(--bs-deep); color: #ffffff; box-shadow: 0 3px 0 var(--bs-tq-ink); }
+.tq-btn-danger { background: var(--bs-tq-danger); color: #ffffff; box-shadow: 0 3px 0 var(--bs-tq-ink); }
+.tq-icon-btn { width: 40px; height: 40px; border-radius: 999px; background: var(--bs-tq-tint); color: var(--bs-tq-muted); }
+:is(.tq-btn, .tq-add):active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--bs-tq-lip); }
+:is(.tq-btn, .tq-icon-btn, .tq-add):disabled { opacity: .5; cursor: default; }
+.tq-link { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 36px; border: 0; background: none; color: var(--bs-deep); font: inherit; font-weight: 800; cursor: pointer; }
+:is(.tq-btn, .tq-icon-btn, .tq-add, .tq-link, .tq-card, .tq-correct):focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 2px; }
+
+/* Список квизов */
+.tq-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tq-card {
+  display: grid; gap: 6px; width: 100%; padding: 14px 18px; border: 0; border-radius: var(--bs-hud-r, 12px); background: var(--bs-tq-card);
+  color: inherit; font: inherit; text-align: left; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); cursor: pointer; transition: transform 120ms ease-out;
+}
+.tq-card:hover { transform: translateY(-2px); }
+.tq-card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 18px; }
+.tq-card-meta, .tq-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: var(--bs-tq-muted); font-weight: 700; font-size: 14px; }
+.tq-card-meta span, .tq-summary span { display: inline-flex; align-items: center; gap: 4px; }
+.tq-card-meta svg, .tq-summary svg { color: var(--bs-tq-idea); }
+.tq-chip { padding: 2px 10px; border-radius: 999px; background: var(--bs-tq-tint); color: var(--bs-tq-muted); font-size: 12px; font-weight: 800; }
+.tq-chip[data-open="true"] { background: var(--bs-tq-right); color: #ffffff; }
+.tq-empty { display: grid; justify-items: center; gap: 10px; padding: 32px 20px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-tq-card); color: var(--bs-tq-muted); text-align: center; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
+.tq-empty svg { color: var(--bs-deep); }
+
+/* Квиз: название, вопросы */
+.tq-detail { display: grid; gap: 14px; }
+.tq-title-field { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--bs-tq-line); }
+.tq-title-field input { flex: 1; min-width: 0; min-height: 48px; border: 0; background: none; color: inherit; font: inherit; font-size: 26px; font-weight: 800; }
+.tq-title-field input:focus { outline: none; }
+.tq-title-field:focus-within { border-color: var(--bs-deep); }
+.tq-title-field svg { color: var(--bs-tq-muted); }
+.tq-warn { color: var(--bs-tq-danger); font-weight: 700; }
+
+.tq-questions { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.tq-question, .tq-editor {
+  display: grid; gap: 10px; padding: 16px 18px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-tq-card); box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+}
+.tq-question header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+.tq-num { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--bs-deep); color: #ffffff; font-weight: 900; transform: rotate(-4deg); }
+.tq-question h3 { font-size: 18px; line-height: 1.35; padding-top: 4px; }
+.tq-worth { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; background: var(--bs-tq-ink); color: #ffffff; font-weight: 900; white-space: nowrap; }
+.tq-worth svg { color: #7dd3fc; }
+.tq-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tq-answers li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; background: var(--bs-tq-tint); font-weight: 700; }
+.tq-answers li[data-correct="true"] { background: var(--bs-tq-right-bg); box-shadow: inset 0 0 0 2px var(--bs-tq-right); }
+.tq-letter { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 6px; background: var(--bs-tq-card); font-size: 13px; font-weight: 900; }
+.tq-explain { color: var(--bs-tq-muted); font-size: 14px; }
+.tq-question footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.tq-stat { color: var(--bs-tq-muted); font-size: 13px; font-weight: 700; }
+.tq-row-actions { display: inline-flex; align-items: center; gap: 6px; }
+
+.tq-add {
+  min-height: 56px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-tq-card); color: var(--bs-deep); font-size: 17px;
+  box-shadow: 0 3px 0 var(--bs-tq-lip); outline: 2px dashed var(--bs-tq-line); outline-offset: -6px;
+}
+
+/* Правка вопроса */
+.tq-editor { box-shadow: 0 0 0 3px var(--bs-deep), 0 4px 12px rgba(0, 0, 0, .18); }
+.tq-field { display: grid; gap: 4px; font-weight: 800; font-size: 14px; }
+.tq-field textarea, .tq-field input, .tq-option-row input {
+  min-height: 44px; padding: 8px 12px; border: 2px solid var(--bs-tq-line); border-radius: 8px; background: var(--bs-tq-card); color: inherit; font: inherit; font-weight: 600;
+}
+.tq-field textarea { resize: vertical; font-size: 17px; }
+:is(.tq-field textarea, .tq-field input, .tq-option-row input, .tq-stepper input):focus { outline: none; border-color: var(--bs-deep); }
+.tq-options { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
+.tq-options legend { margin-bottom: 4px; padding: 0; font-weight: 800; font-size: 14px; }
+.tq-option-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 8px; }
+.tq-correct { width: 40px; height: 40px; border-radius: 999px; background: var(--bs-tq-tint); color: var(--bs-tq-muted); font-size: 14px; }
+.tq-option-row[data-correct="true"] .tq-correct { background: var(--bs-tq-right); color: #ffffff; }
+.tq-option-row[data-correct="true"] input { border-color: var(--bs-tq-right); background: var(--bs-tq-right-bg); }
+.tq-points-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.tq-points-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; }
+.tq-points-label svg { color: var(--bs-tq-idea); }
+.tq-stepper { display: inline-flex; align-items: center; gap: 6px; }
+.tq-stepper input {
+  width: 64px; min-height: 44px; border: 2px solid var(--bs-tq-line); border-radius: 8px; background: var(--bs-tq-card); color: inherit;
+  font: inherit; font-size: 20px; font-weight: 900; text-align: center; -moz-appearance: textfield;
+}
+.tq-stepper input::-webkit-outer-spin-button, .tq-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.tq-error { color: var(--bs-tq-danger); font-weight: 700; }
+.tq-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 720px) {
+  .tq-head h1 { font-size: 22px; }
+  .tq-title-field input { font-size: 22px; }
+  .tq-answers { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tq-card, .tq-btn, .tq-add { transition: none; }
+}

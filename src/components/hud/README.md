@@ -9,7 +9,7 @@
 - `GameHud` без свойств: читает маршрут и доступ сам. Главный экран определяет `getTopbarBrandTarget` (`/home` для ученика, преподавателя и гостя, родитель — настройки). [game-hud.tsx](./game-hud.tsx)
 - «Назад» делает `router.back()`, а если истории нет, ведёт домой.
 - `useAccountProgress` читает `tlc_roadmap_state` и отдаёт ранг, очки и долю полоски; обновляется при смене страницы не чаще раза в 30 секунд. [use-account-progress.ts](./use-account-progress.ts)
-- `pickHudProgress` считает ранг и очки по общей шкале ([rank-scale.ts](../../lib/rank-scale.ts)): очки EV3 и SPIKE складываются. Плашка ранга ведёт на [ленту рангов](../ranks/README.md). У учителя на её месте плашка «Класс» (учеников и сколько в сети, `useClassSummary`): она ведёт на `/teacher/class`, там лента класса и таблица лидеров. [hud-progress.ts](../../lib/hud-progress.ts)
+- `pickHudProgress` считает ранг и очки по общей шкале ([rank-scale.ts](../../lib/rank-scale.ts)): очки EV3 и SPIKE складываются. Плашка ранга ведёт на [ленту рангов](../ranks/README.md). Кнопки разделов у учителя: «Ученики», «Инструкции», «Квизы» и «Программы» (`TEACHER_NAV_TABS`, кнопку «Квизы» добавил владелец 12 декабря 2026). У учителя на месте плашки ранга плашка «Класс» (учеников и сколько в сети, `useClassSummary`): она ведёт на `/teacher/class`, там лента класса и таблица лидеров. [hud-progress.ts](../../lib/hud-progress.ts)
 
 ## Invariants
 

@@ -19,6 +19,8 @@ export interface KnowledgeQuestion {
   points: number
   /** Вопрос уже задавался раньше и пришёл срок повторить его. */
   review: boolean
+  /** Вопрос из квиза преподавателя, а не из теста «Знание»: без ранга и дневного счёта. */
+  source?: "teacher"
 }
 
 export interface KnowledgeQuiz {
