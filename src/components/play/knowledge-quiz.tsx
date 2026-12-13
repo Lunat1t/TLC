@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { ArrowRight, Check, GraduationCap, Lightbulb, Star, X } from "lucide-react"
+import { ArrowRight, Check, GraduationCap, Lightbulb, Star, Volume2, X } from "lucide-react"
 import { RankIcon } from "@/components/roadmap/rank-icon"
 import {
   KNOWLEDGE_OPTION_LETTERS,
@@ -10,6 +10,7 @@ import {
   type KnowledgeAnswer,
   type KnowledgeQuiz,
 } from "@/lib/knowledge"
+import { KNOWLEDGE_VISUAL_ALT, knowledgeVisualSrc } from "@/lib/knowledge-visual"
 import { rankNames } from "@/lib/student-level"
 import "./knowledge-quiz.css"
 
@@ -51,6 +52,8 @@ export function KnowledgeQuizView({
   const [error, setError] = useState("")
   const [finished, setFinished] = useState(false)
   const nextRef = useRef<HTMLButtonElement>(null)
+  const [canSpeak, setCanSpeak] = useState(false)
+  const [speaking, setSpeaking] = useState(false)
 
   const question = questions[index]
   const correctCount = outcomes.filter((o) => o === "right").length
@@ -111,6 +114,38 @@ export function KnowledgeQuizView({
   }, [answer])
 
   const prompt = useMemo(() => (question ? splitPrompt(question.prompt) : null), [question])
+  // Читать вслух: для малышей, которые ещё плохо читают. Голос встроен в браузер, интернет и ключи не нужны.
+  useEffect(() => {
+    setCanSpeak(typeof window !== "undefined" && "speechSynthesis" in window)
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel()
+    setSpeaking(false)
+  }, [index])
+
+  function speak() {
+    if (!question || typeof window === "undefined" || !("speechSynthesis" in window)) return
+    const synth = window.speechSynthesis
+    if (speaking) {
+      synth.cancel()
+      setSpeaking(false)
+      return
+    }
+    synth.cancel()
+    const text = `${question.prompt}. ${question.options.map((option, i) => `${KNOWLEDGE_OPTION_LETTERS[i]}. ${option}.`).join(" ")}`
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = "ru-RU"
+    utterance.rate = 0.85
+    utterance.onend = () => setSpeaking(false)
+    utterance.onerror = () => setSpeaking(false)
+    setSpeaking(true)
+    synth.speak(utterance)
+  }
+
   const verdict = useMemo(() => knowledgeVerdict(correctCount, questions.length), [correctCount, questions.length])
 
   if (finished) {
@@ -176,6 +211,14 @@ export function KnowledgeQuizView({
           {prompt?.context && <span className="kq-context">{prompt.context}</span>}
           <span className="kq-ask">{prompt?.ask}</span>
         </h2>
+        {canSpeak && (
+          <button type="button" className="kq-speak" aria-pressed={speaking} onClick={speak}>
+            <Volume2 size={20} aria-hidden="true" /> {speaking ? "Остановить" : "Прочитать вслух"}
+          </button>
+        )}
+        {question.visual && (
+          <img className="kq-visual" src={knowledgeVisualSrc(question.visual)} alt={KNOWLEDGE_VISUAL_ALT[question.visual.kind]} />
+        )}
 
         <div className="kq-options" role="group" aria-label="Варианты ответа">
           {question.options.map((option, i) => {

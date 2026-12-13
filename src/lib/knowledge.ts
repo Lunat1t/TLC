@@ -1,3 +1,5 @@
+import { parseKnowledgeVisual, type KnowledgeVisual } from "./knowledge-visual.ts"
+
 /**
  * «Знание»: тест в начале урока. Вопросы и проверка ответов лежат в базе (правильный ответ клиент
  * не получает), здесь только разбор ответов функций `tlc_knowledge_*` и общие правила.
@@ -17,6 +19,8 @@ export interface KnowledgeQuestion {
   options: string[]
   /** Сколько очков «Знания» даёт верный ответ. */
   points: number
+  /** Рисунок-подсказка к вопросу (передача, рычаг, датчик…): он показан над вариантами ответа. */
+  visual?: KnowledgeVisual
   /** Вопрос уже задавался раньше и пришёл срок повторить его. */
   review: boolean
   /** Вопрос из квиза преподавателя, а не из теста «Знание»: без ранга и дневного счёта. */
@@ -55,6 +59,7 @@ export function parseKnowledgeQuiz(raw: unknown): KnowledgeQuiz {
     const q = obj(item)
     const options = Array.isArray(q.options) ? q.options.filter((o): o is string => typeof o === "string") : []
     if (typeof q.id !== "string" || typeof q.prompt !== "string" || options.length < 2) continue
+    const visual = parseKnowledgeVisual(q.visual)
     questions.push({
       id: q.id,
       concept: typeof q.concept === "string" ? q.concept : "",
@@ -62,6 +67,7 @@ export function parseKnowledgeQuiz(raw: unknown): KnowledgeQuiz {
       prompt: q.prompt,
       options,
       points: Math.max(1, count(q.points)),
+      ...(visual ? { visual } : {}),
       review: q.review === true,
     })
   }
