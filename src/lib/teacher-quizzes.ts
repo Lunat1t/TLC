@@ -4,6 +4,7 @@
  * Очки за верные ответы идут в «Знание» ученика (тот же журнал, что у теста урока).
  */
 import type { KnowledgeQuiz } from "./knowledge"
+import { rankNames } from "./student-level.ts"
 
 export const QUIZ_TITLE_MAX = 120
 export const QUIZ_PROMPT_MAX = 500
@@ -32,6 +33,8 @@ export interface TeacherQuiz {
   id: string
   title: string
   isOpen: boolean
+  /** Минимальный ранг: квиз видят ученики с этим рангом и выше (0 — все). */
+  minRank: number
   updatedAt: string
   studentsAnswered: number
   questions: TeacherQuestion[]
@@ -71,6 +74,20 @@ function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((o): o is string => typeof o === "string") : []
 }
 
+export const QUIZ_RANK_MAX = rankNames.length - 1
+
+export function clampQuizRank(value: unknown): number {
+  const n = Math.trunc(Number(value))
+  if (!Number.isFinite(n)) return 0
+  return Math.min(QUIZ_RANK_MAX, Math.max(0, n))
+}
+
+/** Кому виден квиз: «Все ранги» или «От ранга Серебро и выше». */
+export function quizRankLabel(minRank: number): string {
+  const rank = clampQuizRank(minRank)
+  return rank === 0 ? "Все ранги" : `От ранга ${rankNames[rank]} и выше`
+}
+
 export function clampQuizPoints(value: unknown): number {
   const n = Math.round(Number(value))
   if (!Number.isFinite(n)) return QUIZ_POINTS_DEFAULT
@@ -102,6 +119,7 @@ export function parseTeacherQuizzes(raw: unknown): TeacherQuiz[] {
       id: q.id,
       title: text(q.title) || "Без названия",
       isOpen: q.is_open === true,
+      minRank: clampQuizRank(q.min_rank),
       updatedAt: text(q.updated_at),
       studentsAnswered: count(q.students_answered),
       questions,
@@ -122,12 +140,13 @@ export function parseStudentTeacherQuiz(raw: unknown): StudentTeacherQuiz | null
     if (typeof qq.id !== "string" || typeof qq.prompt !== "string" || options.length < QUIZ_OPTIONS_MIN) continue
     questions.push({
       id: qq.id,
-      concept: title,
+      concept: text(qq.title) || title,
       rank: 0,
       prompt: qq.prompt,
       options,
-      points: clampQuizPoints(qq.points),
-      review: false,
+      // При повторении очков меньше, чем в квизе (может быть и 0), поэтому без clampQuizPoints.
+      points: Math.max(0, Math.min(QUIZ_POINTS_MAX, Math.trunc(Number(qq.points)) || 0)),
+      review: qq.review === true,
       source: "teacher",
     })
   }
@@ -203,6 +222,7 @@ export function questionsLabel(n: number): string {
 export function quizErrorText(error: unknown): string {
   const message = String(obj(error).message ?? error ?? "")
   if (message.includes("quiz has no questions")) return "Сначала добавьте хотя бы один вопрос."
+  if (message.includes("invalid rank")) return "Такого ранга нет. Выберите ранг из списка."
   if (message.includes("duplicate option")) return "Два одинаковых ответа. Сделайте их разными."
   if (message.includes("active school subscription required")) return "Квизы доступны преподавателям школы с подпиской Plus или Pro."
   if (message.includes("not found")) return "Квиз или вопрос не найден. Обновите страницу."

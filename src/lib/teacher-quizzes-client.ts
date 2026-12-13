@@ -27,10 +27,13 @@ export async function loadTeacherQuizzes(given?: QuizRpcClient): Promise<Teacher
 }
 
 export async function saveTeacherQuiz(
-  quiz: { id: string | null; title: string; isOpen: boolean },
+  quiz: { id: string | null; title: string; isOpen: boolean; minRank?: number },
   given?: QuizRpcClient
 ): Promise<string> {
-  const data = await call("tlc_teacher_quiz_save", { p_quiz: quiz.id, p_title: quiz.title, p_is_open: quiz.isOpen }, given)
+  // p_min_rank уходит только при смене ранга: без него функция оставляет ранг как был.
+  const args: Record<string, unknown> = { p_quiz: quiz.id, p_title: quiz.title, p_is_open: quiz.isOpen }
+  if (quiz.minRank !== undefined) args.p_min_rank = quiz.minRank
+  const data = await call("tlc_teacher_quiz_save", args, given)
   return String(data)
 }
 

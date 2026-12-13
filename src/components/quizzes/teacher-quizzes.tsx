@@ -2,16 +2,19 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Eye, EyeOff, GraduationCap, Lightbulb, Pencil, Plus, Trash2, Users } from "lucide-react"
+import { ArrowLeft, Award, Eye, EyeOff, GraduationCap, Lightbulb, Pencil, Plus, Trash2, Users } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { SubscriptionGate } from "@/components/billing/subscription-gate"
 import { KNOWLEDGE_OPTION_LETTERS } from "@/lib/knowledge"
+import { rankNames } from "@/lib/student-level"
 import {
+  QUIZ_RANK_MAX,
   QUIZ_TITLE_MAX,
   draftFromQuestion,
   emptyQuestionDraft,
   questionsLabel,
   quizErrorText,
+  quizRankLabel,
   quizTotalPoints,
   type TeacherQuestion,
   type TeacherQuiz,
@@ -141,6 +144,7 @@ export function TeacherQuizzes() {
                       </span>
                       <span className="tq-card-meta">
                         <span>{questionsLabel(quiz.questions.length)}</span>
+                        <span><Award size={16} aria-hidden="true" /> {quizRankLabel(quiz.minRank)}</span>
                         <span><Lightbulb size={16} aria-hidden="true" /> {quizTotalPoints(quiz)}</span>
                         <span><Users size={16} aria-hidden="true" /> {quiz.studentsAnswered}</span>
                       </span>
@@ -275,6 +279,25 @@ function QuizDetail({
           }}
         />
         <Pencil size={18} aria-hidden="true" />
+      </label>
+      <label className="tq-rank-field">
+        <Award size={18} aria-hidden="true" />
+        <span>Кто видит квиз</span>
+        <select
+          value={quiz.minRank}
+          disabled={busy}
+          onChange={(event) => {
+            const minRank = Number(event.target.value)
+            void run(
+              () => saveTeacherQuiz({ id: quiz.id, title: quiz.title, isOpen: quiz.isOpen, minRank }),
+              minRank === 0 ? "Квиз видят ученики всех рангов." : `Квиз видят ученики с рангом ${rankNames[minRank]} и выше.`
+            )
+          }}
+        >
+          {Array.from({ length: QUIZ_RANK_MAX + 1 }, (_, rank) => (
+            <option key={rank} value={rank}>{quizRankLabel(rank)}</option>
+          ))}
+        </select>
       </label>
       <p className="tq-summary">
         <span className="tq-chip" data-open={quiz.isOpen}>{quiz.isOpen ? "Открыт ученикам" : "Черновик"}</span>
