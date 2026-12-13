@@ -5,6 +5,7 @@ import {
   QUIZ_POINTS_MAX,
   QUIZ_POINTS_MIN,
   QUIZ_RANK_MAX,
+  QUIZ_RANK_IDEAS,
   QUIZ_RANK_TOPICS,
   clampQuizPoints,
   clampQuizRank,
@@ -14,6 +15,8 @@ import {
   parseTeacherQuizzes,
   questionsLabel,
   quizErrorText,
+  quizRankCoverage,
+  quizRankIdeas,
   quizRankLabel,
   quizRankTopics,
   quizTotalPoints,
@@ -175,4 +178,12 @@ test('у каждого ранга есть рекомендованные те�
   assert.ok(QUIZ_RANK_TOPICS.every((topic) => topic.trim().length > 0))
   assert.equal(quizRankTopics(3), 'Золото: циклы, переменные, простое движение по линии')
   assert.match(quizRankTopics(99), /^Прайм: /)
+})
+
+test('подсказка в окне квиза: идеи вопросов на каждый ранг и счёт квизов по рангам', () => {
+  assert.equal(QUIZ_RANK_IDEAS.length, QUIZ_RANK_MAX + 1)
+  assert.ok(QUIZ_RANK_IDEAS.every((ideas) => ideas.length >= 2 && ideas.every((idea) => idea.trim().length > 0)))
+  assert.deepEqual(quizRankIdeas(99), QUIZ_RANK_IDEAS[QUIZ_RANK_MAX])
+  assert.deepEqual(quizRankCoverage([]), [0, 0, 0, 0, 0, 0, 0, 0])
+  assert.deepEqual(quizRankCoverage([{ minRank: 0 }, { minRank: 3 }, { minRank: 3 }, { minRank: 42 }]), [1, 0, 0, 2, 0, 0, 0, 1])
 })
