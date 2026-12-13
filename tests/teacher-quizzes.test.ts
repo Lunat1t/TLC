@@ -5,6 +5,7 @@ import {
   QUIZ_POINTS_MAX,
   QUIZ_POINTS_MIN,
   QUIZ_RANK_MAX,
+  QUIZ_RANK_TOPICS,
   clampQuizPoints,
   clampQuizRank,
   draftFromQuestion,
@@ -14,6 +15,7 @@ import {
   questionsLabel,
   quizErrorText,
   quizRankLabel,
+  quizRankTopics,
   quizTotalPoints,
   validateQuestionDraft,
 } from '../src/lib/teacher-quizzes.ts'
@@ -166,4 +168,11 @@ test('база: повторение не меняет статистику и �
   assert.match(rankSql, /function tlc_learning\.teacher_quiz_review_points/)
   const stats = rankSql.slice(rankSql.indexOf('function public.tlc_teacher_quizzes'), rankSql.indexOf('revoke all'))
   assert.match(stats, /and not l\.review/)
+})
+
+test('у каждого ранга есть рекомендованные темы', () => {
+  assert.equal(QUIZ_RANK_TOPICS.length, QUIZ_RANK_MAX + 1)
+  assert.ok(QUIZ_RANK_TOPICS.every((topic) => topic.trim().length > 0))
+  assert.equal(quizRankTopics(3), 'Золото: циклы, переменные, простое движение по линии')
+  assert.match(quizRankTopics(99), /^Прайм: /)
 })
