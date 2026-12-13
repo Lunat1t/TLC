@@ -27,11 +27,14 @@ export function QuestionEditor({
   number,
   onSave,
   onCancel,
+  hideExplanation = false,
 }: {
   initial: QuestionDraft
   number: number
   onSave: (question: ValidQuestion) => Promise<void>
   onCancel: () => void
+  /** Без поля пояснения (у вопросов теста «Знание» его нет). */
+  hideExplanation?: boolean
 }) {
   const [draft, setDraft] = useState<QuestionDraft>(initial)
   const [busy, setBusy] = useState(false)
@@ -170,6 +173,7 @@ export function QuestionEditor({
         </div>
       </div>
 
+      {!hideExplanation && (
       <label className="tq-field">
         <span>Пояснение после ответа (можно не писать)</span>
         <input
@@ -179,6 +183,7 @@ export function QuestionEditor({
           onChange={(event) => patch({ explanation: event.target.value })}
         />
       </label>
+      )}
 
       {error && <p className="tq-error" role="alert">{error}</p>}
 

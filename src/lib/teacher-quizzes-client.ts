@@ -85,3 +85,48 @@ export async function loadMyTeacherQuiz(given?: QuizRpcClient): Promise<StudentT
 export async function sendTeacherQuizAnswer(questionId: string, choice: string, given?: QuizRpcClient): Promise<KnowledgeAnswer> {
   return parseKnowledgeAnswer(await call("tlc_teacher_quiz_answer", { p_question: questionId, p_choice: choice }, given))
 }
+
+/** Вопрос теста «Знание» для правки администратором. */
+export interface BankQuestion {
+  id: string
+  concept: string
+  rank: number
+  prompt: string
+  options: string[]
+  correct: string
+  points: number
+  hasVisual: boolean
+}
+
+export async function loadKnowledgeBank(given?: QuizRpcClient): Promise<BankQuestion[]> {
+  const data = await call("tlc_knowledge_bank", undefined, given)
+  if (!Array.isArray(data)) return []
+  const out: BankQuestion[] = []
+  for (const raw of data) {
+    if (!raw || typeof raw !== "object") continue
+    const r = raw as Record<string, unknown>
+    if (typeof r.id !== "string" || typeof r.prompt !== "string" || typeof r.correct !== "string" || !Array.isArray(r.options)) continue
+    out.push({
+      id: r.id,
+      concept: String(r.concept ?? ""),
+      rank: Number(r.rank) || 0,
+      prompt: r.prompt,
+      options: r.options.filter((o): o is string => typeof o === "string"),
+      correct: r.correct,
+      points: Number(r.points) || 1,
+      hasVisual: r.visual != null,
+    })
+  }
+  return out
+}
+
+export async function saveKnowledgeBankQuestion(
+  question: { id: string; prompt: string; options: string[]; correct: string; points: number },
+  given?: QuizRpcClient
+): Promise<void> {
+  await call(
+    "tlc_knowledge_bank_save",
+    { p_question: question.id, p_prompt: question.prompt, p_options: question.options, p_correct: question.correct, p_points: question.points },
+    given
+  )
+}

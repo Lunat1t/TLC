@@ -30,6 +30,7 @@ import {
   saveTeacherQuestion,
   saveTeacherQuiz,
 } from "@/lib/teacher-quizzes-client"
+import { KnowledgeBankEditor } from "./knowledge-bank-editor"
 import { QuestionEditor, type ValidQuestion } from "./question-editor"
 import "@/components/roadmap/roadmap.css"
 import "./teacher-quizzes.css"
@@ -124,6 +125,7 @@ export function TeacherQuizzes() {
               В начале урока ученик получает случайные вопросы из открытых квизов своего ранга и ниже. За верный ответ он получает очки «Знания» вопроса. Пройденные вопросы раз в день приходят на повторение за 1 очко.
             </p>
             <RankTopics />
+            {isAdmin && <KnowledgeBankEditor />}
             {error && (
               <div className="rm-banner is-error" role="alert">
                 {error} <button type="button" className="rm-btn-secondary" onClick={() => void reload()}>Повторить</button>
