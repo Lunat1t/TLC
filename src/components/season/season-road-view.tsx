@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { CalendarDays, Check, FileText, Flag, MapPin, Trophy } from "lucide-react"
+import { CalendarClock, CalendarDays, Check, FileText, Flag, Globe, MapPin, Trophy } from "lucide-react"
 import {
   daysWord,
   formatDay,
@@ -13,8 +13,8 @@ import {
   type SeasonStation,
 } from "@/lib/season-road"
 
-/** Ширина месяца на дороге в условных пикселях (умножается на --sr-u). */
-const MONTH_UNITS = 240
+/** Ширина одного дня дороги в условных пикселях (умножается на --sr-u): обычный месяц — около 240. */
+const DAY_UNITS = 8
 
 /** Каждая станция получает свой цвет по порядку. */
 export function stationTone(index: number): string {
@@ -81,7 +81,7 @@ export function SeasonRoadTrack({
     if (event.key === "ArrowLeft") ribRef.current?.scrollBy({ left: -240, behavior: "smooth" })
   }
 
-  const totalUnits = road.months.length * MONTH_UNITS
+  const totalUnits = Math.round(road.length * DAY_UNITS)
   const big = road.events.filter((event) => event.kind === "station" || event.kind === "stage")
   // Заявки разных лиг стоят близко друг к другу: каждая вторая уходит ниже, чтобы подписи не налезали.
   const applies = road.events.filter((event) => event.kind === "apply")
@@ -146,14 +146,16 @@ export function SeasonRoadTrack({
                 type="button"
                 className={`sr-stn ${tone}${station ? " is-main" : ""}${event.past ? " is-past" : ""}${lane ? " is-high" : ""}`}
                 style={style}
-                aria-label={`${event.title}: ${event.label}, ${formatDay(event.date)}`}
+                aria-label={`${event.title}: ${event.label}, ${event.dateText}${event.place ? `, ${event.place}` : ""}${event.international ? ", международный этап" : ""}`}
                 onClick={() => onOpen(event.stationId)}
               >
                 <span className="sr-stn-ic">{station ? <Trophy size={30} aria-hidden="true" /> : <Flag size={20} aria-hidden="true" />}</span>
                 <span className="sr-stn-tx">
-                  {station && <b>{event.title}</b>}
+                  <b>{event.short}</b>
                   <span>{event.label}</span>
-                  <small>{formatDay(event.date)}</small>
+                  <small>
+                    {event.international && <Globe size={12} aria-hidden="true" />} {event.dateText}
+                  </small>
                 </span>
               </button>
             )
@@ -198,7 +200,7 @@ export function SeasonCountdown({ road }: { road: SeasonRoad }) {
       </div>
       <div className="sr-count-tx">
         <p className="sr-count-main">До станции «{event.title}»</p>
-        <p>{event.label}, {formatDay(event.date)}</p>
+        <p>{event.label}, {event.dateText}{event.international ? `, ${event.place}` : ""}</p>
         {road.nextStep && (
           <p className="sr-count-step">
             Следующий шаг: {road.nextStep.event.kind === "apply" ? `заявка на «${road.nextStep.event.title}»` : road.nextStep.event.label}, {inDays(road.nextStep.days)}
@@ -212,7 +214,6 @@ export function SeasonCountdown({ road }: { road: SeasonRoad }) {
 /** Простой список дат для учителя и родителей: по месяцам, без подготовки. */
 export function SeasonDateList({ road, onOpen }: { road: SeasonRoad; onOpen: (stationId: string) => void }) {
   const rows = road.events.filter((event) => event.kind !== "prep")
-  const stations = new Map(road.season.stations.map((station) => [station.id, station]))
   if (rows.length === 0) return <p className="sr-empty">Дат пока нет.</p>
   const groups: { key: string; title: string; rows: RoadEvent[] }[] = []
   for (const event of rows) {
@@ -229,19 +230,18 @@ export function SeasonDateList({ road, onOpen }: { road: SeasonRoad; onOpen: (st
           <h2>{group.title}</h2>
           <ul>
             {group.rows.map((event) => {
-              const station = stations.get(event.stationId)
-              const stage = station?.stages.find((item) => item.label === event.label)
               return (
                 <li key={event.key} className={event.past ? "is-past" : ""}>
                   <button type="button" onClick={() => onOpen(event.stationId)}>
                     <span className={`sr-list-ic ${stationTone(event.stationIndex)}`}>
                       {event.kind === "apply" ? <FileText size={16} aria-hidden="true" /> : event.kind === "station" ? <Trophy size={16} aria-hidden="true" /> : <Flag size={16} aria-hidden="true" />}
                     </span>
-                    <span className="sr-list-date">{stage ? formatStageDates(stage) : `до ${formatDay(event.date)}`}</span>
+                    <span className="sr-list-date">{event.kind === "apply" ? `до ${event.dateText}` : event.dateText}</span>
                     <span className="sr-list-tx">
                       <b>{event.label}</b>
-                      <small>{event.title}{stage?.place ? ` · ${stage.place}` : ""}</small>
-                      {stage?.note && <small>{stage.note}</small>}
+                      <small>{event.title}{event.place ? ` · ${event.place}` : ""}</small>
+                      {event.international && <InternationalBadge />}
+                      {event.note && <small>{event.note}</small>}
                     </span>
                   </button>
                 </li>
@@ -260,12 +260,14 @@ export function StationDetails({ station, today }: { station: SeasonStation; tod
     <div className="sr-details">
       <section>
         <h3><CalendarDays size={18} aria-hidden="true" /> Этапы</h3>
+        {station.stages.length === 0 && <p className="sr-pending-tx">{station.pending ?? "Даты ещё не объявлены."}</p>}
         <ul className="sr-stages">
           {sortedStages(station).map((stage) => (
             <li key={`${stage.label}-${stage.endsOn}`} className={stage.endsOn < today ? "is-past" : ""}>
               <b>{stage.label}</b>
               <span>{formatStageDates(stage)}</span>
               {stage.place && <small><MapPin size={13} aria-hidden="true" /> {stage.place}</small>}
+              {stage.international && <InternationalBadge />}
               {stage.note && <p className="sr-stage-note">{stage.note}</p>}
               {stage.applyBy && (
                 <p className={`sr-stage-apply${stage.applyBy < today ? " is-past" : ""}`}>
@@ -284,7 +286,7 @@ export function StationDetails({ station, today }: { station: SeasonStation; tod
 
       {(station.rules.length > 0 || station.rulesUrl) && (
         <section>
-          <h3><FileText size={18} aria-hidden="true" /> Регламент</h3>
+          <h3><FileText size={18} aria-hidden="true" /> Регламент и категории</h3>
           {station.rules.length > 0 && <ul className="sr-rules">{station.rules.map((rule) => <li key={rule}>{rule}</li>)}</ul>}
           {station.rulesUrl && (
             <a className="sr-btn sr-btn-soft" href={station.rulesUrl} target="_blank" rel="noopener noreferrer">Открыть регламент</a>
@@ -309,6 +311,35 @@ export function StationDetails({ station, today }: { station: SeasonStation; tod
           </ol>
         </section>
       )}
+
+      <p className="sr-source">Источник: {station.source}</p>
     </div>
+  )
+}
+
+function InternationalBadge() {
+  return <span className="sr-intl"><Globe size={12} aria-hidden="true" /> Международный этап</span>
+}
+
+/** Соревнования без объявленных дат: на дороге их нет, они ждут под ней. */
+export function SeasonPending({ road, onOpen }: { road: SeasonRoad; onOpen: (stationId: string) => void }) {
+  if (road.pending.length === 0) return null
+  return (
+    <section className="sr-pending" aria-labelledby="sr-pending-h">
+      <h2 id="sr-pending-h"><CalendarClock size={18} aria-hidden="true" /> Даты ожидаются</h2>
+      <ul>
+        {road.pending.map((station) => (
+          <li key={station.id}>
+            <button type="button" onClick={() => onOpen(station.id)}>
+              <span className={`sr-list-ic ${stationTone(road.stationOrder.indexOf(station.id))}`}><Trophy size={16} aria-hidden="true" /></span>
+              <span className="sr-list-tx">
+                <b>{station.title}</b>
+                <small>{station.pending ?? "Даты ещё не объявлены."}</small>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

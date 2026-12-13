@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { MapPin, Trophy, X } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { SEASONS, almatyToday, computeSeasonRoad, formatDay, pickSeason } from "@/lib/season-road"
-import { SeasonCountdown, SeasonDateList, SeasonRoadTrack, StationDetails, stationTone } from "./season-road-view"
+import { SeasonCountdown, SeasonDateList, SeasonPending, SeasonRoadTrack, StationDetails, stationTone } from "./season-road-view"
 import "./season-road.css"
 
 type View = "road" | "list"
@@ -29,7 +29,7 @@ export function SeasonRoad() {
   if (!road) return <main className="sr-page"><p className="sr-empty">Сезонов пока нет.</p></main>
 
   const open = road.season.stations.find((station) => station.id === openId) ?? null
-  const openIndex = open ? road.events.find((event) => event.stationId === open.id)?.stationIndex ?? 0 : 0
+  const openIndex = open ? Math.max(0, road.stationOrder.indexOf(open.id)) : 0
   return (
     <main className="sr-page">
       <header className="sr-head">
@@ -50,6 +50,8 @@ export function SeasonRoad() {
       ) : (
         <SeasonDateList road={road} onOpen={setOpenId} />
       )}
+
+      <SeasonPending road={road} onOpen={setOpenId} />
 
       {open && (
         <StationDialog title={open.title} city={open.city} tone={stationTone(openIndex)} onClose={() => setOpenId(null)}>
