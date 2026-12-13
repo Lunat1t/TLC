@@ -50,29 +50,12 @@
 .tq-title-field input:focus { outline: none; }
 .tq-title-field:focus-within { border-color: var(--bs-deep); }
 .tq-title-field svg { color: var(--bs-tq-muted); }
-.tq-rank-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--bs-tq-muted); font-weight: 700; font-size: 14px; }
-.tq-rank-field svg { color: var(--bs-deep); }
-.tq-rank-field select { min-height: 44px; padding: 0 12px; border: 2px solid var(--bs-tq-line); border-radius: 8px; background: var(--bs-tq-card, transparent); color: var(--bs-ink, inherit); font: inherit; font-weight: 800; }
-.tq-rank-field select:focus-visible { outline: 2px solid var(--bs-deep); outline-offset: 2px; }
-.tq-rank-topics { margin-top: -4px; color: var(--bs-tq-muted); font-size: 14px; line-height: 1.45; }
 .tq-topics { padding: 12px 16px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-tq-card); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
 .tq-topics summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 800; }
 .tq-topics summary svg { color: var(--bs-deep); }
 .tq-topics summary:focus-visible { outline: 2px solid var(--bs-deep); outline-offset: 2px; }
 .tq-topics ol { display: grid; gap: 6px; margin: 4px 0 0; padding-left: 22px; line-height: 1.45; }
 .tq-topics strong { font-weight: 800; }
-.tq-hint { display: grid; gap: 6px; padding: 12px 16px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-tq-card); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
-.tq-hint .tq-rank-topics { margin-top: 0; }
-.tq-hint-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; }
-.tq-hint-title svg { color: var(--bs-tq-idea); }
-.tq-hint-sub { margin-top: 4px; color: var(--bs-tq-muted); font-size: 13px; font-weight: 800; }
-.tq-hint-ideas { display: grid; gap: 4px; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.45; }
-.tq-hint-ranks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.tq-hint-ranks li { padding: 4px 10px; border-radius: 999px; background: var(--bs-tq-tint); color: var(--bs-tq-muted); font-size: 13px; font-weight: 700; }
-.tq-hint-ranks li[data-empty="true"] { background: transparent; border: 2px dashed var(--bs-tq-line); }
-.tq-hint-ranks li[data-current="true"] { outline: 2px solid var(--bs-deep); outline-offset: 1px; }
-.tq-hint-ranks strong { font-weight: 800; color: var(--bs-tq-ink); }
-.tq-hint-gap { color: var(--bs-tq-muted); font-size: 13px; }
 .tq-warn { color: var(--bs-tq-danger); font-weight: 700; }
 
 .tq-questions { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -132,3 +115,30 @@
 @media (prefers-reduced-motion: reduce) {
   .tq-card, .tq-btn, .tq-add { transition: none; }
 }
+
+/* Для какого ранга: ряд значков и строка, кому достанется квиз. */
+.tq-ladder { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-tq-card); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
+.tq-ladder-title { color: var(--bs-tq-muted); font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.tq-ladder-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.tq-rk { position: relative; display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 10px 4px 8px; border: 0; border-radius: var(--bs-hud-r, 12px); background: var(--bs-tq-tint); color: inherit; font: inherit; cursor: pointer; transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
+.tq-rk b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 800; }
+.tq-rk[data-below="true"] svg { opacity: .4; filter: grayscale(1); }
+.tq-rk[data-below="true"] b { color: var(--bs-tq-muted); }
+.tq-rk:hover:not(:disabled) { transform: translateY(-2px); }
+.tq-rk[aria-pressed="true"] { background: var(--bs-tq-card); box-shadow: 0 0 0 3px var(--bs-tq-ink), 0 3px 8px rgba(0, 0, 0, .2); }
+.tq-rk:disabled { cursor: default; opacity: .7; }
+.tq-rk-n { position: absolute; top: -5px; right: -3px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--bs-tq-ink); color: #ffffff; font-size: 10px; font-weight: 800; }
+.tq-ladder-who { font-weight: 700; font-size: 14px; }
+.tq-rk:focus-visible, .tq-idea:focus-visible { outline: 3px solid var(--bs-tq-idea); outline-offset: 2px; }
+
+/* Темы ранга крупно, под ними идеи вопросов, которые нажимаются. */
+.tq-hint { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-tq-card); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
+.tq-topic { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; border-radius: var(--bs-hud-r, 12px); background: color-mix(in srgb, var(--tq-rank) 22%, #ffffff); }
+.tq-topic-icon { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-tq-card); box-shadow: 0 0 0 3px var(--bs-tq-card), 0 2px 6px rgba(0, 0, 0, .25); transform: rotate(-5deg); }
+.tq-topic small { display: block; color: var(--bs-tq-muted); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.tq-topic strong { display: block; font-size: 20px; font-weight: 800; line-height: 1.25; }
+.tq-hint-sub { color: var(--bs-tq-muted); font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.tq-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tq-idea { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 12px; border: 0; border-radius: var(--bs-hud-r, 12px); background: var(--bs-tq-tint); color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.tq-idea:hover { background: var(--bs-tq-line); }
+@media (max-width: 720px) { .tq-ladder-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tq-topic strong { font-size: 17px; } }

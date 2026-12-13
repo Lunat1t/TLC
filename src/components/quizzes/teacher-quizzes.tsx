@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { ArrowLeft, Award, Eye, EyeOff, GraduationCap, Lightbulb, Pencil, Plus, Trash2, Users } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { SubscriptionGate } from "@/components/billing/subscription-gate"
+import { RankIcon } from "@/components/roadmap/rank-icon"
 import { KNOWLEDGE_OPTION_LETTERS } from "@/lib/knowledge"
 import { rankNames } from "@/lib/student-level"
 import {
@@ -18,7 +19,6 @@ import {
   quizRankCoverage,
   quizRankIdeas,
   quizRankLabel,
-  quizRankTopics,
   quizTotalPoints,
   type TeacherQuestion,
   type TeacherQuiz,
@@ -35,7 +35,7 @@ import "@/components/roadmap/roadmap.css"
 import "./teacher-quizzes.css"
 
 /** Какой вопрос сейчас правится: новый в конце списка или существующий по id. */
-type Editing = { kind: "new" } | { kind: "edit"; id: string } | null
+type Editing = { kind: "new"; prompt?: string } | { kind: "edit"; id: string } | null
 
 /**
  * Страница «Квизы» (`/teacher/quizzes`): преподаватель собирает квизы из своих вопросов, ставит очки
@@ -287,26 +287,18 @@ function QuizDetail({
         />
         <Pencil size={18} aria-hidden="true" />
       </label>
-      <label className="tq-rank-field">
-        <Award size={18} aria-hidden="true" />
-        <span>Кто видит квиз</span>
-        <select
-          value={quiz.minRank}
-          disabled={busy}
-          onChange={(event) => {
-            const minRank = Number(event.target.value)
-            void run(
-              () => saveTeacherQuiz({ id: quiz.id, title: quiz.title, isOpen: quiz.isOpen, minRank }),
-              minRank === 0 ? "Квиз видят ученики всех рангов." : `Квиз видят ученики с рангом ${rankNames[minRank]} и выше.`
-            )
-          }}
-        >
-          {Array.from({ length: QUIZ_RANK_MAX + 1 }, (_, rank) => (
-            <option key={rank} value={rank}>{quizRankLabel(rank)}</option>
-          ))}
-        </select>
-      </label>
-      <QuizHint rank={quiz.minRank} quizzes={quizzes} />
+      <RankLadder
+        minRank={quiz.minRank}
+        quizzes={quizzes}
+        busy={busy}
+        onPick={(minRank) =>
+          void run(
+            () => saveTeacherQuiz({ id: quiz.id, title: quiz.title, isOpen: quiz.isOpen, minRank }),
+            minRank === 0 ? "Квиз получат ученики всех рангов." : `Квиз получат ученики с рангом ${rankNames[minRank]} и выше.`
+          )
+        }
+      />
+      <QuizHint rank={quiz.minRank} onPickIdea={(prompt) => setEditing({ kind: "new", prompt })} />
       <p className="tq-summary">
         <span className="tq-chip" data-open={quiz.isOpen}>{quiz.isOpen ? "Открыт ученикам" : "Черновик"}</span>
         <span>{questionsLabel(quiz.questions.length)}</span>
@@ -343,7 +335,8 @@ function QuizDetail({
         {editing?.kind === "new" && (
           <li>
             <QuestionEditor
-              initial={emptyQuestionDraft()}
+              key={editing.prompt ?? "new"}
+              initial={{ ...emptyQuestionDraft(), prompt: editing.prompt ?? "" }}
               number={quiz.questions.length + 1}
               onSave={(valid) => saveQuestion(null, valid)}
               onCancel={() => setEditing(null)}
@@ -433,31 +426,60 @@ function RankTopics() {
 }
 
 /**
- * Подсказка в окне квиза: темы выбранного ранга, примеры вопросов и сколько квизов уже есть на
- * каждый ранг, чтобы преподаватель видел, каких квизов не хватает.
+ * Для какого ранга квиз: восемь значков в один ряд. Квиз получат ученики этого ранга и выше, вперемешку
+ * с вопросами прошлых рангов, так они повторяют старое. Цифра у значка: сколько у преподавателя квизов на ранг.
  */
-function QuizHint({ rank, quizzes }: { rank: number; quizzes: TeacherQuiz[] }) {
+export function RankLadder({ minRank, quizzes, busy, onPick }: { minRank: number; quizzes: TeacherQuiz[]; busy: boolean; onPick: (rank: number) => void }) {
   const coverage = quizRankCoverage(quizzes)
-  const empty = rankNames.filter((_, r) => coverage[r] === 0)
   return (
-    <aside className="tq-hint" aria-label="Подсказка: какие квизы делать">
-      <p className="tq-hint-title"><Lightbulb size={18} aria-hidden="true" /> Подсказка: какие квизы делать</p>
-      <p className="tq-rank-topics">Темы ранга {quizRankTopics(rank)}</p>
-      <p className="tq-hint-sub">Примеры вопросов:</p>
-      <ul className="tq-hint-ideas">
-        {quizRankIdeas(rank).map((idea) => <li key={idea}>{idea}</li>)}
-      </ul>
-      <p className="tq-hint-sub">Ваши квизы по рангам:</p>
-      <ul className="tq-hint-ranks">
-        {rankNames.map((name, r) => (
-          <li key={name} data-empty={coverage[r] === 0} data-current={r === rank}>
-            {name} <strong>{coverage[r]}</strong>
+    <section className="tq-ladder" aria-label="Для какого ранга">
+      <p className="tq-ladder-title">Для какого ранга</p>
+      <div className="tq-ladder-row" role="group" aria-label="Ранг квиза">
+        {rankNames.map((name, rank) => (
+          <button
+            key={name}
+            type="button"
+            className="tq-rk"
+            aria-pressed={rank === minRank}
+            data-below={rank < minRank}
+            disabled={busy}
+            title={coverage[rank] > 0 ? `${name}: квизов ${coverage[rank]}` : name}
+            onClick={() => onPick(rank)}
+          >
+            <RankIcon index={rank} size={30} />
+            <b>{name}</b>
+            {coverage[rank] > 0 && <span className="tq-rk-n">{coverage[rank]}</span>}
+          </button>
+        ))}
+      </div>
+      <p className="tq-ladder-who">
+        {minRank === 0 ? "Получат ученики всех рангов" : `Получат ученики от ранга ${rankNames[minRank]} и выше, вперемешку с вопросами прошлых рангов`}
+      </p>
+    </section>
+  )
+}
+
+/** Темы ранга крупно и идеи вопросов: нажал на идею, и она подставляется в новый вопрос. */
+export function QuizHint({ rank, onPickIdea }: { rank: number; onPickIdea: (prompt: string) => void }) {
+  return (
+    <aside className="tq-hint" aria-label={`Темы ранга ${rankNames[rank]}`} style={{ "--tq-rank": `var(--rank-${rank})` } as React.CSSProperties}>
+      <div className="tq-topic">
+        <span className="tq-topic-icon" aria-hidden="true"><RankIcon index={rank} size={34} /></span>
+        <span>
+          <small>Темы ранга {rankNames[rank]}</small>
+          <strong>{QUIZ_RANK_TOPICS[rank] ?? ""}</strong>
+        </span>
+      </div>
+      <p className="tq-hint-sub">Идеи вопросов</p>
+      <ul className="tq-ideas">
+        {quizRankIdeas(rank).map((idea) => (
+          <li key={idea}>
+            <button type="button" className="tq-idea" onClick={() => onPickIdea(idea)}>
+              <Plus size={16} aria-hidden="true" /> {idea}
+            </button>
           </li>
         ))}
       </ul>
-      {empty.length > 0 && (
-        <p className="tq-hint-gap">Пока нет квизов для рангов: {empty.join(", ")}.</p>
-      )}
     </aside>
   )
 }
