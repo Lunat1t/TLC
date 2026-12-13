@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Check, Wrench } from "lucide-react"
+import { Check, Route, Wrench } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { buildDeck } from "@/lib/deck"
 import { mapKits } from "@/lib/map-kits"
@@ -102,6 +102,9 @@ function GloryRoad({ title }: { title: string }) {
             </button>
           ))}
         </nav>
+        <Link href="/season" className="deck-kit deck-season">
+          <Route size={18} aria-hidden="true" /> Дорога сезона
+        </Link>
       </header>
 
       {loading ? (

@@ -62,3 +62,4 @@ import './class-ribbon.test.ts';
 import './class-board.test.ts';
 import './seasons.test.ts';
 import './teacher-quizzes.test.ts';
+import './season-road.test.ts';

@@ -68,6 +68,7 @@ export function ClassOverview() {
               </button>
             )}
             <Link href="/teacher/students" className="rm-btn-secondary">Ученики и зачёты</Link>
+            <Link href="/season" className="rm-btn-secondary">Дорога сезона</Link>
           </span>
         </div>
 
