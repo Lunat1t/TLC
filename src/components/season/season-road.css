@@ -75,6 +75,8 @@
 .sr-apply { position: absolute; top: calc(var(--sr-line-y) + 26 * var(--sr-u)); z-index: 2; display: inline-flex; align-items: center; gap: calc(6 * var(--sr-u)); min-height: 36px; padding: 0 calc(10 * var(--sr-u)); transform: translateX(-50%); border: 2px solid var(--bs-lip); border-radius: 8px; background: var(--bs-card); color: var(--bs-text); font: inherit; font-size: calc(13 * var(--sr-u)); font-weight: 700; white-space: nowrap; cursor: pointer; }
 .sr-apply::before { content: ""; position: absolute; left: 50%; top: calc(-26 * var(--sr-u) - 2px); width: 2px; height: calc(26 * var(--sr-u)); background: var(--bs-lip); }
 .sr-apply.is-past { color: var(--bs-muted); }
+.sr-apply.is-low { top: calc(var(--sr-line-y) + 72 * var(--sr-u)); }
+.sr-apply.is-low::before { top: calc(-72 * var(--sr-u) - 2px); height: calc(72 * var(--sr-u)); }
 
 /* Ученик на дороге */
 .sr-me { position: absolute; top: calc(var(--sr-line-y) + 78 * var(--sr-u)); z-index: 4; display: grid; justify-items: center; gap: calc(2 * var(--sr-u)); transform: translateX(-50%); pointer-events: none; }
@@ -121,6 +123,9 @@
 .sr-stages li.is-past, .sr-prep li.is-past { color: var(--bs-muted); }
 .sr-apply-line { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 700; }
 .sr-apply-line.is-past { color: var(--bs-muted); }
+.sr-stage-note, .sr-stage-apply { grid-column: 1 / -1; margin: 0; font-size: calc(13 * var(--sr-u)); }
+.sr-stage-apply { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+.sr-stage-apply.is-past { color: var(--bs-muted); }
 .sr-rules { padding-left: calc(18 * var(--sr-u)); list-style: disc; }
 .sr-prep li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: calc(10 * var(--sr-u)); }
 .sr-prep small { color: var(--bs-muted); white-space: nowrap; }

@@ -12,6 +12,10 @@ export interface SeasonStage {
   startsOn: string | null
   endsOn: string
   place: string
+  /** Коротко: для кого этап и кто проходит дальше. Видно в карточке станции и в списке дат. */
+  note?: string
+  /** Свой срок заявки, если у этапа он отдельный (у разных лиг отбора разные сроки). */
+  applyBy?: string
 }
 
 export interface SeasonPrepStep {
@@ -200,6 +204,9 @@ export function computeSeasonRoad(season: CompetitionSeason, today: string): Sea
       // Главная станция — последний этап (финал). Этап «до 15 февраля» стоит на дороге в день срока, этап с датами — в первый день.
       push(index === stages.length - 1 ? "station" : "stage", `stage-${index}`, station.title, stage.label, stage.startsOn ?? stage.endsOn, stage.endsOn)
     })
+    stages.forEach((stage, index) => {
+      if (stage.applyBy) push("apply", `apply-${index}`, station.title, `Заявка: ${stage.label}`, stage.applyBy)
+    })
     if (station.applyBy) push("apply", "apply", station.title, "Заявка", station.applyBy)
     station.prep.forEach((step, index) => push("prep", `prep-${index}`, station.title, step.title, step.dueOn))
   })
@@ -234,8 +241,8 @@ export function inDays(days: number): string {
 }
 
 /**
- * Сезон 2027. Даты Robotek Grand Tournament 2027 — из письма РНПЦ «Дарын» № 01-01/106 от 16.10.2026,
- * регламент — правила категории «Роботек» (2014–2018 г. р.). Этапы подготовки — план кружка, их можно менять.
+ * Сезон 2027. Даты Robotek Grand Tournament 2027 — из письма РНПЦ «Дарын» № 01-01/106 от 16.10.2026
+ * и письма «Астана дарыны» № 888/02-06 от 09.12.2026 (городской отбор лиги «Дарын» в Астане), регламент — правила категории «Роботек» (2014–2018 г. р.). Этапы подготовки — план кружка, их можно менять.
  */
 const SEASON_2027: CompetitionSeason = {
   id: "season-2027",
@@ -246,10 +253,10 @@ const SEASON_2027: CompetitionSeason = {
     {
       id: "robotek-2027",
       position: 0,
-      source: "Письмо РНПЦ «Дарын» № 01-01/106 от 16.10.2026 и регламент категории «Роботек»",
+      source: "Письма РНПЦ «Дарын» № 01-01/106 от 16.10.2026 и «Астана дарыны» № 888/02-06 от 09.12.2026, регламент категории «Роботек»",
       title: "Robotek Grand Tournament 2027",
       city: "Астана",
-      applyBy: "2027-01-20",
+      applyBy: null,
       rulesUrl: null,
       rules: [
         "Категория «Роботек»: участники 2014–2018 года рождения, команда из 1–2 человек.",
@@ -262,9 +269,30 @@ const SEASON_2027: CompetitionSeason = {
         "Засчитывается лучший тур, а не сумма туров.",
       ],
       stages: [
-        { label: "Отбор, лига «Бірлік»", startsOn: "2027-01-30", endsOn: "2027-01-31", place: "Астана" },
-        { label: "Отборы лиги «Дарын»", startsOn: null, endsOn: "2027-02-15", place: "в регионах" },
-        { label: "Финал", startsOn: "2027-03-03", endsOn: "2027-03-04", place: "Астана" },
+        {
+          label: "Отбор Астаны, лига «Дарын»",
+          startsOn: "2027-01-16",
+          endsOn: "2027-01-17",
+          place: "Астана",
+          note: "Для госшкол и СЮТ Астаны. В финал проходит только 1 место.",
+          applyBy: "2027-01-11",
+        },
+        {
+          label: "Отбор, лига «Бірлік»",
+          startsOn: "2027-01-30",
+          endsOn: "2027-01-31",
+          place: "Астана",
+          note: "Для частных школ и кружков. В финал проходят 1–3 места.",
+          applyBy: "2027-01-20",
+        },
+        {
+          label: "Отборы лиги «Дарын» в регионах",
+          startsOn: null,
+          endsOn: "2027-02-15",
+          place: "в регионах",
+          note: "Для госшкол и СЮТ областей, даты назначает местный «Дарын». В финал проходит только 1 место.",
+        },
+        { label: "Финал", startsOn: "2027-03-03", endsOn: "2027-03-04", place: "Астана", note: "Общий для обеих лиг." },
       ],
       prep: [
         { title: "Робот уверенно едет по чёрной линии по кругу", dueOn: "2026-12-20" },

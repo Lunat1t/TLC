@@ -83,6 +83,8 @@ export function SeasonRoadTrack({
 
   const totalUnits = road.months.length * MONTH_UNITS
   const big = road.events.filter((event) => event.kind === "station" || event.kind === "stage")
+  // Заявки разных лиг стоят близко друг к другу: каждая вторая уходит ниже, чтобы подписи не налезали.
+  const applies = road.events.filter((event) => event.kind === "apply")
   return (
     <div className="sr-road-wrap">
       <div className="sr-rib" ref={ribRef} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0} role="region" aria-label="Дорога сезона, листается вбок">
@@ -126,9 +128,9 @@ export function SeasonRoadTrack({
                 <button
                   key={event.key}
                   type="button"
-                  className={`sr-apply ${tone}${event.past ? " is-past" : ""}`}
+                  className={`sr-apply ${tone}${event.past ? " is-past" : ""}${applies.indexOf(event) % 2 ? " is-low" : ""}`}
                   style={style}
-                  aria-label={`Заявка на «${event.title}» до ${formatDay(event.date)}`}
+                  aria-label={`${event.label} на «${event.title}» до ${formatDay(event.date)}`}
                   onClick={() => onOpen(event.stationId)}
                 >
                   <FileText size={14} aria-hidden="true" />
@@ -237,8 +239,9 @@ export function SeasonDateList({ road, onOpen }: { road: SeasonRoad; onOpen: (st
                     </span>
                     <span className="sr-list-date">{stage ? formatStageDates(stage) : `до ${formatDay(event.date)}`}</span>
                     <span className="sr-list-tx">
-                      <b>{event.kind === "apply" ? "Заявка" : event.label}</b>
+                      <b>{event.label}</b>
                       <small>{event.title}{stage?.place ? ` · ${stage.place}` : ""}</small>
+                      {stage?.note && <small>{stage.note}</small>}
                     </span>
                   </button>
                 </li>
@@ -263,6 +266,12 @@ export function StationDetails({ station, today }: { station: SeasonStation; tod
               <b>{stage.label}</b>
               <span>{formatStageDates(stage)}</span>
               {stage.place && <small><MapPin size={13} aria-hidden="true" /> {stage.place}</small>}
+              {stage.note && <p className="sr-stage-note">{stage.note}</p>}
+              {stage.applyBy && (
+                <p className={`sr-stage-apply${stage.applyBy < today ? " is-past" : ""}`}>
+                  <FileText size={14} aria-hidden="true" /> Заявка до {formatDay(stage.applyBy)}
+                </p>
+              )}
             </li>
           ))}
         </ul>
