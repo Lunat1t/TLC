@@ -6,7 +6,7 @@
 export type KnowledgeVisual =
   | { kind: "gears"; a: number; b: number }
   | { kind: "gearChain"; count: number }
-  | { kind: "wheel"; d: number }
+  | { kind: "wheel"; size: number }
   | { kind: "lever"; left: number; right: number; weight: number }
   | { kind: "distance"; cm: number }
   | { kind: "line"; offset: number }
@@ -121,11 +121,11 @@ function gearChain(spec: { count: number }): string {
   return wrap(inner + spin(start, 82, r + 12) + text(start, 150, "вращается так", 13))
 }
 
-function wheel(spec: { d: number }): string {
-  const d = Math.round(clamp(spec.d, 2, 30, 6))
+function wheel(spec: { size: number }): string {
+  const d = WHEEL_SIZES[Math.round(clamp(spec.size, 0, WHEEL_SIZES.length - 1, 2))].diameter / 10
   return wrap(
     `<circle cx="90" cy="88" r="46" fill="${INK}"/><circle cx="90" cy="88" r="36" fill="${PALE}" stroke="${WHITE}" stroke-width="2"/><circle cx="90" cy="88" r="4" fill="${INK}"/>` +
-    line(54, 88, 126, 88, INK, 2, "4 4") + text(90, 72, `${d} см`, 13) +
+    line(54, 88, 126, 88, INK, 2, "4 4") + text(90, 72, `${d.toFixed(1)} см`, 13) +
     spin(90, 88, 60) +
     line(20, 134, 340, 134, INK, 3) +
     arrow(90, 152, 300, 152, ACC, 3) + text(195, 172, "сколько проехало?", 13)
@@ -257,14 +257,29 @@ function wave(): string {
   )
 }
 
+/** Шестерни из каталога LDraw, которые есть в тесте: число зубьев. */
+export const GEAR_TEETH = [8, 16, 24, 40] as const
+/** Колёса из каталога LDraw: малое, среднее, большое. Диаметр шины, мм. */
+export const WHEEL_SIZES = [
+  { name: "Малое", rim: "6014b", tyre: "3641", diameter: 14.4 },
+  { name: "Среднее", rim: "55982", tyre: "6015", diameter: 20 },
+  { name: "Большое", rim: "55982", tyre: "6578", diameter: 30.4 },
+] as const
+
+function nearestTeeth(value: unknown, fallback: number): number {
+  const n = Number(value)
+  const target = Number.isFinite(n) ? n : fallback
+  return GEAR_TEETH.reduce((best, teeth) => (Math.abs(teeth - target) < Math.abs(best - target) ? teeth : best), GEAR_TEETH[0])
+}
+
 /** Описание рисунка из базы: неизвестные виды и мусор отбрасываются. */
 export function parseKnowledgeVisual(raw: unknown): KnowledgeVisual | null {
   if (!raw || typeof raw !== "object") return null
   const v = raw as Record<string, unknown>
   switch (v.kind) {
-    case "gears": return { kind: "gears", a: clamp(v.a, 6, 40, 12), b: clamp(v.b, 6, 40, 36) }
+    case "gears": return { kind: "gears", a: nearestTeeth(v.a, 8), b: nearestTeeth(v.b, 24) }
     case "gearChain": return { kind: "gearChain", count: clamp(v.count, 2, 5, 3) }
-    case "wheel": return { kind: "wheel", d: clamp(v.d, 2, 30, 6) }
+    case "wheel": return { kind: "wheel", size: Math.round(clamp(v.size, 0, WHEEL_SIZES.length - 1, 2)) }
     case "lever": return { kind: "lever", left: clamp(v.left, 2, 30, 10), right: clamp(v.right, 2, 30, 20), weight: clamp(v.weight, 1, 20, 1) }
     case "distance": return { kind: "distance", cm: clamp(v.cm, 1, 200, 8) }
     case "line": return { kind: "line", offset: clamp(v.offset, -60, 60, 0) }

@@ -46,7 +46,6 @@
 .kq-speak:focus-visible { outline: 3px solid var(--bs-kq-idea); outline-offset: 2px; }
 
 /* Рисунок-подсказка: передача, рычаг, датчик. Показан над ответами, сам ответ на нём не виден. */
-.kq-visual { display: block; width: min(100%, 460px); height: auto; margin: 0 auto; border-radius: var(--bs-hud-r, 12px); box-shadow: 0 2px 6px rgba(0, 0, 0, .14); }
 
 /* Ответы */
 .kq-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 16px); }

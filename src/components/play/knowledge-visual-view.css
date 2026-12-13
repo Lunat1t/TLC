@@ -1,0 +1,12 @@
+.kv { margin: 0 auto; width: min(100%, 560px); display: grid; gap: 10px; --bs-kv-line: #cfd4c2; --bs-kv-card: #ffffff; --bs-kv-ink: #1f2a1a; --bs-kv-accent: #ffb840; position: relative; }
+.kv-canvas { display: block; width: 100%; aspect-ratio: 2 / 1; border-radius: var(--bs-hud-r, 12px); box-shadow: 0 2px 6px rgba(0, 0, 0, .14); touch-action: none; cursor: grab; background: #f7f8f2; }
+.kv-img { display: block; width: min(100%, 460px); height: auto; margin: 0 auto; border-radius: var(--bs-hud-r, 12px); box-shadow: 0 2px 6px rgba(0, 0, 0, .14); }
+.kv .kv-img { width: 100%; }
+.kv-state { position: absolute; inset: 0 0 auto 0; margin: 0; aspect-ratio: 2 / 1; display: grid; place-items: center; font-weight: 700; text-align: center; padding: 12px; }
+.kv-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 700; }
+.kv-row > span, .kv-row > label { min-width: 84px; }
+.kv-row input[type="range"] { flex: 1; min-width: 120px; min-height: 36px; accent-color: #2a7f3b; }
+.kv-chip { min-width: 48px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; font: inherit; font-weight: 800; color: var(--bs-kv-ink); background: var(--bs-kv-card); box-shadow: 0 0 0 2px var(--bs-kv-line); cursor: pointer; }
+.kv-chip[aria-pressed="true"] { background: var(--bs-kv-accent); box-shadow: 0 0 0 2px #b97a00; }
+.kv-read { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; }
+.kv-play { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; font: inherit; font-weight: 800; color: var(--bs-kv-ink); background: var(--bs-kv-card); box-shadow: 0 0 0 2px var(--bs-kv-line); cursor: pointer; margin-left: auto; }

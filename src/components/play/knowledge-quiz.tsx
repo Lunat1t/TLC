@@ -10,7 +10,7 @@ import {
   type KnowledgeAnswer,
   type KnowledgeQuiz,
 } from "@/lib/knowledge"
-import { KNOWLEDGE_VISUAL_ALT, knowledgeVisualSrc } from "@/lib/knowledge-visual"
+import { KnowledgeVisualView } from "./knowledge-visual-view"
 import { rankNames } from "@/lib/student-level"
 import "./knowledge-quiz.css"
 
@@ -216,9 +216,7 @@ export function KnowledgeQuizView({
             <Volume2 size={20} aria-hidden="true" /> {speaking ? "Остановить" : "Прочитать вслух"}
           </button>
         )}
-        {question.visual && (
-          <img className="kq-visual" src={knowledgeVisualSrc(question.visual)} alt={KNOWLEDGE_VISUAL_ALT[question.visual.kind]} />
-        )}
+        {question.visual && <KnowledgeVisualView visual={question.visual} />}
 
         <div className="kq-options" role="group" aria-label="Варианты ответа">
           {question.options.map((option, i) => {

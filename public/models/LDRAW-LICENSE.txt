@@ -1,0 +1,8 @@
+Модели деталей (шестерёнки и колёса) из библиотеки LDraw Parts Library, https://www.ldraw.org
+Детали: 3647, 4019, 3648b, 3649 (шестерни), 6014b, 55982 (диски колёс), 3641, 6015, 6578 (шины).
+Скачаны с https://library.ldraw.org/library/official/ (официальные файлы) и собраны в один файл ldraw-parts.json:
+треугольники из файлов деталей и общих мелких деталей, на которые они ссылаются.
+
+Лицензия: Creative Commons Attribution 4.0 (CC BY 4.0); у файлов, созданных до 2023-03-05, дополнительно CC BY 2.0.
+Условие: указывать авторство, «LDraw Parts Library». Подробности: https://www.ldraw.org/docs-main/licenses/legal-info.html
+LEGO и Technic — товарные знаки LEGO Group, сайт с ними не связан.
