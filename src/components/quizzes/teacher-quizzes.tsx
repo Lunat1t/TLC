@@ -15,6 +15,8 @@ import {
   emptyQuestionDraft,
   questionsLabel,
   quizErrorText,
+  quizRankCoverage,
+  quizRankIdeas,
   quizRankLabel,
   quizRankTopics,
   quizTotalPoints,
@@ -109,7 +111,7 @@ export function TeacherQuizzes() {
     <main className="rm-page">
       <div className="rm-shell tq-shell">
         {current ? (
-          <QuizDetail key={current.id} quiz={current} onBack={() => setOpenId(null)} onChanged={reload} onDeleted={() => setOpenId(null)} />
+          <QuizDetail key={current.id} quiz={current} quizzes={quizzes} onBack={() => setOpenId(null)} onChanged={reload} onDeleted={() => setOpenId(null)} />
         ) : (
           <>
             <div className="tq-head">
@@ -165,11 +167,13 @@ export function TeacherQuizzes() {
 
 function QuizDetail({
   quiz,
+  quizzes,
   onBack,
   onChanged,
   onDeleted,
 }: {
   quiz: TeacherQuiz
+  quizzes: TeacherQuiz[]
   onBack: () => void
   onChanged: () => Promise<void>
   onDeleted: () => void
@@ -302,7 +306,7 @@ function QuizDetail({
           ))}
         </select>
       </label>
-      <p className="tq-rank-topics">Темы ранга {quizRankTopics(quiz.minRank)}</p>
+      <QuizHint rank={quiz.minRank} quizzes={quizzes} />
       <p className="tq-summary">
         <span className="tq-chip" data-open={quiz.isOpen}>{quiz.isOpen ? "Открыт ученикам" : "Черновик"}</span>
         <span>{questionsLabel(quiz.questions.length)}</span>
@@ -425,5 +429,35 @@ function RankTopics() {
         ))}
       </ol>
     </details>
+  )
+}
+
+/**
+ * Подсказка в окне квиза: темы выбранного ранга, примеры вопросов и сколько квизов уже есть на
+ * каждый ранг, чтобы преподаватель видел, каких квизов не хватает.
+ */
+function QuizHint({ rank, quizzes }: { rank: number; quizzes: TeacherQuiz[] }) {
+  const coverage = quizRankCoverage(quizzes)
+  const empty = rankNames.filter((_, r) => coverage[r] === 0)
+  return (
+    <aside className="tq-hint" aria-label="Подсказка: какие квизы делать">
+      <p className="tq-hint-title"><Lightbulb size={18} aria-hidden="true" /> Подсказка: какие квизы делать</p>
+      <p className="tq-rank-topics">Темы ранга {quizRankTopics(rank)}</p>
+      <p className="tq-hint-sub">Примеры вопросов:</p>
+      <ul className="tq-hint-ideas">
+        {quizRankIdeas(rank).map((idea) => <li key={idea}>{idea}</li>)}
+      </ul>
+      <p className="tq-hint-sub">Ваши квизы по рангам:</p>
+      <ul className="tq-hint-ranks">
+        {rankNames.map((name, r) => (
+          <li key={name} data-empty={coverage[r] === 0} data-current={r === rank}>
+            {name} <strong>{coverage[r]}</strong>
+          </li>
+        ))}
+      </ul>
+      {empty.length > 0 && (
+        <p className="tq-hint-gap">Пока нет квизов для рангов: {empty.join(", ")}.</p>
+      )}
+    </aside>
   )
 }
