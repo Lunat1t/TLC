@@ -4,6 +4,7 @@
 .deck-head h1 { margin: 0; font-size: 22px; font-weight: 900; }
 .deck-kits { display: flex; gap: 8px; }
 .deck-kit { min-height: 44px; padding: 0 16px; border: 1px solid var(--bs-line); border-radius: 8px; background: var(--bs-card); color: var(--bs-text); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 var(--bs-lip); }
+.deck-season { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; text-decoration: none; }
 .deck-kit[aria-pressed="true"] { background: var(--bs-action); color: var(--bs-on-action); border-color: var(--bs-lip-action); box-shadow: 0 3px 0 var(--bs-lip-action); }
 .deck-note { margin: 0; color: var(--bs-muted); font-size: 15px; }
 .deck-hand { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
