@@ -4,18 +4,22 @@ import test from 'node:test'
 import {
   QUIZ_POINTS_MAX,
   QUIZ_POINTS_MIN,
+  QUIZ_RANK_MAX,
   clampQuizPoints,
+  clampQuizRank,
   draftFromQuestion,
   emptyQuestionDraft,
   parseStudentTeacherQuiz,
   parseTeacherQuizzes,
   questionsLabel,
   quizErrorText,
+  quizRankLabel,
   quizTotalPoints,
   validateQuestionDraft,
 } from '../src/lib/teacher-quizzes.ts'
 
 const sql = readFileSync(new URL('../supabase/migrations/20261213090000_teacher_quizzes.sql', import.meta.url), 'utf8')
+const rankSql = readFileSync(new URL('../supabase/migrations/20261213120000_teacher_quiz_min_rank.sql', import.meta.url), 'utf8')
 
 test('квизы преподавателя разбираются, лишнее отбрасывается', () => {
   const list = parseTeacherQuizzes([
@@ -32,7 +36,7 @@ test('квизы преподавателя разбираются, лишнее
   ])
   assert.equal(list.length, 1)
   assert.deepEqual(list[0], {
-    id: 'q1', title: 'Шестерёнки', isOpen: true, updatedAt: '2026-12-12T10:00:00Z', studentsAnswered: 3,
+    id: 'q1', title: 'Шестерёнки', isOpen: true, minRank: 0, updatedAt: '2026-12-12T10:00:00Z', studentsAnswered: 3,
     questions: [{ id: 'a', prompt: 'Вопрос?', options: ['да', 'нет'], correct: 'да', explanation: null, points: 4, answered: 3, answeredRight: 2 }],
   })
   assert.equal(quizTotalPoints(list[0]), 4)
@@ -117,4 +121,49 @@ test('у учителя на главном экране есть кнопка �
   const tabs = getVisibleMainNavTabs({ userId: 'u', role: 'teacher' })
   assert.ok(tabs.some((t) => t.path === '/teacher/quizzes' && t.label === 'Квизы'))
   assert.ok(!getVisibleMainNavTabs({ userId: 'u', role: 'student' }).some((t) => t.path === '/teacher/quizzes'))
+})
+
+test('ранг квиза: от Железа до Прайма, по умолчанию все ранги', () => {
+  assert.equal(QUIZ_RANK_MAX, 7)
+  assert.equal(clampQuizRank(undefined), 0)
+  assert.equal(clampQuizRank(3.7), 3)
+  assert.equal(clampQuizRank(99), QUIZ_RANK_MAX)
+  assert.equal(clampQuizRank(-2), 0)
+  assert.equal(quizRankLabel(0), 'Все ранги')
+  assert.equal(quizRankLabel(3), 'От ранга Золото и выше')
+  assert.equal(quizErrorText('invalid rank'), 'Такого ранга нет. Выберите ранг из списка.')
+  const [quiz] = parseTeacherQuizzes([{ id: 'q', title: 'Т', is_open: false, min_rank: 3, questions: [] }])
+  assert.equal(quiz?.minRank, 3)
+})
+
+test('случайный раунд: вопросы из разных квизов, повторение помечено и даёт свои очки', () => {
+  const round = parseStudentTeacherQuiz({
+    quiz: { id: 'review-2026-12-13', title: 'Повторение: Вопросы учителя', teacher: '', review: true },
+    questions: [
+      { id: 'a', title: 'Шестерёнки', prompt: 'Вопрос?', options: ['да', 'нет'], points: 1, review: true },
+      { id: 'b', title: 'Датчики', prompt: 'Ещё?', options: ['да', 'нет'], points: 0, review: true },
+    ],
+  })
+  assert.ok(round)
+  assert.deepEqual(round.quiz.questions.map((q) => q.concept), ['Шестерёнки', 'Датчики'])
+  assert.deepEqual(round.quiz.questions.map((q) => q.review), [true, true])
+  assert.deepEqual(round.quiz.questions.map((q) => q.points), [1, 0])
+})
+
+test('база: квиз виден ученикам своего ранга и выше, раунд берёт вопросы из всех видимых квизов', () => {
+  assert.match(rankSql, /min_rank integer not null default 0/)
+  assert.match(rankSql, /q\.min_rank = 0 or tlc_learning\.student_rank\(p_student\) >= q\.min_rank/)
+  const forMe = rankSql.slice(rankSql.indexOf('function public.tlc_teacher_quiz_for_me'), rankSql.indexOf('function public.tlc_teacher_quiz_answer'))
+  assert.ok(forMe.length > 0)
+  assert.doesNotMatch(forMe, /'correct'/)
+  assert.match(forMe, /order by random\(\) limit 5/)
+  assert.match(forMe, /teacher_review_today\(v_uid\) = 0/)
+})
+
+test('база: повторение не меняет статистику и не даёт фармить очки', () => {
+  assert.match(rankSql, /where teacher_question_id is not null and not review/)
+  assert.match(rankSql, /teacher_review_today\(v_uid\) >= 5/)
+  assert.match(rankSql, /function tlc_learning\.teacher_quiz_review_points/)
+  const stats = rankSql.slice(rankSql.indexOf('function public.tlc_teacher_quizzes'), rankSql.indexOf('revoke all'))
+  assert.match(stats, /and not l\.review/)
 })

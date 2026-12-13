@@ -50,6 +50,10 @@
 .tq-title-field input:focus { outline: none; }
 .tq-title-field:focus-within { border-color: var(--bs-deep); }
 .tq-title-field svg { color: var(--bs-tq-muted); }
+.tq-rank-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--bs-tq-muted); font-weight: 700; font-size: 14px; }
+.tq-rank-field svg { color: var(--bs-deep); }
+.tq-rank-field select { min-height: 44px; padding: 0 12px; border: 2px solid var(--bs-tq-line); border-radius: 8px; background: var(--bs-tq-card, transparent); color: var(--bs-ink, inherit); font: inherit; font-weight: 800; }
+.tq-rank-field select:focus-visible { outline: 2px solid var(--bs-deep); outline-offset: 2px; }
 .tq-warn { color: var(--bs-tq-danger); font-weight: 700; }
 
 .tq-questions { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
