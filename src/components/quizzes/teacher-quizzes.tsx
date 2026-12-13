@@ -9,12 +9,14 @@ import { KNOWLEDGE_OPTION_LETTERS } from "@/lib/knowledge"
 import { rankNames } from "@/lib/student-level"
 import {
   QUIZ_RANK_MAX,
+  QUIZ_RANK_TOPICS,
   QUIZ_TITLE_MAX,
   draftFromQuestion,
   emptyQuestionDraft,
   questionsLabel,
   quizErrorText,
   quizRankLabel,
+  quizRankTopics,
   quizTotalPoints,
   type TeacherQuestion,
   type TeacherQuiz,
@@ -117,8 +119,9 @@ export function TeacherQuizzes() {
               </button>
             </div>
             <p className="tq-lead">
-              Ученики проходят открытый квиз в начале урока. За верный ответ они получают очки «Знания» вопроса, каждый вопрос один раз.
+              В начале урока ученик получает случайные вопросы из открытых квизов своего ранга и ниже. За верный ответ он получает очки «Знания» вопроса. Пройденные вопросы раз в день приходят на повторение за 1 очко.
             </p>
+            <RankTopics />
             {error && (
               <div className="rm-banner is-error" role="alert">
                 {error} <button type="button" className="rm-btn-secondary" onClick={() => void reload()}>Повторить</button>
@@ -299,6 +302,7 @@ function QuizDetail({
           ))}
         </select>
       </label>
+      <p className="tq-rank-topics">Темы ранга {quizRankTopics(quiz.minRank)}</p>
       <p className="tq-summary">
         <span className="tq-chip" data-open={quiz.isOpen}>{quiz.isOpen ? "Открыт ученикам" : "Черновик"}</span>
         <span>{questionsLabel(quiz.questions.length)}</span>
@@ -407,5 +411,19 @@ function QuestionCard({
         </span>
       </footer>
     </article>
+  )
+}
+
+/** Подсказка учителю: какие темы давать квизам каждого ранга. */
+function RankTopics() {
+  return (
+    <details className="tq-topics">
+      <summary><Award size={18} aria-hidden="true" /> Темы по рангам</summary>
+      <ol>
+        {QUIZ_RANK_TOPICS.map((topic, rank) => (
+          <li key={rankNames[rank]}><strong>{rankNames[rank]}:</strong> {topic}</li>
+        ))}
+      </ol>
+    </details>
   )
 }

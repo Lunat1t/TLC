@@ -82,6 +82,24 @@ export function clampQuizRank(value: unknown): number {
   return Math.min(QUIZ_RANK_MAX, Math.max(0, n))
 }
 
+/** Рекомендованные темы квизов по рангам, от простого к соревновательному. Индекс — номер ранга в rankNames. */
+export const QUIZ_RANK_TOPICS: readonly string[] = [
+  "детали, хаб, моторы, сборка по инструкции, безопасность",
+  "движение: моторы, скорость, повороты, первые программы",
+  "датчики цвета, расстояния и касания, условие «если»",
+  "циклы, переменные, простое движение по линии",
+  "механика: передачи, редукторы, рычаги, расчёт скорости",
+  "точность: гироскоп, точные повороты, P-регулятор на линии",
+  "регламенты, стратегия заезда, поиск ошибок, Python в Pybricks",
+  "ПИД-регулятор и задачи уровня Роботека, например перенос кубиков по линии",
+]
+
+/** Темы ранга одной строкой: «Золото: циклы, переменные, …». */
+export function quizRankTopics(rank: number): string {
+  const r = clampQuizRank(rank)
+  return `${rankNames[r]}: ${QUIZ_RANK_TOPICS[r] ?? ""}`
+}
+
 /** Кому виден квиз: «Все ранги» или «От ранга Серебро и выше». */
 export function quizRankLabel(minRank: number): string {
   const rank = clampQuizRank(minRank)

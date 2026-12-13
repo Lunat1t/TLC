@@ -54,6 +54,13 @@
 .tq-rank-field svg { color: var(--bs-deep); }
 .tq-rank-field select { min-height: 44px; padding: 0 12px; border: 2px solid var(--bs-tq-line); border-radius: 8px; background: var(--bs-tq-card, transparent); color: var(--bs-ink, inherit); font: inherit; font-weight: 800; }
 .tq-rank-field select:focus-visible { outline: 2px solid var(--bs-deep); outline-offset: 2px; }
+.tq-rank-topics { margin-top: -4px; color: var(--bs-tq-muted); font-size: 14px; line-height: 1.45; }
+.tq-topics { padding: 12px 16px; border-radius: var(--bs-hud-r, 12px); background: var(--bs-tq-card); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
+.tq-topics summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 800; }
+.tq-topics summary svg { color: var(--bs-deep); }
+.tq-topics summary:focus-visible { outline: 2px solid var(--bs-deep); outline-offset: 2px; }
+.tq-topics ol { display: grid; gap: 6px; margin: 4px 0 0; padding-left: 22px; line-height: 1.45; }
+.tq-topics strong { font-weight: 800; }
 .tq-warn { color: var(--bs-tq-danger); font-weight: 700; }
 
 .tq-questions { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
