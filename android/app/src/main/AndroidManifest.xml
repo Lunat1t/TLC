@@ -42,6 +42,11 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Камера для входа по QR и для камеры дисплея. Без этого разрешения WebView не отдаёт камеру странице. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+
     <!-- Bluetooth для хаба: поиск и подключение. Положение устройства по сканированию не определяем (neverForLocation).
          Плагин объявляет ещё и геолокацию для Android 11 и старше; на новых версиях она не нужна. -->
     <uses-permission

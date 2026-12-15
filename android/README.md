@@ -16,6 +16,7 @@ The Gradle project packages Brick Studio as an Android app that loads the HTTPS 
 ## Global Side Effects
 
 - The app asks for Bluetooth permissions (`BLUETOOTH_SCAN` without location, `BLUETOOTH_CONNECT`; location only on Android 11 and older) when the student connects a hub. Inside the app the editor talks to the hub through `@capacitor-community/bluetooth-le` instead of Web Bluetooth. After changing plugins run `npm run android:sync`.
+- The app asks for the camera (`CAMERA`, camera features not required) when the student taps a QR button: QR sign-in on the login page and the display camera. Without the permission the WebView refuses `getUserMedia`, so QR works only in a browser.
 - The app can access the network. `npm run android:apk` synchronizes Capacitor and builds the debug APK.
 
 ## System Verification

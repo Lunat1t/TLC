@@ -28,6 +28,7 @@ import './navigation-shell.test.ts';
 import './teacher-instructions.test.ts';
 import './catalog-topic-filter.test.ts';
 import './guest-access.test.ts';
+import './android-manifest.test.ts';
 import './project-list.test.ts';
 import './roadmap.test.ts';
 import './roadmap-suggest.test.ts';
