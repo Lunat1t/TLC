@@ -1,10 +1,5 @@
-import { DeckView } from "@/components/play/deck-view"
-import { KnowledgeGate } from "@/components/play/knowledge-gate"
+import { PlayRoot } from "@/components/play/play-root"
 
 export default function PlayPage() {
-  return (
-    <KnowledgeGate>
-      <DeckView />
-    </KnowledgeGate>
-  )
+  return <PlayRoot />
 }

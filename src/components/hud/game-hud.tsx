@@ -19,6 +19,7 @@ import {
   Play,
   Settings,
   Sparkles,
+  Target,
   Users,
   type LucideIcon,
 } from "lucide-react"
@@ -50,6 +51,7 @@ const ICONS: Partial<Record<NavIconKey, LucideIcon>> = {
   billing: CreditCard,
   school: KeyRound,
   quizzes: Lightbulb,
+  missions: Target,
 }
 
 /** Короткие подписи для боковых кнопок; полное название остаётся в aria-label. */
@@ -59,6 +61,7 @@ const SHORT_LABELS: Record<string, string> = {
   "/teacher/students": "Ученики",
   "/teacher/class": "Класс",
   "/teacher/quizzes": "Квизы",
+  "/teacher/missions": "Миссии",
   "/settings": "Настройки",
 }
 

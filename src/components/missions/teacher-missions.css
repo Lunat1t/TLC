@@ -1,0 +1,16 @@
+/* Страница «Миссии» учителя использует карточки и кнопки «Квизов» (tq-*); здесь только оценки. */
+.tm-section { display: grid; gap: 10px; }
+.tm-section h2 { margin: 0; font-size: 20px; font-weight: 800; }
+.tm-row { cursor: default; }
+.tm-row:hover { transform: none; }
+.tm-brief { color: var(--bs-tq-muted); line-height: 1.4; overflow-wrap: anywhere; }
+.tm-grade { display: grid; gap: 10px; }
+.tm-skill { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
+.tm-skill legend { margin-bottom: 4px; padding: 0; font-weight: 800; font-size: 14px; }
+.tm-scale { display: flex; flex-wrap: wrap; gap: 6px; }
+.tm-mark {
+  width: 44px; height: 44px; border: 2px solid var(--bs-tq-line); border-radius: 8px; background: var(--bs-tq-card); color: inherit;
+  font: inherit; font-weight: 900; cursor: pointer;
+}
+.tm-mark[aria-pressed="true"] { border-color: var(--bs-deep); background: var(--bs-deep); color: #ffffff; }
+.tm-mark:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 2px; }
