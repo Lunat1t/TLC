@@ -4,7 +4,9 @@
   --sr-line-y: calc(196 * var(--sr-u));
   display: grid;
   gap: calc(14 * var(--sr-u));
+  width: 100%;
   max-width: 1200px;
+  box-sizing: border-box;
   margin: 0 auto;
   padding: 72px calc(16 * var(--sr-u)) calc(16 * var(--sr-u));
   color: var(--bs-text);
