@@ -8,7 +8,7 @@
   max-width: 1200px;
   box-sizing: border-box;
   margin: 0 auto;
-  padding: 72px calc(16 * var(--sr-u)) calc(16 * var(--sr-u));
+  padding: calc(16 * var(--sr-u));
   color: var(--bs-text);
 }
 .sr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -111,7 +111,7 @@
    и флажки заявок, по линии точки подготовки и ученик, справа станции. Дорога листается внутри рамки. */
 @media (max-width: 640px) {
   .sr-page { --sr-line-x: 120px; padding-inline: 10px; }
-  .sr-rib { height: calc(100dvh - 96px); padding: 48px 0 56px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  .sr-rib { height: calc(100dvh - 128px); padding: 48px 0 56px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
   .sr-track { width: 100%; height: calc(var(--sr-len) * var(--sr-u)); }
 
   .sr-months { flex-direction: column; }
