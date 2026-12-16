@@ -6,7 +6,7 @@
   gap: calc(14 * var(--sr-u));
   max-width: 1200px;
   margin: 0 auto;
-  padding: calc(16 * var(--sr-u));
+  padding: 72px calc(16 * var(--sr-u)) calc(16 * var(--sr-u));
   color: var(--bs-text);
 }
 .sr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -18,27 +18,10 @@
 .sr-tone-2 { --sr-tone: var(--bs-berry); --sr-on-tone: var(--bs-on-dark); }
 .sr-tone-3 { --sr-tone: var(--bs-action); --sr-on-tone: var(--bs-on-action); }
 
-/* Шапка и переключатель вида */
-.sr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(12 * var(--sr-u)); }
-.sr-head h1 { margin: 0; font-size: calc(26 * var(--sr-u)); font-weight: 700; }
-.sr-head p { margin: calc(2 * var(--sr-u)) 0 0; color: var(--bs-muted); }
-.sr-views { display: flex; gap: calc(6 * var(--sr-u)); padding: calc(4 * var(--sr-u)); border: 2px solid var(--bs-lip); border-radius: 12px; background: var(--bs-card); }
-.sr-view { min-height: 36px; padding: 0 calc(14 * var(--sr-u)); border: 0; border-radius: 8px; background: transparent; color: var(--bs-text); font: inherit; font-weight: 700; cursor: pointer; }
-.sr-view[aria-pressed="true"] { background: var(--bs-deep); color: var(--bs-on-dark); }
-.sr-view:focus-visible, .sr-rib:focus-visible, .sr-nav button:focus-visible, .sr-stn:focus-visible, .sr-dot:focus-visible, .sr-apply:focus-visible, .sr-list button:focus-visible, .sr-close:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 2px; }
+.sr-rib:focus-visible, .sr-stn:focus-visible, .sr-dot:focus-visible, .sr-apply:focus-visible, .sr-close:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 2px; }
 
-/* Плашка с отсчётом до ближайшей станции */
-.sr-count { display: flex; align-items: center; gap: calc(16 * var(--sr-u)); padding: calc(14 * var(--sr-u)) calc(18 * var(--sr-u)); border: 2px solid var(--bs-lip); border-radius: 16px; background: var(--bs-card); box-shadow: 0 4px 0 var(--bs-lip); }
-.sr-count p { margin: 0; }
-.sr-count-days { display: grid; place-items: center; flex: none; min-width: calc(86 * var(--sr-u)); padding: calc(8 * var(--sr-u)); border: 2px solid var(--bs-lip); border-radius: 12px; background: var(--sr-tone); color: var(--sr-on-tone); }
-.sr-count-days b { font-size: calc(34 * var(--sr-u)); line-height: 1; }
-.sr-count-days span { font-size: calc(13 * var(--sr-u)); font-weight: 700; }
-.sr-count-tx { display: grid; gap: calc(3 * var(--sr-u)); }
-.sr-count-main { font-size: calc(18 * var(--sr-u)); font-weight: 700; }
-.sr-count-step { color: var(--bs-muted); }
-
-/* Лента дороги */
-.sr-road-wrap { display: grid; gap: calc(8 * var(--sr-u)); border: 2px solid var(--bs-lip); border-radius: 16px; background: var(--bs-card); box-shadow: 0 4px 0 var(--bs-lip); overflow: hidden; }
+/* Лента дороги — на странице больше ничего нет */
+.sr-road-wrap { display: grid; border: 2px solid var(--bs-lip); border-radius: 16px; background: var(--bs-card); box-shadow: 0 4px 0 var(--bs-lip); overflow: hidden; }
 .sr-rib { position: relative; overflow-x: auto; scrollbar-width: none; padding: 0 calc(60 * var(--sr-u)); }
 .sr-rib::-webkit-scrollbar { display: none; }
 .sr-track { position: relative; width: calc(var(--sr-len) * var(--sr-u)); height: calc(330 * var(--sr-u)); }
@@ -85,33 +68,6 @@
 .sr-av { display: grid; place-items: center; width: calc(38 * var(--sr-u)); height: calc(38 * var(--sr-u)); border: 2px solid var(--bs-lip); border-radius: 50%; background: var(--bs-deep); color: var(--bs-on-dark); font-weight: 700; }
 .sr-me-tx { padding: 0 calc(6 * var(--sr-u)); border-radius: 6px; background: var(--bs-card); font-size: calc(12 * var(--sr-u)); font-weight: 700; }
 
-/* Кнопки месяцев под лентой */
-.sr-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(4 * var(--sr-u)); padding: 0 calc(10 * var(--sr-u)) calc(10 * var(--sr-u)); }
-.sr-nav button { min-width: 44px; min-height: 36px; padding: 0 calc(8 * var(--sr-u)); border: 2px solid transparent; border-radius: 8px; background: var(--bs-tint); color: var(--bs-text); font: inherit; font-size: calc(13 * var(--sr-u)); font-weight: 700; cursor: pointer; }
-.sr-nav button.is-now { border-color: var(--bs-lip); }
-.sr-nav button.is-act { background: var(--bs-deep); color: var(--bs-on-dark); }
-
-/* Список дат */
-.sr-list { display: grid; gap: calc(12 * var(--sr-u)); }
-.sr-list-month { padding: calc(12 * var(--sr-u)) calc(14 * var(--sr-u)); border: 2px solid var(--bs-lip); border-radius: 16px; background: var(--bs-card); box-shadow: 0 4px 0 var(--bs-lip); }
-.sr-list-month h2 { margin: 0 0 calc(8 * var(--sr-u)); font-size: calc(17 * var(--sr-u)); font-weight: 700; }
-.sr-list-month ul { display: grid; gap: calc(4 * var(--sr-u)); margin: 0; padding: 0; list-style: none; }
-.sr-list button { display: grid; grid-template-columns: auto minmax(110px, auto) 1fr; align-items: center; gap: calc(12 * var(--sr-u)); width: 100%; min-height: 44px; padding: calc(6 * var(--sr-u)) calc(8 * var(--sr-u)); border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.sr-list button:hover { background: var(--bs-tint); }
-.sr-list-ic { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--bs-lip); border-radius: 8px; background: var(--sr-tone); color: var(--sr-on-tone); }
-.sr-list-date { font-weight: 700; }
-.sr-list-tx { display: grid; }
-.sr-list-tx small { color: var(--bs-muted); }
-.sr-list li.is-past { opacity: .6; }
-
-/* Соревнования без объявленных дат */
-.sr-pending { padding: calc(12 * var(--sr-u)) calc(14 * var(--sr-u)); border: 2px dashed var(--bs-lip); border-radius: 16px; background: var(--bs-card); }
-.sr-pending h2 { display: flex; align-items: center; gap: 6px; margin: 0 0 calc(8 * var(--sr-u)); font-size: calc(17 * var(--sr-u)); font-weight: 700; }
-.sr-pending ul { display: grid; gap: calc(4 * var(--sr-u)); margin: 0; padding: 0; list-style: none; }
-.sr-pending button { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: calc(12 * var(--sr-u)); width: 100%; min-height: 44px; padding: calc(6 * var(--sr-u)) calc(8 * var(--sr-u)); border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.sr-pending button:hover { background: var(--bs-tint); }
-.sr-pending button:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 2px; }
-
 /* Метка международного этапа */
 .sr-intl { display: inline-flex; align-items: center; justify-self: start; gap: 4px; padding: 0 calc(6 * var(--sr-u)); border: 2px solid var(--bs-lip); border-radius: 6px; background: var(--bs-tint); color: var(--bs-text); font-size: calc(12 * var(--sr-u)); font-weight: 700; }
 .sr-stages .sr-intl { grid-column: 1 / -1; }
@@ -149,16 +105,11 @@
 .sr-pending-tx { margin: 0; }
 .sr-source { margin: 0; color: var(--bs-muted); font-size: calc(12 * var(--sr-u)); }
 
-@media (max-width: 640px) {
-  .sr-count { align-items: flex-start; }
-  .sr-list button { grid-template-columns: auto 1fr; }
-  .sr-list-tx { grid-column: 2; }
-}
 /* Телефон: дорога идёт сверху вниз (то же число в src/lib/road-layout.ts). Слева узкий столбец месяцев
    и флажки заявок, по линии точки подготовки и ученик, справа станции. Дорога листается внутри рамки. */
 @media (max-width: 640px) {
   .sr-page { --sr-line-x: 120px; padding-inline: 10px; }
-  .sr-rib { height: min(70dvh, 680px); padding: 48px 0 56px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  .sr-rib { height: calc(100dvh - 96px); padding: 48px 0 56px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
   .sr-track { width: 100%; height: calc(var(--sr-len) * var(--sr-u)); }
 
   .sr-months { flex-direction: column; }

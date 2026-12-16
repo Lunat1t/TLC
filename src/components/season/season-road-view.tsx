@@ -1,14 +1,11 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
-import { CalendarClock, CalendarDays, Check, FileText, Flag, Globe, MapPin, Trophy } from "lucide-react"
+import { useCallback, useEffect, useRef } from "react"
+import { CalendarDays, Check, FileText, Flag, Globe, MapPin, Trophy } from "lucide-react"
 import {
-  daysWord,
   formatDay,
   formatStageDates,
-  inDays,
   sortedStages,
-  type RoadEvent,
   type SeasonRoad,
   type SeasonStation,
 } from "@/lib/season-road"
@@ -38,7 +35,6 @@ export function SeasonRoadTrack({
 }) {
   const ribRef = useRef<HTMLDivElement>(null)
   const monthRefs = useRef<(HTMLDivElement | null)[]>([])
-  const [activeMonth, setActiveMonth] = useState(0)
   const vertical = useVerticalRoad()
 
   const goToMonth = useCallback((index: number, instant = false) => {
@@ -55,7 +51,6 @@ export function SeasonRoadTrack({
     const current = road.months.findIndex((month) => month.current)
     const index = current >= 0 ? current : road.phase === "after" ? road.months.length - 1 : 0
     goToMonth(index, true)
-    setActiveMonth(index)
   }, [road, goToMonth])
 
   // Колесо мыши листает горизонтальную дорогу вбок; вертикальная листается сама.
@@ -71,17 +66,6 @@ export function SeasonRoadTrack({
     return () => rib.removeEventListener("wheel", onWheel)
   }, [vertical])
 
-  function onScroll() {
-    const rib = ribRef.current
-    if (!rib) return
-    const middle = vertical ? rib.scrollTop + rib.clientHeight / 3 : rib.scrollLeft + rib.clientWidth / 3
-    let current = 0
-    monthRefs.current.forEach((month, index) => {
-      if (month && (vertical ? month.offsetTop : month.offsetLeft) <= middle) current = index
-    })
-    setActiveMonth(current)
-  }
-
   function onKeyDown(event: React.KeyboardEvent) {
     if (vertical) return
     if (event.key === "ArrowRight") ribRef.current?.scrollBy({ left: 240, behavior: "smooth" })
@@ -94,7 +78,7 @@ export function SeasonRoadTrack({
   const applies = road.events.filter((event) => event.kind === "apply")
   return (
     <div className="sr-road-wrap">
-      <div className="sr-rib" ref={ribRef} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0} role="region" aria-label={vertical ? "Дорога сезона, листается вниз" : "Дорога сезона, листается вбок"}>
+      <div className="sr-rib" ref={ribRef} onKeyDown={onKeyDown} tabIndex={0} role="region" aria-label={vertical ? "Дорога сезона, листается вниз" : "Дорога сезона, листается вбок"}>
         <div className="sr-track" style={{ "--sr-len": totalUnits } as React.CSSProperties}>
           <div className="sr-months" aria-hidden="true">
             {road.months.map((month, index) => (
@@ -181,86 +165,6 @@ export function SeasonRoadTrack({
           )}
         </div>
       </div>
-      <nav className="sr-nav" aria-label="Месяцы">
-        {road.months.map((month, index) => (
-          <button
-            key={month.key}
-            type="button"
-            className={`${activeMonth === index ? "is-act" : ""}${month.current ? " is-now" : ""}`}
-            aria-label={`${month.title} ${month.year}`}
-            onClick={() => goToMonth(index)}
-          >
-            {month.title.slice(0, 3)}
-          </button>
-        ))}
-      </nav>
-    </div>
-  )
-}
-
-/** Главная плашка: сколько дней до ближайшей станции и какое дело следующее. */
-export function SeasonCountdown({ road }: { road: SeasonRoad }) {
-  if (road.phase === "after") return <div className="sr-count"><p className="sr-count-main">Сезон завершён. Новый сезон появится на дороге.</p></div>
-  if (!road.next) return <div className="sr-count"><p className="sr-count-main">Соревнований на дороге пока нет.</p></div>
-  const { event, days } = road.next
-  return (
-    <div className="sr-count">
-      <div className={`sr-count-days ${stationTone(event.stationIndex)}`}>
-        <b>{days}</b>
-        <span>{daysWord(days)}</span>
-      </div>
-      <div className="sr-count-tx">
-        <p className="sr-count-main">До станции «{event.title}»</p>
-        <p>{event.label}, {event.dateText}{event.international ? `, ${event.place}` : ""}</p>
-        {road.nextStep && (
-          <p className="sr-count-step">
-            Следующий шаг: {road.nextStep.event.kind === "apply" ? `заявка на «${road.nextStep.event.title}»` : road.nextStep.event.label}, {inDays(road.nextStep.days)}
-          </p>
-        )}
-      </div>
-    </div>
-  )
-}
-
-/** Простой список дат для учителя и родителей: по месяцам, без подготовки. */
-export function SeasonDateList({ road, onOpen }: { road: SeasonRoad; onOpen: (stationId: string) => void }) {
-  const rows = road.events.filter((event) => event.kind !== "prep")
-  if (rows.length === 0) return <p className="sr-empty">Дат пока нет.</p>
-  const groups: { key: string; title: string; rows: RoadEvent[] }[] = []
-  for (const event of rows) {
-    const key = event.date.slice(0, 7)
-    const month = road.months.find((item) => item.key === key)
-    const last = groups[groups.length - 1]
-    if (last && last.key === key) last.rows.push(event)
-    else groups.push({ key, title: month ? `${month.title} ${month.year}` : key, rows: [event] })
-  }
-  return (
-    <div className="sr-list">
-      {groups.map((group) => (
-        <section key={group.key} className="sr-list-month">
-          <h2>{group.title}</h2>
-          <ul>
-            {group.rows.map((event) => {
-              return (
-                <li key={event.key} className={event.past ? "is-past" : ""}>
-                  <button type="button" onClick={() => onOpen(event.stationId)}>
-                    <span className={`sr-list-ic ${stationTone(event.stationIndex)}`}>
-                      {event.kind === "apply" ? <FileText size={16} aria-hidden="true" /> : event.kind === "station" ? <Trophy size={16} aria-hidden="true" /> : <Flag size={16} aria-hidden="true" />}
-                    </span>
-                    <span className="sr-list-date">{event.kind === "apply" ? `до ${event.dateText}` : event.dateText}</span>
-                    <span className="sr-list-tx">
-                      <b>{event.label}</b>
-                      <small>{event.title}{event.place ? ` · ${event.place}` : ""}</small>
-                      {event.international && <InternationalBadge />}
-                      {event.note && <small>{event.note}</small>}
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      ))}
     </div>
   )
 }
@@ -330,27 +234,4 @@ export function StationDetails({ station, today }: { station: SeasonStation; tod
 
 function InternationalBadge() {
   return <span className="sr-intl"><Globe size={12} aria-hidden="true" /> Международный этап</span>
-}
-
-/** Соревнования без объявленных дат: на дороге их нет, они ждут под ней. */
-export function SeasonPending({ road, onOpen }: { road: SeasonRoad; onOpen: (stationId: string) => void }) {
-  if (road.pending.length === 0) return null
-  return (
-    <section className="sr-pending" aria-labelledby="sr-pending-h">
-      <h2 id="sr-pending-h"><CalendarClock size={18} aria-hidden="true" /> Даты ожидаются</h2>
-      <ul>
-        {road.pending.map((station) => (
-          <li key={station.id}>
-            <button type="button" onClick={() => onOpen(station.id)}>
-              <span className={`sr-list-ic ${stationTone(road.stationOrder.indexOf(station.id))}`}><Trophy size={16} aria-hidden="true" /></span>
-              <span className="sr-list-tx">
-                <b>{station.title}</b>
-                <small>{station.pending ?? "Даты ещё не объявлены."}</small>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
 }
