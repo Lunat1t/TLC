@@ -30,7 +30,7 @@
 
 /* Телефон: линия рангов идёт сверху вниз (то же число в src/lib/road-layout.ts). Слева значки рангов,
    на линии пороги, справа ученики в трёх столбцах (по --cr-lane) с ножкой к линии. Лента листается внутри рамки. */
-@media (max-width: 640px) {
+@media (max-width: 599px) {
   .cr { --cr-x: 60px; --cr-lane-w: 70px; padding-inline: 12px; }
   .cr-scroll { max-height: 62dvh; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 22px 0 18px; }
   .cr-track { flex-direction: column; min-width: 0; height: auto; padding-inline: 0; }

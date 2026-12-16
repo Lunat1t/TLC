@@ -76,7 +76,7 @@ html body .rr-btn { display: inline-flex; align-items: center; justify-content: 
 
 /* Телефон: лента идёт сверху вниз (то же число в src/lib/road-layout.ts). Слева значки рангов,
    на линии пороги и заливка, справа от линии ученик и роботы в два столбца через одного. */
-@media (max-width: 640px) {
+@media (max-width: 599px) {
   .rr-page { --rr-seg: calc(300 * var(--rr-u)); --rr-x: calc(104 * var(--rr-u)); }
   .rr-rib { height: max(calc(320 * var(--rr-u)), calc(100dvh - 220px)); padding: calc(44 * var(--rr-u)) 0 calc(28 * var(--rr-u)); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; }
   .rr-track { flex-direction: column; width: 100%; height: auto; }

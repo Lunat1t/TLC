@@ -109,7 +109,7 @@
 
 /* Телефон: дорога идёт сверху вниз (то же число в src/lib/road-layout.ts). Слева узкий столбец месяцев
    и флажки заявок, по линии точки подготовки и ученик, справа станции. Дорога листается внутри рамки. */
-@media (max-width: 640px) {
+@media (max-width: 599px) {
   .sr-page { --sr-line-x: 120px; padding-inline: 10px; }
   .sr-rib { height: calc(100dvh - 128px); padding: 48px 0 56px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
   .sr-track { width: 100%; height: calc(var(--sr-len) * var(--sr-u)); }
