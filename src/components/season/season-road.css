@@ -45,16 +45,17 @@
 
 .sr-months { position: absolute; inset: 0; display: flex; }
 .sr-month { position: relative; flex-basis: 0; border-left: 2px dashed var(--bs-line); }
-.sr-month span { position: absolute; left: calc(8 * var(--sr-u)); bottom: calc(10 * var(--sr-u)); color: var(--bs-muted); font-size: calc(14 * var(--sr-u)); font-weight: 700; white-space: nowrap; }
+.sr-month-name { position: absolute; left: calc(8 * var(--sr-u)); bottom: calc(10 * var(--sr-u)); color: var(--bs-muted); font-size: calc(14 * var(--sr-u)); font-weight: 700; white-space: nowrap; }
 .sr-month.is-now { background: var(--bs-tint); }
-.sr-month.is-now span { color: var(--bs-text); }
+.sr-month.is-now :is(.sr-month-name, .sr-month-short) { color: var(--bs-text); }
+.sr-month-short { display: none; }
 
 .sr-line, .sr-fill { position: absolute; left: 0; top: var(--sr-line-y); height: calc(16 * var(--sr-u)); border-radius: calc(8 * var(--sr-u)); transform: translateY(-50%); }
 .sr-line { right: 0; background: var(--bs-line); }
-.sr-fill { background: var(--bs-reward); border: 2px solid var(--bs-lip); }
+.sr-fill { width: calc(var(--sr-at) * 100%); background: var(--bs-reward); border: 2px solid var(--bs-lip); }
 
 /* Станции и этапы */
-.sr-stn { position: absolute; top: calc(var(--sr-line-y) - 150 * var(--sr-u)); z-index: 2; display: grid; justify-items: center; gap: calc(4 * var(--sr-u)); width: calc(150 * var(--sr-u)); padding: 0; transform: translateX(-50%); border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.sr-stn { position: absolute; left: calc(var(--sr-at) * 100%); top: calc(var(--sr-line-y) - 150 * var(--sr-u)); z-index: 2; display: grid; justify-items: center; gap: calc(4 * var(--sr-u)); width: calc(150 * var(--sr-u)); padding: 0; transform: translateX(-50%); border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
 .sr-stn::after { content: ""; position: absolute; left: 50%; bottom: calc(-1 * (150 * var(--sr-u) - 100% )); width: 2px; height: calc(150 * var(--sr-u) - 100%); background: var(--bs-lip); }
 .sr-stn.is-high { top: calc(var(--sr-line-y) - 182 * var(--sr-u)); }
 .sr-stn.is-high::after { bottom: calc(-1 * (182 * var(--sr-u) - 100%)); height: calc(182 * var(--sr-u) - 100%); }
@@ -67,19 +68,19 @@
 .sr-stn.is-past .sr-stn-ic { background: var(--bs-tint); color: var(--bs-muted); }
 
 /* Точки подготовки на линии */
-.sr-dot { position: absolute; top: var(--sr-line-y); z-index: 3; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; transform: translate(-50%, -50%); border: 2px solid var(--bs-lip); border-radius: 50%; background: var(--bs-card); color: var(--bs-text); cursor: pointer; }
+.sr-dot { position: absolute; left: calc(var(--sr-at) * 100%); top: var(--sr-line-y); z-index: 3; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; transform: translate(-50%, -50%); border: 2px solid var(--bs-lip); border-radius: 50%; background: var(--bs-card); color: var(--bs-text); cursor: pointer; }
 .sr-dot::before { content: ""; position: absolute; inset: -8px; }
 .sr-dot.is-past { background: var(--sr-tone); color: var(--sr-on-tone); }
 
 /* Флажок заявки под линией */
-.sr-apply { position: absolute; top: calc(var(--sr-line-y) + 26 * var(--sr-u)); z-index: 2; display: inline-flex; align-items: center; gap: calc(6 * var(--sr-u)); min-height: 36px; padding: 0 calc(10 * var(--sr-u)); transform: translateX(-50%); border: 2px solid var(--bs-lip); border-radius: 8px; background: var(--bs-card); color: var(--bs-text); font: inherit; font-size: calc(13 * var(--sr-u)); font-weight: 700; white-space: nowrap; cursor: pointer; }
+.sr-apply { position: absolute; left: calc(var(--sr-at) * 100%); top: calc(var(--sr-line-y) + 26 * var(--sr-u)); z-index: 2; display: inline-flex; align-items: center; gap: calc(6 * var(--sr-u)); min-height: 36px; padding: 0 calc(10 * var(--sr-u)); transform: translateX(-50%); border: 2px solid var(--bs-lip); border-radius: 8px; background: var(--bs-card); color: var(--bs-text); font: inherit; font-size: calc(13 * var(--sr-u)); font-weight: 700; white-space: nowrap; cursor: pointer; }
 .sr-apply::before { content: ""; position: absolute; left: 50%; top: calc(-26 * var(--sr-u) - 2px); width: 2px; height: calc(26 * var(--sr-u)); background: var(--bs-lip); }
 .sr-apply.is-past { color: var(--bs-muted); }
 .sr-apply.is-low { top: calc(var(--sr-line-y) + 72 * var(--sr-u)); }
 .sr-apply.is-low::before { top: calc(-72 * var(--sr-u) - 2px); height: calc(72 * var(--sr-u)); }
 
 /* Ученик на дороге */
-.sr-me { position: absolute; top: calc(var(--sr-line-y) + 78 * var(--sr-u)); z-index: 4; display: grid; justify-items: center; gap: calc(2 * var(--sr-u)); transform: translateX(-50%); pointer-events: none; }
+.sr-me { position: absolute; left: calc(var(--sr-at) * 100%); top: calc(var(--sr-line-y) + 78 * var(--sr-u)); z-index: 4; display: grid; justify-items: center; gap: calc(2 * var(--sr-u)); transform: translateX(-50%); pointer-events: none; }
 .sr-me::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 2px; height: calc(70 * var(--sr-u)); background: var(--bs-deep); }
 .sr-av { display: grid; place-items: center; width: calc(38 * var(--sr-u)); height: calc(38 * var(--sr-u)); border: 2px solid var(--bs-lip); border-radius: 50%; background: var(--bs-deep); color: var(--bs-on-dark); font-weight: 700; }
 .sr-me-tx { padding: 0 calc(6 * var(--sr-u)); border-radius: 6px; background: var(--bs-card); font-size: calc(12 * var(--sr-u)); font-weight: 700; }
@@ -152,6 +153,39 @@
   .sr-count { align-items: flex-start; }
   .sr-list button { grid-template-columns: auto 1fr; }
   .sr-list-tx { grid-column: 2; }
+}
+/* Телефон: дорога идёт сверху вниз (то же число в src/lib/road-layout.ts). Слева узкий столбец месяцев
+   и флажки заявок, по линии точки подготовки и ученик, справа станции. Дорога листается внутри рамки. */
+@media (max-width: 640px) {
+  .sr-page { --sr-line-x: 120px; padding-inline: 10px; }
+  .sr-rib { height: min(70dvh, 680px); padding: 48px 0 56px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  .sr-track { width: 100%; height: calc(var(--sr-len) * var(--sr-u)); }
+
+  .sr-months { flex-direction: column; }
+  .sr-month { border-left: 0; border-top: 2px dashed var(--bs-line); }
+  .sr-month-name { display: none; }
+  .sr-month-short { position: absolute; left: 4px; top: 6px; display: grid; color: var(--bs-muted); font-size: 13px; font-weight: 700; line-height: 1.1; }
+  .sr-month-short small { font-size: 10px; font-weight: 600; }
+
+  .sr-line, .sr-fill { top: 0; left: var(--sr-line-x); width: 16px; transform: translateX(-50%); }
+  .sr-line { right: auto; bottom: 0; height: auto; }
+  .sr-fill { height: calc(var(--sr-at) * 100%); }
+
+  .sr-stn, .sr-stn.is-high { top: calc(var(--sr-at) * 100%); left: calc(var(--sr-line-x) + 20px); right: 6px; width: auto; display: flex; align-items: center; gap: 8px; text-align: left; transform: translateY(-50%); }
+  .sr-stn::after, .sr-stn.is-high::after { left: -20px; top: calc(50% - 1px); bottom: auto; width: 20px; height: 2px; }
+  .sr-stn-ic { flex: none; width: 40px; height: 40px; }
+  .sr-stn.is-main .sr-stn-ic { width: 52px; height: 52px; }
+  .sr-stn-tx small { justify-content: flex-start; }
+
+  .sr-dot { left: var(--sr-line-x); top: calc(var(--sr-at) * 100%); }
+
+  .sr-apply, .sr-apply.is-low { top: calc(var(--sr-at) * 100%); left: auto; right: calc(100% - var(--sr-line-x) + 12px); min-height: 36px; padding: 3px 8px; transform: translateY(-50%); font-size: 12px; line-height: 1.15; text-align: left; white-space: normal; }
+  .sr-apply svg { display: none; }
+  .sr-apply-date { display: block; white-space: nowrap; }
+  .sr-apply::before, .sr-apply.is-low::before { left: 100%; top: calc(50% - 1px); width: 12px; height: 2px; }
+
+  .sr-me { left: var(--sr-line-x); top: calc(var(--sr-at) * 100%); transform: translate(-50%, -19px); }
+  .sr-me::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sr-backdrop { animation: none; }

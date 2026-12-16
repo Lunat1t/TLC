@@ -12,6 +12,7 @@ import {
   type SeasonRoad,
   type SeasonStation,
 } from "@/lib/season-road"
+import { useVerticalRoad } from "@/components/ui/use-vertical-road"
 
 /** Ширина одного дня дороги в условных пикселях (умножается на --sr-u): обычный месяц — около 240. */
 const DAY_UNITS = 8
@@ -24,6 +25,7 @@ export function stationTone(index: number): string {
 /**
  * Дорога сезона: месяцы слева направо, соревнования — большие станции над линией,
  * заявки — флажки под линией, этапы подготовки — точки на линии. Линия залита до сегодняшнего дня.
+ * На телефоне та же дорога идёт сверху вниз: станции справа от линии, заявки слева (season-road.css).
  */
 export function SeasonRoadTrack({
   road,
@@ -37,13 +39,16 @@ export function SeasonRoadTrack({
   const ribRef = useRef<HTMLDivElement>(null)
   const monthRefs = useRef<(HTMLDivElement | null)[]>([])
   const [activeMonth, setActiveMonth] = useState(0)
+  const vertical = useVerticalRoad()
 
   const goToMonth = useCallback((index: number, instant = false) => {
     const rib = ribRef.current
     const month = monthRefs.current[index]
     if (!rib || !month) return
-    rib.scrollTo({ left: Math.max(0, month.offsetLeft - 40), behavior: instant ? "auto" : "smooth" })
-  }, [])
+    const behavior = instant ? "auto" : "smooth"
+    if (vertical) rib.scrollTo({ top: Math.max(0, month.offsetTop - 20), behavior })
+    else rib.scrollTo({ left: Math.max(0, month.offsetLeft - 40), behavior })
+  }, [vertical])
 
   // Дорога открывается на текущем месяце (до начала сезона — на первом, после конца — на последнем).
   useEffect(() => {
@@ -53,9 +58,10 @@ export function SeasonRoadTrack({
     setActiveMonth(index)
   }, [road, goToMonth])
 
+  // Колесо мыши листает горизонтальную дорогу вбок; вертикальная листается сама.
   useEffect(() => {
     const rib = ribRef.current
-    if (!rib) return
+    if (!rib || vertical) return
     function onWheel(event: WheelEvent) {
       if (!rib || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
       event.preventDefault()
@@ -63,20 +69,21 @@ export function SeasonRoadTrack({
     }
     rib.addEventListener("wheel", onWheel, { passive: false })
     return () => rib.removeEventListener("wheel", onWheel)
-  }, [])
+  }, [vertical])
 
   function onScroll() {
     const rib = ribRef.current
     if (!rib) return
-    const middle = rib.scrollLeft + rib.clientWidth / 3
+    const middle = vertical ? rib.scrollTop + rib.clientHeight / 3 : rib.scrollLeft + rib.clientWidth / 3
     let current = 0
     monthRefs.current.forEach((month, index) => {
-      if (month && month.offsetLeft <= middle) current = index
+      if (month && (vertical ? month.offsetTop : month.offsetLeft) <= middle) current = index
     })
     setActiveMonth(current)
   }
 
   function onKeyDown(event: React.KeyboardEvent) {
+    if (vertical) return
     if (event.key === "ArrowRight") ribRef.current?.scrollBy({ left: 240, behavior: "smooth" })
     if (event.key === "ArrowLeft") ribRef.current?.scrollBy({ left: -240, behavior: "smooth" })
   }
@@ -87,7 +94,7 @@ export function SeasonRoadTrack({
   const applies = road.events.filter((event) => event.kind === "apply")
   return (
     <div className="sr-road-wrap">
-      <div className="sr-rib" ref={ribRef} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0} role="region" aria-label="Дорога сезона, листается вбок">
+      <div className="sr-rib" ref={ribRef} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0} role="region" aria-label={vertical ? "Дорога сезона, листается вниз" : "Дорога сезона, листается вбок"}>
         <div className="sr-track" style={{ "--sr-len": totalUnits } as React.CSSProperties}>
           <div className="sr-months" aria-hidden="true">
             {road.months.map((month, index) => (
@@ -97,16 +104,20 @@ export function SeasonRoadTrack({
                 className={`sr-month${month.current ? " is-now" : ""}${month.past ? " is-past" : ""}`}
                 style={{ flexGrow: month.share }}
               >
-                <span>{month.title}{index === 0 || month.title === "январь" ? ` ${month.year}` : ""}</span>
+                <span className="sr-month-name">{month.title}{index === 0 || month.title === "январь" ? ` ${month.year}` : ""}</span>
+                <span className="sr-month-short">
+                  {month.title.slice(0, 3)}
+                  {index === 0 || month.title === "январь" ? <small>{month.year}</small> : null}
+                </span>
               </div>
             ))}
           </div>
 
           <div className="sr-line" />
-          <div className="sr-fill" style={{ width: `${road.todayAt * 100}%` }} />
+          <div className="sr-fill" style={{ "--sr-at": road.todayAt } as React.CSSProperties} />
 
           {road.events.map((event) => {
-            const style = { left: `${event.at * 100}%` } as React.CSSProperties
+            const style = { "--sr-at": event.at } as React.CSSProperties
             const tone = stationTone(event.stationIndex)
             if (event.kind === "prep") {
               return (
@@ -134,7 +145,7 @@ export function SeasonRoadTrack({
                   onClick={() => onOpen(event.stationId)}
                 >
                   <FileText size={14} aria-hidden="true" />
-                  <span>Заявка до {formatDay(event.date)}</span>
+                  <span>Заявка <span className="sr-apply-date">до {formatDay(event.date)}</span></span>
                 </button>
               )
             }
@@ -162,7 +173,7 @@ export function SeasonRoadTrack({
           })}
 
           {road.phase !== "after" && (
-            <div className="sr-me" style={{ left: `${road.todayAt * 100}%` }}>
+            <div className="sr-me" style={{ "--sr-at": road.todayAt } as React.CSSProperties}>
               <div className="sr-av" aria-hidden="true">{nickname.trim().slice(0, 1).toUpperCase() || "Я"}</div>
               <span className="sr-me-tx">{road.phase === "before" ? "старт скоро" : "сегодня"}</span>
               <span className="sr-sr">Вы здесь: {formatDay(road.today)}</span>

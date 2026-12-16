@@ -19,7 +19,7 @@
 .cr-th { position: absolute; left: 0; top: calc(171 * var(--cr-u)); z-index: 2; display: grid; place-items: center; min-width: calc(22 * var(--cr-u)); height: calc(20 * var(--cr-u)); padding: 0 4px; border-radius: 999px; transform: translateX(-50%); background: var(--bs-cr-card); box-shadow: 0 0 0 2px var(--bs-cr-track); font-size: calc(10 * var(--cr-u)); font-weight: 800; }
 .cr-stn { position: absolute; left: 0; top: calc(198 * var(--cr-u)); display: grid; justify-items: center; gap: 2px; transform: translateX(-50%); font-size: calc(11 * var(--cr-u)); font-weight: 800; white-space: nowrap; }
 .cr-stu {
-  position: absolute; z-index: 3; top: calc(8 * var(--cr-u) + var(--cr-lane) * 52 * var(--cr-u)); display: grid; justify-items: center; gap: 2px; transform: translateX(-50%);
+  position: absolute; z-index: 3; left: calc(var(--cr-at) * 100%); top: calc(8 * var(--cr-u) + var(--cr-lane) * 52 * var(--cr-u)); display: grid; justify-items: center; gap: 2px; transform: translateX(-50%);
   font-size: calc(11 * var(--cr-u)); font-weight: 800;
 }
 .cr-av { position: relative; display: grid; place-items: center; width: calc(32 * var(--cr-u)); height: calc(32 * var(--cr-u)); border-radius: var(--bs-hud-r, 12px); background: var(--cr-color); color: #2a1100; font-size: calc(15 * var(--cr-u)); font-weight: 800; box-shadow: 0 0 0 2px var(--bs-cr-card), 0 2px 5px rgba(0, 0, 0, .3); transform: rotate(-4deg); }
@@ -27,3 +27,26 @@
 .cr-stu.is-online .cr-av::after { content: ""; position: absolute; right: calc(-5 * var(--cr-u)); bottom: calc(-5 * var(--cr-u)); width: calc(11 * var(--cr-u)); height: calc(11 * var(--cr-u)); border-radius: 50%; background: var(--bs-cr-green); box-shadow: 0 0 0 2px var(--bs-cr-card); }
 .cr-name { max-width: calc(70 * var(--cr-u)); overflow: hidden; text-overflow: ellipsis; padding: 0 5px; border-radius: 6px; background: var(--bs-cr-card); box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
 .cr-stem { position: absolute; left: 50%; top: calc(100% - 2px); z-index: -1; width: 2px; height: calc(176 * var(--cr-u) - (8 * var(--cr-u) + var(--cr-lane) * 52 * var(--cr-u)) - 52 * var(--cr-u) + 14 * var(--cr-u)); margin-left: -1px; background: var(--bs-cr-track); }
+
+/* Телефон: линия рангов идёт сверху вниз (то же число в src/lib/road-layout.ts). Слева значки рангов,
+   на линии пороги, справа ученики в трёх столбцах (по --cr-lane) с ножкой к линии. Лента листается внутри рамки. */
+@media (max-width: 640px) {
+  .cr { --cr-x: 60px; --cr-lane-w: 70px; padding-inline: 12px; }
+  .cr-scroll { max-height: 62dvh; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 22px 0 18px; }
+  .cr-track { flex-direction: column; min-width: 0; height: auto; padding-inline: 0; }
+  .cr-seg { flex: none; height: 132px; }
+  .cr-seg.cr-last { flex: none; height: 64px; }
+  .cr-line { top: 0; bottom: 0; left: calc(var(--cr-x) - 5px); right: auto; width: 10px; height: auto; }
+  .cr-first .cr-line { border-radius: 999px 999px 0 0; }
+  .cr-last .cr-line { border-radius: 0 0 999px 999px; }
+  .cr-th { left: var(--cr-x); top: 0; transform: translate(-50%, -50%); }
+  .cr-stn { left: 0; top: 0; width: calc(var(--cr-x) - 14px); transform: translateY(-17px); font-size: 11px; }
+  .cr-stu {
+    left: calc(var(--cr-x) + 44px + var(--cr-lane) * var(--cr-lane-w)); top: calc(var(--cr-at) * 100%);
+    transform: translate(-50%, -16px); font-size: 11px;
+  }
+  .cr-av { width: 32px; height: 32px; font-size: 15px; }
+  .cr-name { max-width: calc(var(--cr-lane-w) - 6px); }
+  /* Ножка идёт от аватара влево до линии. */
+  .cr-stem { left: auto; right: calc(50% + 14px); top: 15px; width: calc(25px + var(--cr-lane) * var(--cr-lane-w)); height: 2px; margin: 0; }
+}
