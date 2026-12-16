@@ -1,10 +1,13 @@
 import {
-  parseMissionPool,
+  parseMissionCards,
+  parseMissionPrograms,
   parseMissionRun,
   parseMissionState,
   parseTeacherMissionRuns,
   parseTeacherMissions,
+  type MissionCard,
   type MissionMarks,
+  type MissionProgram,
   type MissionRun,
   type MissionState,
   type TeacherMission,
@@ -28,21 +31,29 @@ export async function loadMissionState(given?: MissionRpcClient): Promise<Missio
   return parseMissionState(await call("tlc_mission_current", undefined, given))
 }
 
-export async function loadMissionPool(given?: MissionRpcClient): Promise<string[]> {
-  return parseMissionPool(await call("tlc_mission_pool", undefined, given))
+/** Три карты выбирает база; повторный вызов до выбора возвращает те же карты. */
+export async function drawMissions(given?: MissionRpcClient): Promise<MissionCard[]> {
+  const cards = parseMissionCards(await call("tlc_mission_draw", undefined, given))
+  if (!cards || cards.length === 0) throw new Error("no missions")
+  return cards
 }
 
-/** База выбирает миссию случайно и сразу выдаёт её ученику. */
-export async function spinMission(given?: MissionRpcClient): Promise<MissionRun> {
-  const run = parseMissionRun(await call("tlc_mission_spin", undefined, given))
+/** Выбрать карту по номеру в раздаче (с нуля). */
+export async function pickMission(index: number, given?: MissionRpcClient): Promise<MissionRun> {
+  const run = parseMissionRun(await call("tlc_mission_pick", { p_index: index }, given))
   if (!run) throw new Error("bad mission")
   return run
 }
 
-export async function submitMission(given?: MissionRpcClient): Promise<void> {
-  await call("tlc_mission_submit", undefined, given)
+export async function loadMissionPrograms(given?: MissionRpcClient): Promise<MissionProgram[]> {
+  return parseMissionPrograms(await call("tlc_mission_programs", undefined, given))
 }
 
+export async function submitMission(draft: { projectId: string | null; note: string }, given?: MissionRpcClient): Promise<void> {
+  await call("tlc_mission_submit", { p_project: draft.projectId, p_note: draft.note.trim() }, given)
+}
+
+/** Сменить миссию: раз в день, потом карты тянутся заново. */
 export async function cancelMission(given?: MissionRpcClient): Promise<void> {
   await call("tlc_mission_cancel", undefined, given)
 }

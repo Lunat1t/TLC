@@ -2,19 +2,20 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Check, Eye, EyeOff, Pencil, Plus, Target, Trash2 } from "lucide-react"
+import { Check, Eye, EyeOff, Layers, Pencil, Plus, Target, Trash2 } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
 import { SubscriptionGate } from "@/components/billing/subscription-gate"
 import {
   MISSION_BRIEF_MAX,
   MISSION_SKILLS,
   MISSION_TITLE_MAX,
-  emptyMarks,
+  hubLabel,
   markTotal,
   missionErrorText,
   submittedCount,
   validateMissionDraft,
   type MissionMarks,
+  type MissionSkillId,
   type TeacherMission,
   type TeacherMissionRun,
 } from "@/lib/missions"
@@ -32,7 +33,7 @@ import "./teacher-missions.css"
 type Editing = { kind: "new" } | { kind: "edit"; id: string } | null
 
 /**
- * Страница «Миссии» (`/teacher/missions`): преподаватель оценивает сданные миссии и ведёт список миссий для колеса.
+ * Страница «Миссии» (`/teacher/missions`): преподаватель оценивает сданные миссии и ведёт список миссий для карт.
  * Готовые миссии копируются ему при первом открытии: их можно править, скрывать, удалять и добавлять свои.
  */
 export function TeacherMissions() {
@@ -104,8 +105,8 @@ export function TeacherMissions() {
           </button>
         </div>
         <p className="tq-lead">
-          Ученик в режиме «Миссии» крутит колесо, и ему выпадает одна из открытых миссий. Он собирает робота и программу на эту тему и сдаёт вам.
-          Вы ставите оценки: механика до 5, логика до 5, творчество до 10. Сумма идёт в очки ранга.
+          Ученик в режиме «Миссии» тянет три карты из открытых миссий и выбирает одну. Он собирает робота и программу на эту тему
+          и сдаёт вам вместе с программой. Вы ставите оценки: механика до 5, логика до 5, творчество до 10. Сумма идёт в очки ранга.
         </p>
         {error && (
           <div className="rm-banner is-error" role="alert">
@@ -138,8 +139,8 @@ export function TeacherMissions() {
               )}
             </section>
 
-            <section className="tm-section" aria-label="Миссии для колеса">
-              <h2>Миссии для колеса</h2>
+            <section className="tm-section" aria-label="Миссии для карт">
+              <h2>Миссии для карт</h2>
               {missions.length === 0 ? (
                 <p className="tq-lead">Миссий нет. Добавьте первую: без неё ученик увидит готовые варианты.</p>
               ) : (
@@ -188,7 +189,7 @@ function MissionRow({ mission, onEdit, onChanged }: { mission: TeacherMission; o
     <div className="tq-card tm-row">
       <span className="tq-card-title">
         <strong>{mission.title}</strong>
-        <span className="tq-chip" data-open={mission.isOpen}>{mission.isOpen ? "На колесе" : "Скрыта"}</span>
+        <span className="tq-chip" data-open={mission.isOpen}>{mission.isOpen ? "В колоде" : "Скрыта"}</span>
       </span>
       {mission.brief && <span className="tm-brief">{mission.brief}</span>}
       {error && <span className="tq-error" role="alert">{error}</span>}
@@ -198,7 +199,7 @@ function MissionRow({ mission, onEdit, onChanged }: { mission: TeacherMission; o
           type="button"
           className="tq-icon-btn"
           disabled={busy}
-          aria-label={mission.isOpen ? `Убрать «${mission.title}» с колеса` : `Вернуть «${mission.title}» на колесо`}
+          aria-label={mission.isOpen ? `Убрать «${mission.title}» из колоды` : `Вернуть «${mission.title}» в колоду`}
           onClick={() => void run(() => saveTeacherMission({ id: mission.id, title: mission.title, brief: mission.brief, isOpen: !mission.isOpen }))}
         >
           {mission.isOpen ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
@@ -265,12 +266,29 @@ function MissionEditor({
 
 const STATUS_TEXT = { active: "Делает", submitted: "Сдал, ждёт оценки", graded: "Оценено" } as const
 
+type Draft = Record<MissionSkillId, number | null>
+
+function SentWork({ run }: { run: TeacherMissionRun }) {
+  if (!run.program && !run.note) return <span className="tm-sent tm-sent-empty">Ученик ничего не приложил.</span>
+  const parts = run.program ? [run.program.name, hubLabel(run.program.hub), run.program.blocks > 0 ? `блоков: ${run.program.blocks}` : ""].filter(Boolean) : []
+  return (
+    <span className="tm-sent">
+      {parts.length > 0 && <span className="tm-sent-program"><Layers size={16} aria-hidden="true" /> Программа: {parts.join(" · ")}</span>}
+      {run.note && <span>«{run.note}»</span>}
+    </span>
+  )
+}
+
 function RunRow({ run, onChanged }: { run: TeacherMissionRun; onChanged: () => Promise<void> }) {
-  const [marks, setMarks] = useState<MissionMarks>(emptyMarks)
+  // Оценки не выбраны заранее: случайное нажатие «Поставить» не должно ставить нули.
+  const [draft, setDraft] = useState<Draft>({ mechanics: null, logic: null, creativity: null })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  const complete = MISSION_SKILLS.every((skill) => draft[skill.id] !== null)
+  const marks: MissionMarks = { mechanics: draft.mechanics ?? 0, logic: draft.logic ?? 0, creativity: draft.creativity ?? 0 }
 
   async function grade() {
+    if (!complete) return
     setBusy(true)
     setError("")
     try {
@@ -288,7 +306,7 @@ function RunRow({ run, onChanged }: { run: TeacherMissionRun; onChanged: () => P
         <strong>{run.nickname}: {run.title}</strong>
         <span className="tq-chip" data-open={run.status === "graded"}>{STATUS_TEXT[run.status]}</span>
       </span>
-      {run.brief && <span className="tm-brief">{run.brief}</span>}
+      {run.status !== "active" && <SentWork run={run} />}
       {run.status === "graded" && run.marks && (
         <span className="tq-card-meta">
           {MISSION_SKILLS.map((skill) => <span key={skill.id}>{skill.label} {run.marks?.[skill.id]}/{skill.max}</span>)}
@@ -299,16 +317,16 @@ function RunRow({ run, onChanged }: { run: TeacherMissionRun; onChanged: () => P
         <div className="tm-grade">
           {MISSION_SKILLS.map((skill) => (
             <fieldset key={skill.id} className="tm-skill">
-              <legend>{skill.label}</legend>
+              <legend>{skill.label} <small>{skill.hint}</small></legend>
               <span className="tm-scale">
                 {Array.from({ length: skill.max + 1 }, (_, value) => (
                   <button
                     key={value}
                     type="button"
                     className="tm-mark"
-                    aria-pressed={marks[skill.id] === value}
+                    aria-pressed={draft[skill.id] === value}
                     aria-label={`${skill.label}: ${value}`}
-                    onClick={() => setMarks((previous) => ({ ...previous, [skill.id]: value }))}
+                    onClick={() => setDraft((previous) => ({ ...previous, [skill.id]: value }))}
                   >
                     {value}
                   </button>
@@ -317,8 +335,8 @@ function RunRow({ run, onChanged }: { run: TeacherMissionRun; onChanged: () => P
             </fieldset>
           ))}
           {error && <p className="tq-error" role="alert">{error}</p>}
-          <button type="button" className="tq-btn tq-btn-main" disabled={busy} onClick={() => void grade()}>
-            <Check size={18} aria-hidden="true" /> Поставить оценки ({markTotal(marks)})
+          <button type="button" className="tq-btn tq-btn-main" disabled={busy || !complete} onClick={() => void grade()}>
+            <Check size={18} aria-hidden="true" /> {complete ? `Поставить оценки (${markTotal(marks)})` : "Выберите три оценки"}
           </button>
         </div>
       )}

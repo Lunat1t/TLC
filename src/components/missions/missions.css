@@ -1,40 +1,128 @@
-/* Режим «Миссии» ученика: колесо и карточка миссии. Цвета только из переменных темы и категорий блоков. */
-.ms-page { display: grid; align-content: start; gap: 16px; padding-top: 18px; color: var(--bs-text); }
-.ms-page h1 { margin: 0; font-size: 22px; font-weight: 900; }
-.ms-page h2 { margin: 0; font-size: 20px; font-weight: 800; }
+/* Режим «Миссии» ученика: колода, три карты на выбор и карточка миссии. Цвета только из переменных темы и категорий блоков. */
+.ms-page { display: grid; align-content: start; gap: 14px; padding-top: 18px; color: var(--bs-text); }
+.ms-page h1 { margin: 0; font-size: 22px; font-weight: 700; }
+.ms-page h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.ms-page h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.2; }
+.ms-title { font-size: 18px !important; }
 .ms-note { margin: 0; color: var(--bs-muted); font-size: 15px; }
 .ms-error { margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--bs-danger-bg); color: var(--bs-danger); font-weight: 700; }
-.ms-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; }
+.ms-brief { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
 
-.ms-wheel-box { display: grid; justify-items: center; gap: 14px; }
-.ms-wheel { width: min(320px, 70vw, 56vh); height: auto; overflow: visible; }
-.ms-sector path { fill: var(--block); stroke: var(--bs-glow); stroke-width: 1.5; }
-.ms-sector text { fill: var(--block-ink); font: 800 9px/1 var(--font-nunito, inherit); pointer-events: none; }
-.ms-hub { fill: var(--bs-card); stroke: var(--bs-glow); stroke-width: 2; }
-.ms-pointer { fill: var(--bs-action); stroke: var(--bs-glow); stroke-width: 2; stroke-linejoin: round; }
+.ms-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.ms-reward {
+  padding: 4px 10px; border: 1px solid var(--bs-lip-reward); border-radius: 999px; background: var(--bs-reward); color: var(--bs-on-reward);
+  font-size: 14px; font-weight: 700;
+}
+
+/* Шаги миссии: пройденные с галочкой, текущий индиго. */
+.ms-steps { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 14px; font-weight: 700; color: var(--bs-muted); }
+.ms-steps li { display: inline-flex; align-items: center; gap: 6px; }
+.ms-step-dot {
+  display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--bs-line); border-radius: 999px;
+  background: var(--bs-card); color: var(--bs-muted); font-size: 13px;
+}
+.ms-steps [data-state="now"] { color: var(--bs-text); }
+.ms-steps [data-state="now"] .ms-step-dot { border-color: var(--bs-deep); background: var(--bs-deep); color: var(--bs-on-dark); }
+.ms-steps [data-state="done"] .ms-step-dot { border-color: var(--bs-lip-reward); background: var(--bs-reward); color: var(--bs-on-reward); }
 
 .ms-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--bs-line);
-  border-radius: 8px; background: var(--bs-card); color: var(--bs-text); font: inherit; font-weight: 800; text-decoration: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--bs-lip);
+  border-radius: 8px; background: var(--bs-card); color: var(--bs-text); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
   box-shadow: 0 3px 0 var(--bs-lip); transition: transform 100ms ease-out, box-shadow 100ms ease-out;
 }
 .ms-btn-main { background: var(--bs-action); color: var(--bs-on-action); border-color: var(--bs-lip-action); box-shadow: 0 3px 0 var(--bs-lip-action); }
-.ms-btn-danger { background: var(--bs-danger); color: var(--bs-on-dark); border-color: var(--bs-lip); }
+.ms-btn-danger { background: var(--bs-danger); color: var(--bs-on-dark); }
 .ms-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--bs-lip); }
 .ms-btn:disabled { opacity: .55; cursor: default; }
 .ms-link { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--bs-muted); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
-.ms-btn:focus-visible, .ms-link:focus-visible { outline: 2px solid var(--bs-deep); outline-offset: 2px; }
-
-.ms-card { display: grid; gap: 10px; flex: 1 1 320px; max-width: 560px; padding: 18px; border: 1px solid var(--bs-line); border-radius: 12px; background: var(--bs-card); box-shadow: 0 3px 0 var(--bs-lip); }
-.ms-kicker { margin: 0; color: var(--bs-action-text); font-size: 14px; font-weight: 800; }
-.ms-brief { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.ms-btn:focus-visible, .ms-link:focus-visible, .ms-program input:focus-visible, .ms-field textarea:focus-visible { outline: 2px solid var(--bs-deep); outline-offset: 2px; }
 .ms-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
+/* Карточка: белая панель с чёрной рамкой, сверху цветная полоса. */
+.ms-card {
+  position: relative; display: grid; gap: 10px; padding: 16px; border: 1px solid var(--bs-glow); border-radius: 14px;
+  background: var(--bs-card); box-shadow: 0 3px 0 var(--bs-lip); overflow: hidden;
+}
+.ms-band { position: absolute; inset: 0 0 auto 0; height: 10px; border: 0 !important; background: var(--block); }
+.ms-card:has(> .ms-band) { padding-top: 24px; }
+
+/* Закрытая колода. */
+.ms-deck { grid-template-columns: auto 1fr; align-items: center; gap: 22px; max-width: 640px; }
+.ms-deck-backs { position: relative; width: 104px; height: 128px; margin: 4px 10px; }
+.ms-deck-backs span {
+  position: absolute; inset: 0; border: 2px solid var(--bs-deep); border-radius: 12px; background: var(--bs-cover);
+  box-shadow: inset 0 0 0 6px var(--bs-card), 0 2px 0 var(--bs-lip);
+}
+.ms-deck-backs span:nth-child(1) { transform: rotate(-9deg) translateX(-8px); }
+.ms-deck-backs span:nth-child(2) { transform: rotate(4deg) translateX(6px); }
+.ms-deck-text { display: grid; justify-items: start; gap: 10px; }
+
+/* Три карты на выбор. */
+.ms-hand { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ms-offer { align-content: start; grid-template-rows: auto 1fr auto; animation: ms-fade 180ms ease-out both; }
+.ms-offer .ms-btn { justify-self: stretch; }
+@keyframes ms-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Миссия в работе: слева задание и кнопки, справа как оценит учитель. */
+.ms-mission { grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); align-items: start; gap: 18px; max-width: 980px; }
+.ms-mission-main { display: grid; gap: 12px; align-content: start; }
+.ms-score { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--bs-tint); }
+.ms-score h3 { font-size: 15px !important; }
+.ms-score ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ms-score li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ms-score li > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.ms-score small { color: var(--bs-muted); font-size: 13px; line-height: 1.3; }
+.ms-max { flex: none; padding: 3px 8px; border: 1px solid var(--bs-lip-reward); border-radius: 8px; background: var(--bs-reward); color: var(--bs-on-reward); font-size: 14px; font-weight: 700; }
+.ms-done-note { margin: 0; font-weight: 700; color: var(--bs-action-text); }
+.ms-sent { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--bs-line); border-radius: 10px; }
+.ms-sent p { display: flex; align-items: center; gap: 6px; margin: 0; overflow-wrap: anywhere; }
+.ms-sent-note { color: var(--bs-muted); }
+.ms-swap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0; color: var(--bs-muted); font-weight: 700; }
+.ms-swap-link { justify-self: start; }
+
+/* Сдача: программа и пара слов о роботе. */
+.ms-submit { display: grid; gap: 12px; }
+.ms-programs { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ms-programs legend { margin-bottom: 8px; padding: 0; font-weight: 700; }
+.ms-program-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; max-height: 196px; overflow-y: auto; padding: 2px; }
+.ms-program {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--bs-line); border-radius: 8px;
+  background: var(--bs-card); cursor: pointer;
+}
+.ms-program:has(input:checked) { border-color: var(--bs-deep); box-shadow: inset 0 0 0 1px var(--bs-deep); }
+.ms-program input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--bs-deep); }
+.ms-program span { display: grid; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.ms-program small { color: var(--bs-muted); font-size: 13px; font-weight: 500; }
+.ms-field { display: grid; gap: 6px; font-weight: 700; }
+.ms-field textarea {
+  width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--bs-line); border-radius: 8px; background: var(--bs-card);
+  color: var(--bs-text); font: inherit; font-weight: 500; resize: vertical;
+}
+
+/* Пройденные миссии. */
 .ms-history { display: grid; gap: 10px; }
 .ms-history ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.ms-card-done { max-width: none; gap: 6px; padding: 12px 14px; border-color: var(--bs-lip-reward); }
-.ms-points { color: var(--bs-action-text); font-weight: 800; }
-.ms-marks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; color: var(--bs-muted); font-size: 14px; font-weight: 700; }
+.ms-card-done { gap: 6px; padding: 12px 14px; }
+.ms-done-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ms-points { flex: none; padding: 2px 8px; border-radius: 8px; background: var(--bs-reward); color: var(--bs-on-reward); font-weight: 700; font-size: 14px; }
+.ms-marks { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--bs-muted); font-size: 14px; font-weight: 700; }
 
-@media (prefers-reduced-motion: reduce) { .ms-spin, .ms-btn { transition: none !important; } }
-:root[data-lite] .ms-spin, [data-lite] .ms-btn { transition: none !important; }
+@media (max-width: 720px) {
+  .ms-mission { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .ms-deck { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .ms-deck-text { justify-items: center; }
+}
+/* Телефон в альбомной ориентации: экран низкий, всё плотнее. */
+@media (max-height: 480px) {
+  .ms-page { gap: 10px; padding-top: 10px; }
+  .ms-card { padding: 12px; }
+  .ms-card:has(> .ms-band) { padding-top: 20px; }
+  .ms-deck-backs { width: 78px; height: 96px; }
+  .ms-program-list { max-height: 112px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .ms-offer { animation: none; } .ms-btn { transition: none !important; } }
+:root[data-lite] .ms-offer { animation: none; }
+:root[data-lite] .ms-btn { transition: none !important; }
