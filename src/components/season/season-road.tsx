@@ -3,18 +3,15 @@
 import { useEffect, useMemo, useState } from "react"
 import { MapPin, Trophy, X } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
-import { SEASONS, almatyToday, computeSeasonRoad, formatDay, pickSeason } from "@/lib/season-road"
-import { SeasonCountdown, SeasonDateList, SeasonPending, SeasonRoadTrack, StationDetails, stationTone } from "./season-road-view"
+import { SEASONS, almatyToday, computeSeasonRoad, pickSeason } from "@/lib/season-road"
+import { SeasonRoadTrack, StationDetails, stationTone } from "./season-road-view"
 import "./season-road.css"
 
-type View = "road" | "list"
-
-/** Страница `/season`: дорога сезона соревнований в «Пути к прайму» и простой список дат. */
+/** Страница `/season`: только дорога сезона соревнований; станция открывается окном по нажатию. */
 export function SeasonRoad() {
   const { profile } = useAccess()
   // Дата считается в браузере, чтобы сервер и клиент не разошлись в «сегодня».
   const [today, setToday] = useState<string | null>(null)
-  const [view, setView] = useState<View>("road")
   const [openId, setOpenId] = useState<string | null>(null)
 
   useEffect(() => setToday(almatyToday()), [])
@@ -32,26 +29,8 @@ export function SeasonRoad() {
   const openIndex = open ? Math.max(0, road.stationOrder.indexOf(open.id)) : 0
   return (
     <main className="sr-page">
-      <header className="sr-head">
-        <div>
-          <h1>Дорога сезона · {road.season.title.replace(/^Сезон\s*/i, "")}</h1>
-          <p>{formatDay(road.season.startsOn)} {road.season.startsOn.slice(0, 4)} – {formatDay(road.season.endsOn)} {road.season.endsOn.slice(0, 4)}</p>
-        </div>
-        <nav className="sr-views" aria-label="Вид">
-          <button type="button" className="sr-view" aria-pressed={view === "road"} onClick={() => setView("road")}>Дорога</button>
-          <button type="button" className="sr-view" aria-pressed={view === "list"} onClick={() => setView("list")}>Список дат</button>
-        </nav>
-      </header>
-
-      <SeasonCountdown road={road} />
-
-      {view === "road" ? (
-        <SeasonRoadTrack road={road} nickname={profile?.nickname || "Я"} onOpen={setOpenId} />
-      ) : (
-        <SeasonDateList road={road} onOpen={setOpenId} />
-      )}
-
-      <SeasonPending road={road} onOpen={setOpenId} />
+      <h1 className="sr-sr">Дорога сезона · {road.season.title.replace(/^Сезон\s*/i, "")}</h1>
+      <SeasonRoadTrack road={road} nickname={profile?.nickname || "Я"} onOpen={setOpenId} />
 
       {open && (
         <StationDialog title={open.title} city={open.city} tone={stationTone(openIndex)} onClose={() => setOpenId(null)}>

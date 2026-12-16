@@ -18,6 +18,7 @@ function colorFor(name: string): string {
 /**
  * Лента класса: все ученики на одной линии рангов. Сразу видно, кто впереди, а кто стоит у порога:
  * янтарная рамка у тех, кому до следующего ранга осталось немного очков.
+ * На телефоне линия идёт сверху вниз: ранги слева, ученики справа в CLASS_LANES столбцах (class-ribbon.css).
  */
 export function ClassRibbon({ students }: { students: ClassRibbonInput[] }) {
   const markers = useMemo(() => layoutClassRibbon(students), [students])
@@ -49,7 +50,7 @@ export function ClassRibbon({ students }: { students: ClassRibbonInput[] }) {
                   <Fragment key={marker.id}>
                     <div
                       className={`cr-stu${marker.near ? " is-near" : ""}${marker.online ? " is-online" : ""}`}
-                      style={{ left: `${marker.fraction * 100}%`, "--cr-lane": marker.lane, "--cr-lanes": CLASS_LANES, "--cr-color": colorFor(marker.name) } as React.CSSProperties}
+                      style={{ "--cr-at": marker.fraction, "--cr-lane": marker.lane, "--cr-lanes": CLASS_LANES, "--cr-color": colorFor(marker.name) } as React.CSSProperties}
                       title={`${marker.name}: ${marker.points} очков, ${rankNames[marker.rank]}${marker.pointsToNext !== null ? `, до следующего ранга ${marker.pointsToNext}` : ""}`}
                     >
                       <span className="cr-av" aria-hidden="true">{marker.name.trim().slice(0, 1).toUpperCase()}</span>
