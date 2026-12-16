@@ -14,3 +14,7 @@
 }
 .tm-mark[aria-pressed="true"] { border-color: var(--bs-deep); background: var(--bs-deep); color: #ffffff; }
 .tm-mark:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 2px; }
+.tm-skill legend small { margin-left: 6px; color: var(--bs-tq-muted); font-weight: 600; }
+.tm-sent { display: grid; gap: 4px; padding: 8px 10px; border: 1px solid var(--bs-tq-line); border-radius: 8px; overflow-wrap: anywhere; }
+.tm-sent-program { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.tm-sent-empty { color: var(--bs-tq-muted); }
