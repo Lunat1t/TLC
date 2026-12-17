@@ -1,11 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Check, Compass, Info, Target, Trophy, type LucideIcon } from "lucide-react"
+import { Check, Compass, Info, Trophy, type LucideIcon } from "lucide-react"
 import "./play.css"
 import { PLAY_MODES, PLAY_MODE_EVENT, readPlayMode, savePlayMode, type PlayModeId } from "@/lib/play-mode"
 
-const MODE_ICONS: Record<(typeof PLAY_MODES)[number]["icon"], LucideIcon> = { trophy: Trophy, compass: Compass, target: Target }
+const MODE_ICONS: Record<(typeof PLAY_MODES)[number]["icon"], LucideIcon> = { trophy: Trophy, compass: Compass }
 
 /** «Смена режима» слева от «Начать урок»: список режимов, выбранный запоминается на устройстве. */
 export function ModeSwitch() {
