@@ -26,6 +26,9 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Главная только ведёт на дашборд. Серверный редирект вместо redirect() в странице:
+      // страница динамическая (nonce CSP), и Next отдавал вместо него <meta http-equiv="refresh"> с задержкой.
+      { source: '/', destination: '/dashboard', permanent: false },
       { source: '/controller.html', has: [{ type: 'query', key: 'project', value: '(?<projectId>.+)' }], destination: '/editor?id=:projectId', permanent: false },
       { source: '/controller.html', destination: '/', permanent: false },
     ];

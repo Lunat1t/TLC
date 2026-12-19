@@ -11,7 +11,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card"
 import {
   loadAuthState,
@@ -101,9 +100,9 @@ export default function LoginPage() {
             <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#5b564e]">
               АВТОРИЗАЦИЯ УЧЕНИКА
             </p>
-            <CardTitle className="text-[28px] md:text-[32px]">
+            <h1 className="font-display text-[28px] md:text-[32px] font-bold leading-tight text-[var(--bs-text)]">
               Вход в Brick Studio
-            </CardTitle>
+            </h1>
             <CardDescription className="max-w-sm">
               Войдите в свой профиль, чтобы синхронизировать проекты роботов
               SPIKE Prime и LEGO EV3.
