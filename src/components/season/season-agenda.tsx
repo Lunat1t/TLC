@@ -1,6 +1,6 @@
 "use client"
 
-import { FileText, Globe, MapPin } from "lucide-react"
+import { FileText, Flag, Globe, Trophy } from "lucide-react"
 import { daysWord, type AgendaItem } from "@/lib/season-road"
 import { stationTone } from "./season-road-view"
 
@@ -17,29 +17,27 @@ export function SeasonAgenda({ items, onOpen }: { items: AgendaItem[]; onOpen: (
               className={`sr-ev ${stationTone(item.stationIndex)}${item.past ? " is-past" : ""}${item.upcoming ? " is-next" : ""}`}
               onClick={() => onOpen(item.stationId)}
             >
-              <span className="sr-ev-date">
-                {item.dateText}
-                {item.upcoming && item.days !== null && (
-                  <span className="sr-ev-days">{item.days === 0 ? "сегодня" : item.days === 1 ? "завтра" : `через ${item.days} ${daysWord(item.days)}`}</span>
+              <span className="sr-ev-ic">{item.main ? <Trophy size={20} aria-hidden="true" /> : <Flag size={18} aria-hidden="true" />}</span>
+              <span className="sr-ev-body">
+                <span className="sr-ev-date">
+                  {item.dateText}
+                  {item.upcoming && item.days !== null && (
+                    <span className="sr-ev-days">{item.days === 0 ? "сегодня" : item.days === 1 ? "завтра" : `через ${item.days} ${daysWord(item.days)}`}</span>
+                  )}
+                  {item.apply && (
+                    <span className={`sr-ev-apply${item.apply.past ? " is-past" : ""}`} title={`Заявка до ${item.apply.text}${item.apply.past ? ", срок прошёл" : ""}`}>
+                      <FileText size={13} aria-hidden="true" /> до {item.apply.text}
+                    </span>
+                  )}
+                </span>
+                <span className="sr-ev-title"><b>{item.short}</b> · {item.label}</span>
+                {(item.place || item.international) && (
+                  <span className="sr-ev-meta">
+                    {item.international && <Globe size={13} aria-hidden="true" />}
+                    {item.international ? `Международный этап${item.place ? `, ${item.place}` : ""}` : item.place}
+                  </span>
                 )}
-                {item.past && <span className="sr-ev-meta">прошло</span>}
               </span>
-              <span className="sr-ev-title">{item.title}</span>
-              <span className="sr-ev-label">{item.label}</span>
-              {(item.place || item.international) && (
-                <span className="sr-ev-meta">
-                  {item.international ? <Globe size={14} aria-hidden="true" /> : <MapPin size={14} aria-hidden="true" />}
-                  {item.international ? "Международный этап" : item.place}
-                  {item.international && item.place ? `, ${item.place}` : ""}
-                </span>
-              )}
-              {item.note && <span className="sr-ev-note">{item.note}</span>}
-              {item.apply && (
-                <span className="sr-ev-apply">
-                  <FileText size={14} aria-hidden="true" />
-                  Заявка до {item.apply.text}{item.apply.past ? ", срок прошёл" : ""}
-                </span>
-              )}
             </button>
           </li>
         ))}

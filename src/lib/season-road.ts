@@ -342,6 +342,10 @@ export interface AgendaItem {
   stationIndex: number
   /** Полное название соревнования. */
   title: string
+  /** Короткое имя соревнования («Роботек»). */
+  short: string
+  /** Главная станция сезона соревнования (финал): значок-кубок, остальные — флажок. */
+  main: boolean
   /** Название этапа: «Отбор, лига «Бірлік»», «Финал». */
   label: string
   /** «30–31 января», «до 15 февраля», «июнь, точная дата ожидается». */
@@ -382,6 +386,8 @@ export function computeAgenda(road: SeasonRoad): AgendaItem[] {
         stationId: event.stationId,
         stationIndex: event.stationIndex,
         title: event.title,
+        short: event.short,
+        main: event.kind === "station",
         label: event.label,
         dateText: event.dateText,
         place: event.place,
