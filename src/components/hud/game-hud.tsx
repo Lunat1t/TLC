@@ -35,8 +35,10 @@ import {
   isNavPathActive,
   type NavIconKey,
 } from "@/lib/navigation-shell"
+import { normalizeCardColor } from "@/lib/id-card-colors"
 import { rankNames } from "@/lib/student-level"
 import { IdCardDialog } from "@/components/profile/id-card-dialog"
+import { useIdCardEditor } from "@/components/profile/use-id-card-editor"
 import { MiniCard, type IdCardData } from "@/components/profile/id-card"
 import { useAccountProgress } from "./use-account-progress"
 import { useClassSummary } from "@/components/students/use-class-overview"
@@ -117,12 +119,14 @@ export function GameHud(): ReactNode {
   const roleLabel = getRoleLabel(access.role, access.isAdmin)
   const avatarBg = access.profile?.avatar?.bodyColor || "#ff8a3d"
   const [cardOpen, setCardOpen] = useState(false)
+  const cardEditor = useIdCardEditor()
   const cardData: IdCardData = {
     nickname,
     roleLabel,
     color: avatarBg,
     photo: settings.profilePhoto || null,
     progress,
+    cardColor: normalizeCardColor(settings.cardColor),
   }
 
   function goBack() {
@@ -181,7 +185,7 @@ export function GameHud(): ReactNode {
 
   return (
     <div className="hud hud-full" aria-label="Панель управления">
-      {cardOpen && <IdCardDialog data={cardData} onClose={() => setCardOpen(false)} />}
+      {cardOpen && <IdCardDialog data={cardData} editor={cardEditor} onClose={() => setCardOpen(false)} />}
       <div className="hud-col hud-left">
         {access.userId ? (
           <button

@@ -4,9 +4,10 @@ import { useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 import { IdCard, type IdCardData } from "./id-card"
+import type { IdCardEditor } from "./use-id-card-editor"
 
-/** Окно с ID-картой. Закрывается крестиком, Esc и нажатием мимо карты. */
-export function IdCardDialog({ data, onClose }: { data: IdCardData; onClose: () => void }) {
+/** Окно с ID-картой. Закрывается крестиком, Esc и нажатием мимо карты. Правка идёт значками прямо на карте. */
+export function IdCardDialog({ data, editor, onClose }: { data: IdCardData; editor?: IdCardEditor; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function IdCardDialog({ data, onClose }: { data: IdCardData; onClose: () 
         <button ref={closeRef} type="button" className="idc-close" aria-label="Закрыть" onClick={onClose}>
           <X size={26} aria-hidden="true" />
         </button>
-        <IdCard data={data} />
+        <IdCard data={data} editor={editor} />
       </div>
     </div>,
     document.body

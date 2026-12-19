@@ -61,3 +61,13 @@ test('очки навыков для карты ученика считаютс�
   assert.equal(hud?.knowledge, 7)
   assert.equal(hud?.points, 13)
 })
+
+test('цвет ID-карты: неизвестное значение даёт цвет по рангу, готовые цвета берут свой ранг', async () => {
+  const { normalizeCardColor, cardColorRank } = await import('../src/lib/id-card-colors.ts')
+  assert.equal(normalizeCardColor(undefined), 'rank')
+  assert.equal(normalizeCardColor('#ff0000'), 'rank')
+  assert.equal(normalizeCardColor('mint'), 'mint')
+  assert.equal(cardColorRank('rank', 2), 2)
+  assert.equal(cardColorRank('rank', null), null)
+  assert.equal(cardColorRank('gold', 0), 3)
+})
