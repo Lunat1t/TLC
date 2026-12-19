@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { createProjectSync } from "../src/lib/project-sync.ts"
+import { createProjectSync, purgeProjectCache } from "../src/lib/project-sync.ts"
 import { makeProject, type RobotProject } from "../src/lib/projects.ts"
 import { preserveStoredProject, cacheAccountProjects, cachedAccountProjects, writeEditorProjectDraft, prepareLegacyProjectCopies } from "../src/lib/account-projects.ts"
 
@@ -286,4 +286,41 @@ test("deferred push uploads programs only on flush and survives reloads", async 
   await other.refresh()
   assert.deepEqual(other.getSnapshot().projects.map(p => p.name), ["third"])
   last.dispose(); other.dispose()
+})
+
+test("программы из журнала не скачиваются заново после перезагрузки страницы", async () => {
+  const backend = server(), journal = createMemoryProjectJournal()
+  for (let i = 0; i < 5; i++) backend.records.set(`p${i}`, { id: `p${i}`, value: program(`p${i}`), revision: 1 })
+  const make = () => createProjectSync({ userId: "owner", instanceId: "one", storage: storage(), fetch: backend.request as typeof fetch, journal })
+  const first = make()
+  await first.refresh()
+  assert.equal(backend.requests.filter(row => row.path.startsWith("/api/projects/")).length, 5)
+  await journal.entries("tlc-project-cache:v1:owner:") // дождаться записи копии
+  first.dispose()
+  // «Перезагрузка»: новый клиент, чистая память, тот же журнал.
+  backend.requests.length = 0
+  backend.records.set("p2", { id: "p2", value: program("p2", "remote"), revision: 2 })
+  const second = make()
+  await second.refresh()
+  const bodies = backend.requests.filter(row => row.path.startsWith("/api/projects/")).map(row => row.path)
+  assert.deepEqual(bodies, ["/api/projects/p2"], "скачивается только изменившаяся программа")
+  assert.equal(second.getSnapshot().projects.length, 5)
+  assert.equal(second.getSnapshot().projects.find(p => p.id === "p2")!.name, "remote")
+  second.dispose()
+})
+
+test("копия удалённой в облаке программы стирается, выход очищает копии", async () => {
+  const backend = server(), journal = createMemoryProjectJournal()
+  for (let i = 0; i < 3; i++) backend.records.set(`p${i}`, { id: `p${i}`, value: program(`p${i}`), revision: 1 })
+  const client = createProjectSync({ userId: "owner", instanceId: "one", storage: storage(), fetch: backend.request as typeof fetch, journal })
+  await client.refresh()
+  await journal.entries("x")
+  assert.equal((await journal.entries("tlc-project-cache:v1:owner:")).length, 3)
+  backend.records.delete("p1")
+  await client.refresh()
+  await journal.entries("x")
+  assert.equal((await journal.entries("tlc-project-cache:v1:owner:")).length, 2)
+  await purgeProjectCache("owner", journal)
+  assert.equal((await journal.entries("tlc-project-cache:v1:owner:")).length, 0)
+  client.dispose()
 })

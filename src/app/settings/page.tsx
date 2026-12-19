@@ -14,6 +14,8 @@ import { BILLING_PLANS } from "@/lib/billing/plans"
 import { ANDROID_APK_URL } from "@/lib/android-app"
 import { isNativeApp } from "@/lib/native-bluetooth"
 import { playUiSound, setSoundsEnabled, soundsEnabled } from "@/lib/ui-sound"
+import { purgeProjectCache } from "@/lib/project-sync"
+import { createBrowserProjectJournal } from "@/lib/project-journal"
 import "./settings.css"
 
 function downloadBackupFile(raw: string | null, filename: string) {
@@ -112,6 +114,7 @@ export default function SettingsPage() {
         )
         if (!confirmed) return
       }
+      if (workspace.userId) await purgeProjectCache(workspace.userId, createBrowserProjectJournal()).catch(() => {})
       await signOutFromSupabase(localStorage)
       router.replace("/login")
       router.refresh()

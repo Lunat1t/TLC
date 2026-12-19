@@ -6,6 +6,12 @@ type LocalStorage = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" |
 type RecordValue = { id: string; value: RobotProject | null; revision: number }
 type Draft = { base: RobotProject | null; value: RobotProject | null; conflict?: boolean }
 export type ProjectSyncSnapshot = { projects: RobotProject[]; ready: boolean; saving: boolean; error: string; conflicts: string[] }
+export const projectCachePrefix = (userId: string) => `tlc-project-cache:v1:${userId}:`
+/** Выход из аккаунта: чужие программы не остаются в браузере общего устройства. */
+export async function purgeProjectCache(userId: string, journal: ProjectJournal) {
+  const prefix = projectCachePrefix(userId)
+  for (const [key] of await journal.entries(prefix)) await journal.remove(key)
+}
 export function createProjectSync(options: { userId: string; instanceId: string; storage: LocalStorage; fetch: typeof fetch; journal?: ProjectJournal; deferPush?: boolean }) {
   const { userId, instanceId, storage, deferPush = false } = options
   // deferPush: edits stay in the browser until flush() (sign-out) sends them to the cloud.
@@ -23,6 +29,11 @@ export function createProjectSync(options: { userId: string; instanceId: string;
   const archives = new Map<string, string>()
   const persistence = new Map<string, { draft: Draft; promise: Promise<void> }>()
   const prefix = `tlc-project-recovery:v2:${userId}:`
+  // Копия скачанных программ между загрузками страницы: без неё каждая полная загрузка тянула все
+  // программы заново (60 запросов на ученика). Только при журнале в IndexedDB — localStorage мал.
+  const cachePrefix = projectCachePrefix(userId)
+  const cacheEnabled = Boolean(options.journal)
+  let cache: Map<string, RecordValue> | null = null
   let work: Promise<void> | null = null, requestRead = false, restored = false, disposed = false
   const controller = new AbortController()
   const keyFor = (id: string) => `${prefix}${encodeURIComponent(id)}:${instanceId}`
@@ -129,6 +140,29 @@ export function createProjectSync(options: { userId: string; instanceId: string;
     if (typeof row.id !== "string" || !Number.isSafeInteger(row.revision) || row.revision < 1 || (row.value !== null && validateProject(row.value).id !== row.id)) throw Error("Неверный ответ облачного хранилища программ.")
     return row
   }
+  async function loadCache() {
+    if (cache) return cache
+    cache = new Map()
+    if (!cacheEnabled) return cache
+    try {
+      for (const [, raw] of await journal.entries(cachePrefix)) {
+        try {
+          const row = validateRecord(JSON.parse(raw))
+          if (row.value) cache.set(row.id, row)
+        } catch { /* Повреждённая копия просто скачается заново. */ }
+      }
+    } catch { /* Копия — только ускорение: без неё всё работает как раньше. */ }
+    return cache
+  }
+  function remember(record: RecordValue) {
+    if (!cacheEnabled || !record.value) return
+    cache?.set(record.id, record)
+    void journal.set(`${cachePrefix}${encodeURIComponent(record.id)}`, JSON.stringify({ id: record.id, revision: record.revision, value: record.value })).catch(() => {})
+  }
+  function dropCached(id: string) {
+    if (!cacheEnabled || !cache?.delete(id)) return
+    void journal.remove(`${cachePrefix}${encodeURIComponent(id)}`).catch(() => {})
+  }
   async function read() {
     const metadata = new Map<string, { id: string; revision: number; deleted: boolean }>()
     let cursor: string | null = null
@@ -143,13 +177,16 @@ export function createProjectSync(options: { userId: string; instanceId: string;
       if (next !== null && (typeof next !== "string" || !next || next === cursor || !metadata.has(next) || next !== result.projects.at(-1)?.id)) throw Error("Неверная страница облачных программ.")
       cursor = next
     } while (cursor !== null)
+    const stored = await loadCache()
     const remote = new Map<string, RecordValue>(), changed = []
     for (const row of metadata.values()) {
-      const old = confirmed.get(row.id)
+      const old = confirmed.get(row.id), saved = stored.get(row.id)
       if (old?.revision === row.revision) remote.set(row.id, old)
-      else if (row.deleted) remote.set(row.id, { id: row.id, value: null, revision: row.revision })
+      else if (row.deleted) { remote.set(row.id, { id: row.id, value: null, revision: row.revision }); dropCached(row.id) }
+      else if (saved?.revision === row.revision) remote.set(row.id, saved)
       else changed.push(row)
     }
+    for (const id of [...stored.keys()]) if (!metadata.has(id)) dropCached(id)
     // Metadata is small; full programs are fetched individually and only when changed.
     for (let index = 0; index < changed.length; index += 4) {
       const records = await Promise.all(changed.slice(index, index + 4).map(async row => {
@@ -157,7 +194,7 @@ export function createProjectSync(options: { userId: string; instanceId: string;
         if (record.id !== row.id || record.revision < row.revision) throw Error("Программа изменилась во время загрузки. Повторите синхронизацию.")
         return record
       }))
-      for (const record of records) remote.set(record.id, record)
+      for (const record of records) { remote.set(record.id, record); remember(record) }
     }
     if (disposed) return
     for (const [id, draft] of pending) {
@@ -227,7 +264,7 @@ export function createProjectSync(options: { userId: string; instanceId: string;
           }
           if (disposed) throw Error("Аккаунт изменился.")
           if (result.id !== id || result.revision <= expectedRevision || !equal(result.value, flight.value)) throw Error("Облако не подтвердило сохранение программы.")
-          confirmed.set(id, result)
+          confirmed.set(id, result); remember(result)
           if (pending.get(id) === flight) {
             pending.delete(id); await journal.remove(keyFor(id)); await consumeSources(id)
           } else { pending.get(id)!.base = result.value; await persist(id) }
