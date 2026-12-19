@@ -8,6 +8,7 @@ Shared logic for TLC accounts, project storage, visual programming, robot contro
 
 - `presence.ts` разбирает присутствие учеников (`parseOnlineStudents`, `studentStatus`, `pageProgress`) и вызывает функции базы `tlc_presence_*`, `tlc_students_online` и зачёт; клиент базы передаётся снаружи, поэтому всё проверяется без сети. [presence.ts](./presence.ts)
 - `seasons.ts` — разбор архива сезонов, группировка по сезонам, вызовы `tlc_season_start` и `tlc_season_archive`. [seasons.ts](./seasons.ts)
+- `season-road.ts` — сезон соревнований: данные `SEASONS`, расчёт дороги `computeSeasonRoad` и списка событий `computeAgenda` (страница `/season`). [season-road.ts](./season-road.ts)
 - `class-ribbon.ts` — раскладка учеников на ленте класса (участок, доля пути, высота подписи, «почти у ранга»). [class-ribbon.ts](./class-ribbon.ts)
 - `rank-scale.ts` — общая шкала рангов: пороги очков (0, 35, 70, 110, 150, 190, 230, 275), сумма очков всех наборов, путь ученика с собранными роботами для ленты рангов; полученный ранг не понижается. [rank-scale.ts](./rank-scale.ts)
 - `qr-login.ts` — формат QR-кода входа `BSQR1|логин|пароль` (сборка и разбор). Пароль для карточки выдаёт функция базы `tlc_issue_student_qr` (12 знаков без похожих). [qr-login.ts](./qr-login.ts)

@@ -58,7 +58,8 @@ export function SeasonRoadTrack({
     const rib = ribRef.current
     if (!rib || vertical) return
     function onWheel(event: WheelEvent) {
-      if (!rib || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
+      // Когда список стоит под дорогой, колесо должно листать страницу, а не дорогу.
+      if (!rib || !window.matchMedia("(min-width: 1000px)").matches || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
       event.preventDefault()
       rib.scrollLeft += event.deltaY
     }

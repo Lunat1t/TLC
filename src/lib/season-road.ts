@@ -336,6 +336,66 @@ export function computeSeasonRoad(season: CompetitionSeason, today: string): Sea
   }
 }
 
+export interface AgendaItem {
+  key: string
+  stationId: string
+  stationIndex: number
+  /** Полное название соревнования. */
+  title: string
+  /** Название этапа: «Отбор, лига «Бірлік»», «Финал». */
+  label: string
+  /** «30–31 января», «до 15 февраля», «июнь, точная дата ожидается». */
+  dateText: string
+  place: string
+  note: string
+  international: boolean
+  approximate: boolean
+  past: boolean
+  /** Крайний срок заявки на этот этап, если он есть. */
+  apply: { date: string; text: string; past: boolean } | null
+  /** Ближайший будущий этап с точной датой: список подсвечивает его. */
+  upcoming: boolean
+  /** Дней до начала этапа; для прошедших и «примерных» дат пусто. */
+  days: number | null
+}
+
+/**
+ * Список событий по датам для страницы дороги. Берёт те же `road.events`, что и дорога, ничего не хранит отдельно:
+ * соревнования и этапы по порядку дат, заявка этапа — строкой внутри него. Заявка станции без своего этапа
+ * (поле `applyBy` станции) уходит к её первому этапу.
+ */
+export function computeAgenda(road: SeasonRoad): AgendaItem[] {
+  const applies = new Map(road.events.filter((event) => event.kind === "apply").map((event) => [event.key, event]))
+  const nowDay = dayNumber(road.today) ?? 0
+  const claimed = new Set<string>()
+  // `road.events` уже идут по датам.
+  return road.events
+    .filter((event) => event.kind === "station" || event.kind === "stage")
+    .map((event): AgendaItem => {
+      const own = applies.get(event.key.replace(":stage-", ":apply-"))
+      const first = !claimed.has(event.stationId)
+      claimed.add(event.stationId)
+      const applyEvent = own ?? (first ? applies.get(`${event.stationId}:apply`) : undefined)
+      const startDay = dayNumber(event.date) ?? nowDay
+      return {
+        key: event.key,
+        stationId: event.stationId,
+        stationIndex: event.stationIndex,
+        title: event.title,
+        label: event.label,
+        dateText: event.dateText,
+        place: event.place,
+        note: event.note,
+        international: event.international,
+        approximate: event.approximate,
+        past: event.past,
+        apply: applyEvent ? { date: applyEvent.date, text: formatDay(applyEvent.date), past: applyEvent.past } : null,
+        upcoming: road.next?.event.key === event.key,
+        days: event.past || event.approximate ? null : Math.max(0, startDay - nowDay),
+      }
+    })
+}
+
 function kindOrder(kind: RoadEventKind): number {
   return { prep: 0, apply: 1, stage: 2, station: 3 }[kind]
 }

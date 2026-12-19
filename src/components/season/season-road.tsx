@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { MapPin, Trophy, X } from "lucide-react"
 import { useAccess } from "@/components/auth/access-provider"
-import { SEASONS, almatyToday, computeSeasonRoad, pickSeason } from "@/lib/season-road"
+import { SEASONS, almatyToday, computeAgenda, computeSeasonRoad, pickSeason } from "@/lib/season-road"
+import { SeasonAgenda } from "./season-agenda"
 import { SeasonRoadTrack, StationDetails, stationTone } from "./season-road-view"
 import "./season-road.css"
 
@@ -21,6 +22,7 @@ export function SeasonRoad() {
     const season = pickSeason(SEASONS, today)
     return season ? computeSeasonRoad(season, today) : null
   }, [today])
+  const agenda = useMemo(() => (road ? computeAgenda(road) : []), [road])
 
   if (!today) return <main className="sr-page"><p className="sr-empty" role="status">Строим дорогу сезона…</p></main>
   if (!road) return <main className="sr-page"><p className="sr-empty">Сезонов пока нет.</p></main>
@@ -31,6 +33,7 @@ export function SeasonRoad() {
     <main className="sr-page">
       <h1 className="sr-sr">Дорога сезона · {road.season.title.replace(/^Сезон\s*/i, "")}</h1>
       <SeasonRoadTrack road={road} nickname={profile?.nickname || "Я"} onOpen={setOpenId} />
+      <SeasonAgenda items={agenda} onOpen={setOpenId} />
 
       {open && (
         <StationDialog title={open.title} city={open.city} tone={stationTone(openIndex)} onClose={() => setOpenId(null)}>

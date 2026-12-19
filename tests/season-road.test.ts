@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   SEASONS,
   almatyToday,
+  computeAgenda,
   computeSeasonRoad,
   daysWord,
   formatDay,
@@ -149,4 +150,25 @@ test('близкие станции раздвигаются, а месяцы и
   const january = road.months.find((month) => month.key === '2027-01')
   const april = road.months.find((month) => month.key === '2027-04')
   assert.ok((january?.share ?? 0) > 2 * (april?.share ?? 0))
+})
+
+test('список событий берёт те же этапы, что и дорога, по порядку дат', () => {
+  const road = computeSeasonRoad(season2027, '2026-12-19')
+  const agenda = computeAgenda(road)
+  const onRoad = road.events.filter((event) => event.kind === 'station' || event.kind === 'stage').map((event) => event.key)
+  assert.deepEqual(agenda.map((item) => item.key), onRoad)
+  // Заявка лиги стоит внутри своего этапа.
+  const birlik = agenda.find((item) => item.label.includes('Бірлік'))
+  assert.equal(birlik?.apply?.date, '2027-01-20')
+  assert.equal(agenda.find((item) => item.label === 'Финал')?.apply, null)
+  // Подсвечен ровно один ближайший этап, он совпадает с road.next.
+  const upcoming = agenda.filter((item) => item.upcoming)
+  assert.equal(upcoming.length, 1)
+  assert.equal(upcoming[0].key, road.next?.event.key)
+  assert.ok((upcoming[0].days ?? -1) >= 0)
+  // Прошедшие приглушены и без отсчёта дней; примерные даты тоже.
+  const later = computeAgenda(computeSeasonRoad(season2027, '2027-03-10'))
+  assert.ok(later.some((item) => item.past))
+  assert.ok(later.filter((item) => item.past).every((item) => item.days === null && !item.upcoming))
+  assert.ok(later.filter((item) => item.approximate).every((item) => item.days === null))
 })
