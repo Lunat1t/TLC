@@ -229,3 +229,14 @@ html body .hud-side { margin-block: auto 32px; justify-content: flex-end; }
 /* Подпись «Программы» длиннее прежних: кнопка чуть шире, чтобы она не обрезалась. */
 html body .hud-tile { width: 108px; padding-inline: 2px; }
 @media (max-width: 600px), (max-height: 480px) { html body .hud-tile { width: 84px; font-size: 11px; } }
+
+/* Профиль — мини-версия ID-карты; нажатие открывает окно с картой 2.5D. */
+html body button.hud-profile { display: block; min-height: 0; padding: 0; border: 0; font: inherit; text-align: left; cursor: pointer; overflow: hidden; }
+html body button.hud-profile:hover { background: #fff; transform: rotate(-1deg) translateY(-1px); }
+html body button.hud-profile:active { transform: rotate(-1deg) translateY(2px); }
+html body button.hud-profile:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 3px; }
+@media (max-width: 600px), (max-height: 520px) {
+  html body button.hud-profile .idc-mini { min-height: 56px; padding: 4px 8px 4px 14px; gap: 8px; }
+  html body button.hud-profile .idc-mini-meta, html body button.hud-profile .idc-mini > svg { display: none; }
+  html body button.hud-profile .idc-avatar { width: 44px !important; height: 44px !important; font-size: 20px !important; }
+}

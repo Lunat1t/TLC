@@ -51,3 +51,13 @@ test('на Прайме полоска полная', () => {
   assert.equal(ribbon.nextThreshold, null)
   assert.equal(ribbon.fill, 1)
 })
+
+test('очки навыков для карты ученика считаются по засчитанным частям', async () => {
+  const { sumSkillPoints, pickHudProgress } = await import('../src/lib/hud-progress.ts')
+  const cards = [card('a', 'ev3', 0, 0, 2, 1, 4), card('b', 'spike', 0, 1, 3)]
+  const progress = { a: { mechanicsDone: true, creativityDone: true }, b: { logicDone: true } }
+  assert.deepEqual(sumSkillPoints({ cards, progress }), { mechanics: 2, logic: 0, creativity: 4 })
+  const hud = pickHudProgress({ cards, progress } as never, 7)
+  assert.equal(hud?.knowledge, 7)
+  assert.equal(hud?.points, 13)
+})

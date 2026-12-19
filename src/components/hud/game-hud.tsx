@@ -36,6 +36,8 @@ import {
   type NavIconKey,
 } from "@/lib/navigation-shell"
 import { rankNames } from "@/lib/student-level"
+import { IdCardDialog } from "@/components/profile/id-card-dialog"
+import { MiniCard, type IdCardData } from "@/components/profile/id-card"
 import { useAccountProgress } from "./use-account-progress"
 import { useClassSummary } from "@/components/students/use-class-overview"
 import "./game-hud.css"
@@ -114,7 +116,14 @@ export function GameHud(): ReactNode {
   const nickname = access.profile?.nickname || "Аккаунт"
   const roleLabel = getRoleLabel(access.role, access.isAdmin)
   const avatarBg = access.profile?.avatar?.bodyColor || "#ff8a3d"
-  const avatarInitial = nickname.trim().slice(0, 1).toUpperCase() || "B"
+  const [cardOpen, setCardOpen] = useState(false)
+  const cardData: IdCardData = {
+    nickname,
+    roleLabel,
+    color: avatarBg,
+    photo: settings.profilePhoto || null,
+    progress,
+  }
 
   function goBack() {
     if (window.history.length > 1) router.back()
@@ -172,21 +181,18 @@ export function GameHud(): ReactNode {
 
   return (
     <div className="hud hud-full" aria-label="Панель управления">
+      {cardOpen && <IdCardDialog data={cardData} onClose={() => setCardOpen(false)} />}
       <div className="hud-col hud-left">
         {access.userId ? (
-          <div className="hud-profile" aria-label={`Профиль: ${nickname}`}>
-            <span
-              className="hud-avatar"
-              style={settings.profilePhoto ? undefined : { background: avatarBg }}
-              aria-hidden="true"
-            >
-              {settings.profilePhoto ? <img src={settings.profilePhoto} alt="" /> : avatarInitial}
-            </span>
-            <span className="hud-profile-meta">
-              <strong>{nickname}</strong>
-              <small>{roleLabel}</small>
-            </span>
-          </div>
+          <button
+            type="button"
+            className="hud-profile"
+            aria-label={`ID-карта: ${nickname}`}
+            aria-haspopup="dialog"
+            onClick={() => setCardOpen(true)}
+          >
+            <MiniCard data={cardData} />
+          </button>
         ) : (
           <div className="hud-guest">
             <Link href="/register" className="hud-btn hud-btn-soft" onPointerEnter={() => warm("/register")}>
