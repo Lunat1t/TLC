@@ -38,9 +38,11 @@
 @media (max-width: 600px) and (orientation: portrait) {
   .kit-home { --frame-room-y: 300px; align-items: start; padding: 88px 12px 212px; }
   .kit-frame { width: min(100%, calc((100dvh - var(--frame-room-y)) * 4 / 5)); aspect-ratio: 4 / 5; border-width: 12px; border-radius: 24px; }
-  .kit-arrows { right: 10px; gap: 10px; }
-  .kit-arrow { width: 46px; height: 46px; }
-  .kit-scene { width: calc(100% - 60px); }
+  /* Сцена на всю ширину под названием, стрелки справа внизу: в узкой рамке сбоку им места нет */
+  .kit-scene { position: absolute; top: 52px; left: 0; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+  .kit-arrows { top: auto; bottom: 30px; right: 12px; grid-auto-flow: column; gap: 10px; transform: none; }
+  .kit-arrow { width: 48px; height: 48px; }
+  .kit-dots { left: 16px; bottom: 50px; transform: none; }
 }
 /* Низкий экран (телефон лёжа) */
 @media (max-height: 480px), (max-width: 600px) and (orientation: landscape) {

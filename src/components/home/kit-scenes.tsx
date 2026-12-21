@@ -29,7 +29,6 @@ function LineFollow({ kit, still }: { kit: KitId; still: boolean }) {
     <>
       <rect x="20" y="30" width="280" height="180" rx="14" fill={MAT} stroke={LINE} strokeWidth="2" />
       <path id={`loop-${kit}`} d={loop} fill="none" stroke={INK} strokeWidth="9" />
-      <rect x="150" y="62" width="4" height="16" fill={MAT} />
       <g transform={still ? "translate(100 70)" : undefined}>
         {!still && (
           <animateMotion dur="7s" repeatCount="indefinite" rotate="auto">
