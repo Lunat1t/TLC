@@ -12,7 +12,7 @@ function useStill(): boolean {
   const [still, setStill] = useState(false)
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const update = () => setStill(false && (media.matches || document.documentElement.hasAttribute("data-lite")))
+    const update = () => setStill(media.matches || document.documentElement.hasAttribute("data-lite"))
     update()
     media.addEventListener("change", update)
     return () => media.removeEventListener("change", update)
