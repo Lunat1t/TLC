@@ -1,40 +1,35 @@
 "use client"
 
-import Link from "next/link"
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
-import { LayoutGrid, Play } from "lucide-react"
-import { kitInfo, kitLessonHref, type KitId } from "@/lib/kits"
-import { KIT_RECENT_KEY, kitsByMaker, parseRecent, pushRecent, shelfKits } from "@/lib/kit-shelf"
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react"
+import { ChevronDown, ChevronUp } from "lucide-react"
+import { KITS, kitInfo, type KitId } from "@/lib/kits"
+import { KitScene } from "./kit-scenes"
 import { saveKit, useKit } from "./use-kit"
 import "./kit-selector.css"
 
-const kitColor = (id: KitId) => ({ "--kit-c": `var(--bs-kit-${id})` }) as CSSProperties
-
-/** Заглушка вместо постера: цвет набора и название. Настоящие обложки появятся позже. */
-function KitCover({ kit, className }: { kit: KitId; className: string }) {
-  return (
-    <span className={className} style={kitColor(kit)} aria-hidden="true">
-      <span>{kitInfo(kit).label}</span>
-    </span>
-  )
+/** Анимации выключаются при «меньше движения» и в лёгком режиме (`data-lite`). */
+function useStill(): boolean {
+  const [still, setStill] = useState(false)
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const update = () => setStill(media.matches || document.documentElement.hasAttribute("data-lite"))
+    update()
+    media.addEventListener("change", update)
+    return () => media.removeEventListener("change", update)
+  }, [])
+  return still
 }
 
 /**
- * Центр главного экрана в духе домашнего экрана консоли: сверху ряд плиток наборов (последний запущенный первым),
- * под ним большой экран выбранного набора. Плитка «Все наборы» в конце ряда открывает сетку всех видов.
- * Фон страницы берёт оттенок выбранного набора.
+ * Центр главного экрана: толстая белая рамка, внутри — страница выбранного набора с живой мини-сценой.
+ * Справа стрелки листают наборы; ещё можно свайпом по рамке и стрелками клавиатуры. Фон страницы в цвет набора.
  */
 export function KitSelector() {
   const kit = useKit()
   const info = kitInfo(kit)
-  const [recent, setRecent] = useState<KitId[]>([])
-  const [view, setView] = useState<"kit" | "all">("kit")
-  const shelfRef = useRef<HTMLDivElement>(null)
-  const shelf = shelfKits(recent, kit)
-
-  useEffect(() => {
-    try { setRecent(parseRecent(localStorage.getItem(KIT_RECENT_KEY))) } catch { /* без памяти просто порядок реестра */ }
-  }, [])
+  const index = Math.max(0, KITS.findIndex((item) => item.id === kit))
+  const still = useStill()
+  const swipe = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
     const root = document.documentElement
@@ -44,100 +39,61 @@ export function KitSelector() {
     return () => { cancelAnimationFrame(frame); delete root.dataset.kit; delete root.dataset.kitReady }
   }, [kit])
 
-  useEffect(() => {
-    shelfRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" })
-  }, [kit])
-
-  function pick(id: KitId) {
-    saveKit(id)
-    setView("kit")
+  function step(delta: number) {
+    saveKit(KITS[(index + delta + KITS.length) % KITS.length].id as KitId)
   }
 
-  function launch() {
-    const next = pushRecent(recent, kit)
-    setRecent(next)
-    try { localStorage.setItem(KIT_RECENT_KEY, JSON.stringify(next)) } catch { /* порядок просто не запомнится */ }
-  }
-
-  // Стрелки двигают выбор по ряду, как на геймпаде.
-  function onShelfKey(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+  function onKey(event: KeyboardEvent<HTMLElement>) {
+    const delta = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]
+    if (!delta) return
     event.preventDefault()
-    const at = shelf.indexOf(kit)
-    const next = shelf[Math.min(shelf.length - 1, Math.max(0, at + (event.key === "ArrowRight" ? 1 : -1)))]
-    pick(next)
-    requestAnimationFrame(() => shelfRef.current?.querySelector<HTMLElement>(`[data-kit-id="${next}"]`)?.focus())
+    step(delta)
+  }
+
+  function onPointerUp(event: PointerEvent<HTMLElement>) {
+    const start = swipe.current
+    swipe.current = null
+    if (!start) return
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    const along = Math.abs(dx) > Math.abs(dy) ? dx : dy
+    if (Math.abs(along) > 40) step(along < 0 ? 1 : -1)
   }
 
   return (
-    <div className="kit-home" data-view={view}>
-      <div className="kit-shelf-wrap">
-        <div ref={shelfRef} className="kit-shelf" role="radiogroup" aria-label="Конструктор" onKeyDown={onShelfKey}>
-          {shelf.map((id) => {
-            const selected = view === "kit" && id === kit
-            return (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                tabIndex={id === kit ? 0 : -1}
-                data-kit-id={id}
-                className="kit-tile"
-                onClick={() => pick(id)}
-              >
-                <KitCover kit={id} className="kit-tile-cover" />
-                <span className="sr-only">{kitInfo(id).label}, {kitInfo(id).maker}</span>
-              </button>
-            )
-          })}
-        </div>
-        <button type="button" className="kit-tile kit-tile-all" aria-pressed={view === "all"} onClick={() => setView(view === "all" ? "kit" : "all")}>
-          <LayoutGrid aria-hidden="true" />
-          <span>Все наборы</span>
-        </button>
-      </div>
-
-      {view === "kit" ? (
-        <section className="kit-hero" aria-label={info.label}>
-          <KitCover kit={kit} className="kit-cover" />
-          <div className="kit-info">
-            <p className="kit-maker">{info.maker}</p>
-            <h1 className="kit-name">{info.label}</h1>
-            {info.ready ? (
-              <>
-                <p className="kit-progress">Здесь будет прогресс по набору: уроки и ранг.</p>
-                <Link href={kitLessonHref(kit)} className="kit-start" onClick={launch}>
-                  <Play aria-hidden="true" />
-                  Начать
-                </Link>
-              </>
-            ) : (
-              <>
-                <span className="kit-soon">скоро</span>
-                <p className="kit-progress">Уроки для этого набора готовятся.</p>
-              </>
-            )}
+    <div className="kit-home">
+      <section
+        className="kit-frame"
+        aria-label="Конструктор"
+        aria-roledescription="карусель"
+        tabIndex={0}
+        onKeyDown={onKey}
+        onPointerDown={(event) => { swipe.current = { x: event.clientX, y: event.clientY } }}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => { swipe.current = null }}
+      >
+        <div key={kit} className="kit-page" aria-live="polite">
+          <KitScene kit={kit} still={still} />
+          <div className="kit-title">
+            <h1>{info.label}</h1>
+            <span>{info.maker}</span>
+            {!info.ready && <em className="kit-soon">скоро</em>}
           </div>
-        </section>
-      ) : (
-        <section className="kit-library" aria-label="Все наборы">
-          {kitsByMaker().map((group) => (
-            <div key={group.maker} className="kit-library-group">
-              <h2>{group.maker}</h2>
-              <div className="kit-library-grid">
-                {group.kits.map((item) => (
-                  <button key={item.id} type="button" className="kit-library-item" onClick={() => pick(item.id)}>
-                    <KitCover kit={item.id} className="kit-library-cover" />
-                    <span className="sr-only">{item.label}</span>
-                    {!item.ready && <span className="kit-soon">скоро</span>}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
+        </div>
+
+        <div className="kit-arrows">
+          <button type="button" className="kit-arrow" aria-label="Предыдущий набор" onClick={() => step(-1)}>
+            <ChevronUp aria-hidden="true" />
+          </button>
+          <button type="button" className="kit-arrow" aria-label="Следующий набор" onClick={() => step(1)}>
+            <ChevronDown aria-hidden="true" />
+          </button>
+        </div>
+
+        <ol className="kit-dots" aria-hidden="true">
+          {KITS.map((item) => <li key={item.id} data-on={item.id === kit ? "" : undefined} />)}
+        </ol>
+      </section>
     </div>
   )
 }
