@@ -1,37 +1,102 @@
-/* Ряд наборов в центре главного экрана: все пять карточек на виду, без прокрутки.
-   Цвета наборов — переменные --bs-kit-* из theme.css; фон страницы — мягкий оттенок цвета выбранного. */
-.kit-row {
-  --kit-w: min(380px, calc((100dvh - 230px) * 0.75));
-  position: fixed; inset: 0; display: grid; place-items: center; padding: 88px 0 104px;
+/* Главный экран в духе консоли: ряд плиток наборов сверху, большой экран выбранного набора под ним.
+   Цвета наборов — переменные --bs-kit-* из theme.css (в разметке приходят как --kit-c). Отступы обходят кнопки HUD. */
+.kit-home {
+  position: fixed; inset: 0; display: flex; flex-direction: column; gap: 20px;
+  width: min(100%, 1040px); margin-inline: auto; padding: 104px 140px 112px; overflow-y: auto;
+  font-family: var(--font-nunito), Nunito, ui-sans-serif, system-ui, sans-serif; color: var(--bs-text);
 }
-.kit-carousel { width: 100%; }
-/* Постеры стоят в карусели Skiper UI 47: слайд по ширине постера (3:4), соседи отодвинуты вглубь */
-.kit-carousel .Carousal_001 { padding-bottom: 14px !important; padding-top: 14px; overflow: visible; }
-.kit-carousel .kit-slide { width: var(--kit-w) !important; height: auto !important; }
-.kit-card {
-  display: block; width: 100%; padding: 0; overflow: hidden; aspect-ratio: 3 / 4;
-  background: var(--bs-card); color: var(--bs-text); font: inherit; cursor: pointer;
-  border: 2px solid var(--bs-glow); border-radius: 16px; box-shadow: 0 4px 0 var(--bs-lip);
-  transition: box-shadow .18s ease, border-color .18s ease;
+
+/* Ряд плиток: листается пальцем, колесом и стрелками; «Все наборы» всегда в конце */
+.kit-shelf-wrap { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.kit-shelf { display: flex; gap: 14px; min-width: 0; padding: 8px 6px 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.kit-shelf::-webkit-scrollbar { display: none; }
+.kit-tile {
+  position: relative; flex: none; width: 88px; height: 88px; padding: 0; overflow: hidden; scroll-snap-align: start;
+  border: 2px solid var(--bs-glow); border-radius: 14px; background: var(--bs-card); color: var(--bs-text);
+  font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--bs-lip); transition: box-shadow .15s ease, transform .15s ease;
 }
-.kit-card:active { box-shadow: 0 1px 0 var(--bs-lip); }
-.kit-card[aria-checked="true"] { border-color: var(--bs-deep); box-shadow: 0 0 0 4px var(--bs-deep), 0 10px 0 var(--bs-lip); }
-.kit-card:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 6px; }
-.kit-poster { display: block; width: 100%; height: 100%; font-family: var(--font-nunito), Nunito, ui-sans-serif, system-ui, sans-serif; }
-.kit-poster-art .program-picker-svg { filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--bs-glow) 22%, transparent)); }
-.kit-card:not([aria-checked="true"]) .kit-poster { filter: saturate(.75); }
+.kit-tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--bs-lip); }
+.kit-tile[aria-checked="true"] { box-shadow: 0 0 0 4px var(--bs-deep), 0 6px 0 var(--bs-lip); }
+.kit-tile:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 4px; }
+.kit-tile-cover { display: grid; place-items: center; width: 100%; height: 100%; padding: 6px; background: var(--kit-c); font-size: 14px; font-weight: 700; line-height: 1.1; text-align: center; }
+.kit-tile-all { display: grid; place-content: center; justify-items: center; gap: 4px; padding: 6px; font-size: 12px; font-weight: 700; line-height: 1.1; }
+.kit-tile-all svg { width: 26px; height: 26px; }
+.kit-tile-all[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--bs-deep), 0 6px 0 var(--bs-lip); }
+
+/* Большой экран выбранного набора: обложка-заглушка и сведения рядом */
+.kit-hero { display: flex; align-items: center; justify-content: center; gap: 36px; flex: 1; min-height: 0; }
+.kit-cover {
+  display: grid; place-items: center; flex: none; height: clamp(150px, calc(100dvh - 380px), 420px); aspect-ratio: 3 / 4; padding: 12px;
+  border: 2px solid var(--bs-glow); border-radius: 16px; background: var(--kit-c); box-shadow: 0 6px 0 var(--bs-lip);
+  font-size: clamp(22px, 3.4vw, 38px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; text-align: center;
+}
+.kit-info { display: grid; justify-items: start; gap: 10px; min-width: 0; max-width: 340px; }
+.kit-maker { margin: 0; color: var(--bs-muted); font-size: 16px; font-weight: 700; }
+.kit-name { margin: 0; font-size: clamp(30px, 4.4vw, 52px); font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+.kit-progress { margin: 0; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--bs-card) 70%, transparent); color: var(--bs-muted); font-size: 14px; font-weight: 600; }
+.kit-start {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 56px; margin-top: 6px; padding: 0 28px 0 20px;
+  border: 2px solid var(--bs-glow); border-radius: 12px; background: var(--bs-action); color: var(--bs-on-action);
+  box-shadow: 0 4px 0 var(--bs-lip); font-size: 22px; font-weight: 700; text-decoration: none;
+}
+.kit-start svg { width: 24px; height: 24px; fill: currentColor; }
+.kit-start:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--bs-lip); }
+.kit-start:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 4px; }
+.kit-soon { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--bs-card); color: var(--bs-muted); font-size: 13px; font-weight: 700; box-shadow: inset 0 0 0 2px var(--bs-line); }
+
+/* «Все наборы»: сетка по производителям */
+.kit-library { display: grid; gap: 22px; align-content: start; }
+.kit-library-group h2 { margin: 0 0 10px; color: var(--bs-muted); font-size: 16px; font-weight: 700; }
+.kit-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 14px; }
+.kit-library-item {
+  display: grid; justify-items: start; gap: 6px; padding: 8px; border: 2px solid var(--bs-glow); border-radius: 14px;
+  background: var(--bs-card); color: var(--bs-text); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 3px 0 var(--bs-lip);
+}
+.kit-library-item:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--bs-lip); }
+.kit-library-item:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 4px; }
+.kit-library-cover { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; padding: 6px; border-radius: 10px; background: var(--kit-c); font-size: 18px; font-weight: 700; text-align: center; }
+.kit-library-name { font-size: 15px; font-weight: 700; }
+
+/* Телефон стоя: кнопки HUD по углам и внизу, поэтому содержимое сверху на всю ширину и друг под другом */
+@media (max-width: 600px) and (orientation: portrait) {
+  .kit-home { gap: 14px; padding: 84px 16px 240px; }
+  .kit-shelf-wrap, .kit-shelf { gap: 10px; }
+  .kit-tile { width: 68px; height: 68px; border-radius: 12px; }
+  .kit-tile-cover { font-size: 12px; }
+  .kit-tile-all { font-size: 11px; }
+  .kit-tile-all svg { width: 22px; height: 22px; }
+  .kit-hero { flex: none; flex-direction: column; align-items: stretch; gap: 16px; }
+  .kit-cover { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .kit-info { max-width: none; }
+  .kit-start { min-height: 52px; font-size: 20px; }
+  .kit-library-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+}
+/* Низкий экран (телефон лёжа): узкие поля под боковые кнопки HUD, всё компактнее */
+@media (max-height: 480px), (max-width: 600px) and (orientation: landscape) {
+  .kit-home { gap: 10px; padding: 72px 104px 76px; }
+  .kit-shelf { padding-block: 6px 10px; }
+  .kit-tile { width: 60px; height: 60px; border-radius: 12px; }
+  .kit-tile-cover { font-size: 11px; }
+  .kit-tile-all { font-size: 10px; }
+  .kit-tile-all svg { width: 20px; height: 20px; }
+  .kit-hero { gap: 20px; }
+  .kit-cover { height: clamp(120px, calc(100dvh - 200px), 200px); }
+  .kit-name { font-size: 28px; }
+  .kit-progress { padding: 6px 10px; font-size: 12px; }
+  .kit-start { min-height: 48px; font-size: 18px; }
+}
 
 /* Фон страницы берёт оттенок выбранного набора */
-html[data-kit][data-kit]:has(.kit-row), html[data-kit][data-kit]:has(.kit-row) body, html[data-kit][data-kit]:has(.kit-row) .tlc-os.is-app { background: var(--bs-kit-bg); }
-html[data-kit-ready][data-kit-ready]:has(.kit-row), html[data-kit-ready][data-kit-ready]:has(.kit-row) body, html[data-kit-ready][data-kit-ready]:has(.kit-row) .tlc-os.is-app { transition: background-color .3s ease; }
+html[data-kit][data-kit]:has(.kit-home), html[data-kit][data-kit]:has(.kit-home) body, html[data-kit][data-kit]:has(.kit-home) .tlc-os.is-app { background: var(--bs-kit-bg); }
+html[data-kit-ready][data-kit-ready]:has(.kit-home), html[data-kit-ready][data-kit-ready]:has(.kit-home) body, html[data-kit-ready][data-kit-ready]:has(.kit-home) .tlc-os.is-app { transition: background-color .3s ease; }
 :root[data-kit="spike"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-spike) 32%, var(--bs-bg)); }
 :root[data-kit="ev3"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-ev3) 32%, var(--bs-bg)); }
 :root[data-kit="wedo"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-wedo) 32%, var(--bs-bg)); }
 :root[data-kit="arduino"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-arduino) 32%, var(--bs-bg)); }
 :root[data-kit="vex"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-vex) 32%, var(--bs-bg)); }
 
-@media (prefers-reduced-motion: reduce) { .kit-card, html[data-kit], html[data-kit] body { transition: none !important; } }
-html[data-lite] .kit-card, html[data-lite][data-kit], html[data-lite][data-kit] body { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .kit-tile, .kit-start, .kit-library-item, html[data-kit], html[data-kit] body { transition: none !important; } }
+html[data-lite] :is(.kit-tile, .kit-start, .kit-library-item), html[data-lite][data-kit], html[data-lite][data-kit] body { transition: none !important; }
 
 /* Заглушка набора без уроков */
 .kit-stub { min-height: 100dvh; display: grid; place-content: center; gap: 8px; text-align: center; padding: 24px; background: var(--bs-kit-bg); color: var(--bs-text); }
