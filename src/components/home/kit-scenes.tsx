@@ -52,7 +52,7 @@ function PushToZone({ kit, still, ball }: { kit: KitId; still: boolean; ball: bo
       <rect x="20" y="30" width="280" height="180" rx="14" fill={MAT} stroke={LINE} strokeWidth="2" />
       {ball ? (
         <g fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round">
-          <path d="M290 84 H262 V156 H290" />
+          <path d="M244 84 H286 V156 H244" />
         </g>
       ) : (
         <rect x="236" y="86" width="52" height="68" rx="6" fill="var(--bs-reward)" stroke={INK} strokeWidth="2.5" strokeDasharray="7 5" />
