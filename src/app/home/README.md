@@ -2,11 +2,12 @@
 
 ## Overview
 
-Страница `/home` — главный экран для ученика, преподавателя и гостя. Пока пустая: видны только кнопки HUD по краям.
+Страница `/home` — главный экран для ученика, преподавателя и гостя. В центре ряд наборов конструкторов (SPIKE Prime, EV3, WeDo 2.0, Arduino, VEX), по краям кнопки HUD.
 
 ## Interface
 
-- `HomeScreenPage` без содержимого. [page.tsx](./page.tsx)
+- `HomeScreenPage` с `KitSelector`: выбранный набор подсвечен, фон страницы берёт его цвет (`--bs-kit-*` в theme.css). [page.tsx](./page.tsx), [kit-selector.tsx](../../components/home/kit-selector.tsx)
+- Выбор хранится в cookie `bs-kit` (читает и сервер); реестр наборов — [kits.ts](../../lib/kits.ts). «Начать урок» у SPIKE и EV3 ведёт на `/play`, у остальных на заглушку `/kit/<id>`. Страница `/instructions` показывает только выбранный набор (переключателя SPIKE/EV3 на ней больше нет); у наборов без уроков — заглушка.
 - Адрес даёт `homePath` в [auth-destination.ts](../../lib/auth-destination.ts) и `getTopbarBrandTarget` в [navigation-shell.ts](../../lib/navigation-shell.ts); на нём HUD показывает полный набор кнопок.
 
 ## Invariants

@@ -1,0 +1,144 @@
+/* Ряд наборов в центре главного экрана. Цвета наборов — переменные --bs-kit-* из theme.css. */
+
+/* ===== База ===== */
+.kit-row {
+  --kit-w: 240px;
+  position: fixed; inset: 0; display: flex; align-items: center; gap: clamp(16px, 2.6vw, 32px);
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 0 max(24px, calc(50% - var(--kit-w) / 2));
+}
+.kit-row::-webkit-scrollbar { display: none; }
+.kit-card {
+  position: relative; flex: none; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  width: var(--kit-w); padding: 0; border: 0; background: none; color: var(--bs-text); font: inherit; cursor: pointer;
+  transition: transform .18s ease, opacity .18s ease, filter .18s ease;
+}
+.kit-card:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 6px; }
+.kit-card-art {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: 10%; box-sizing: border-box;
+  background: var(--kit-accent); border: 3px solid var(--bs-glow); border-radius: 12px; transition: filter .18s ease, box-shadow .18s ease;
+}
+.kit-art { width: 100%; height: 100%; display: block; overflow: visible; }
+.kit-card-name { font-size: 20px; font-weight: 700; }
+.kit-card-maker { font-size: 13px; color: var(--bs-muted); margin-top: -6px; }
+.kit-card-maker, .kit-card:not([aria-checked="true"]) .kit-card-name { display: none; }
+.kit-card[aria-checked="true"] .kit-card-name { display: block; }
+.kit-preview { display: none; }
+
+/* ===== Фон страницы берёт цвет выбранного набора ===== */
+html[data-kit][data-kit]:has(.kit-row), html[data-kit][data-kit]:has(.kit-row) body, html[data-kit][data-kit]:has(.kit-row) .tlc-os.is-app { background: var(--bs-kit-bg); }
+html[data-kit-ready][data-kit-ready]:has(.kit-row), html[data-kit-ready][data-kit-ready]:has(.kit-row) body, html[data-kit-ready][data-kit-ready]:has(.kit-row) .tlc-os.is-app { transition: background-color .3s ease; }
+:root[data-kit="spike"] { --bs-kit-bg: var(--bs-kit-spike); }
+:root[data-kit="ev3"] { --bs-kit-bg: var(--bs-kit-ev3); }
+:root[data-kit="wedo"] { --bs-kit-bg: var(--bs-kit-wedo); }
+:root[data-kit="arduino"] { --bs-kit-bg: var(--bs-kit-arduino); }
+:root[data-kit="vex"] { --bs-kit-bg: var(--bs-kit-vex); }
+
+/* ===== Временный переключатель стилей ===== */
+.kit-style-switch { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 420px); }
+.kit-style-switch a { padding: 8px 12px; border: 2px solid var(--bs-glow); border-radius: 8px; background: var(--bs-card); color: var(--bs-text); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.kit-style-switch a[aria-current="true"] { background: var(--bs-deep); color: var(--bs-on-dark); }
+
+/* ===== «Выход за рамку»: модель крупнее квадрата и вылезает над ним. Семейство pop*: рисунки, картинки, 3D ===== */
+.kit-row[data-variant^="card"] { --kit-w: clamp(190px, 24vw, 270px); gap: clamp(26px, 3.4vw, 48px); }
+.kit-row[data-variant^="card"] .kit-card-art { position: relative; padding: 0; border-radius: 14px; box-shadow: 0 6px 0 var(--bs-lip); overflow: visible; filter: saturate(.7); }
+.kit-row[data-variant^="card"] .kit-art { position: absolute; left: -9%; top: -24%; width: 118%; height: 118%; margin: 0; filter: drop-shadow(0 10px 0 color-mix(in srgb, var(--bs-glow) 20%, transparent)); transition: transform .2s ease; }
+.kit-row[data-variant^="card"] .kit-image { display: block; }
+.kit-row[data-variant^="card"] .kit-image .program-picker-svg { width: 100%; height: 100%; filter: none; }
+.kit-row[data-variant^="card"] .kit-card:not([aria-checked="true"]) .kit-art { transform: scale(.88) translateY(8%); }
+.kit-row[data-variant^="card"] .kit-card:not([aria-checked="true"]) { opacity: .85; }
+.kit-row[data-variant^="card"] .kit-card[aria-checked="true"] { transform: translateY(-6px) scale(1.1); }
+.kit-row[data-variant^="card"] .kit-card[aria-checked="true"] .kit-card-art { filter: none; outline: 6px solid var(--bs-card); box-shadow: 0 0 0 9px var(--bs-glow), 0 12px 0 9px color-mix(in srgb, var(--bs-glow) 18%, transparent); }
+.kit-row[data-variant^="card"] .kit-card[aria-checked="true"] .kit-card-name { margin-top: 20px; }
+
+/* ----- Варианты карточки ----- */
+.kit-card-tags { display: none; }
+.kit-card-art::before { content: none; }
+
+/* С подписью: белая карточка, внутри цветной квадрат с моделью, название и производитель всегда видны */
+.kit-row[data-variant="cardname"] .kit-card { padding: 12px 12px 16px; background: var(--bs-card); border: 3px solid var(--bs-glow); border-radius: 20px; box-shadow: 0 6px 0 var(--bs-lip); margin-top: 60px; }
+.kit-row[data-variant="cardname"] .kit-card-art { box-shadow: none; border-width: 0; border-radius: 12px; outline: 0 !important; }
+.kit-row[data-variant="cardname"] .kit-card-name, .kit-row[data-variant="cardname"] .kit-card-maker { display: block; }
+.kit-row[data-variant="cardname"] .kit-card-maker { margin-top: -8px; }
+.kit-row[data-variant="cardname"] .kit-card[aria-checked="true"] { border-color: var(--bs-deep); box-shadow: 0 0 0 4px var(--bs-deep), 0 10px 0 var(--bs-lip); }
+.kit-row[data-variant="cardname"] .kit-card[aria-checked="true"] .kit-card-art { box-shadow: none; }
+.kit-row[data-variant="cardname"] .kit-card[aria-checked="true"] .kit-card-name { margin-top: 0; }
+
+/* Наклон: карточки лежат вразнобой, выбранная выравнивается */
+.kit-row[data-variant="cardtilt"] .kit-card:nth-child(odd) { rotate: -3.5deg; }
+.kit-row[data-variant="cardtilt"] .kit-card:nth-child(even) { rotate: 3deg; margin-top: 18px; }
+.kit-row[data-variant="cardtilt"] .kit-card[aria-checked="true"] { rotate: 0deg; margin-top: 0; }
+
+/* Высокая: портретная карточка, название на чёрной плашке внизу */
+.kit-row[data-variant="cardtall"] { --kit-w: clamp(170px, 20vw, 230px); }
+.kit-row[data-variant="cardtall"] .kit-card-art { aspect-ratio: 3 / 4; }
+.kit-row[data-variant="cardtall"] .kit-card-art { padding-bottom: 0; }
+.kit-row[data-variant="cardtall"] .kit-art { left: 8%; top: 5%; width: 84%; height: 74%; }
+.kit-row[data-variant="cardtall"] .kit-card-name, .kit-row[data-variant="cardtall"] .kit-card-maker { position: absolute; left: 0; right: 0; display: block; text-align: center; color: var(--bs-card); }
+.kit-row[data-variant="cardtall"] .kit-card-name { bottom: 0; padding: 12px 8px 22px; background: var(--bs-glow); border-radius: 0 0 11px 11px; margin: 0 !important; font-size: 19px; }
+.kit-row[data-variant="cardtall"] .kit-card-maker { bottom: 6px; margin: 0; font-size: 12px; z-index: 1; color: color-mix(in srgb, var(--bs-card) 75%, transparent); }
+.kit-row[data-variant="cardtall"] .kit-card:not([aria-checked="true"]) .kit-card-name { opacity: .7; }
+
+/* Буква: огромная заглавная буква набора в углу плитки, за картинкой */
+.kit-row[data-variant="cardghost"] .kit-card-art { overflow: hidden; }
+.kit-row[data-variant="cardghost"] .kit-card-art::before { content: attr(data-initial); position: absolute; right: -4%; bottom: -14%; font-size: clamp(190px, 25vw, 300px); font-weight: 700; line-height: 1; color: color-mix(in srgb, var(--bs-card) 55%, transparent); pointer-events: none; }
+.kit-row[data-variant="cardghost"] .kit-art { top: 4%; height: 92%; left: 12%; width: 76%; }
+
+/* С метками: у выбранной под названием две короткие метки */
+.kit-row[data-variant="cardinfo"] .kit-card[aria-checked="true"] .kit-card-maker { display: block; }
+.kit-row[data-variant="cardinfo"] .kit-card[aria-checked="true"] .kit-card-tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+.kit-row[data-variant="cardinfo"] .kit-card-tags span { padding: 4px 10px; border: 2px solid var(--bs-glow); border-radius: 999px; background: var(--bs-card); font-size: 12px; font-weight: 700; }
+
+/* Белая: плоская белая карточка, цвет набора только полоской сверху, картинка внутри без выхода за рамку */
+.kit-row[data-variant="cardwhite"] .kit-card { padding: 0 0 14px; background: var(--bs-card); border: 3px solid var(--bs-glow); border-radius: 20px; box-shadow: 0 6px 0 var(--bs-lip); overflow: hidden; }
+.kit-row[data-variant="cardwhite"] .kit-card-art { border-width: 0 0 3px; border-radius: 0; box-shadow: none; filter: none; outline: 0 !important; aspect-ratio: 1 / 1.05; padding: 8%; }
+.kit-row[data-variant="cardwhite"] .kit-art { position: static; width: 100%; height: 100%; filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--bs-glow) 18%, transparent)); transform: none !important; margin: 0; }
+.kit-row[data-variant="cardwhite"] .kit-card-name { display: block; }
+.kit-row[data-variant="cardwhite"] .kit-card-maker { display: block; margin-top: -8px; }
+.kit-row[data-variant="cardwhite"] .kit-card[aria-checked="true"] { border-color: var(--bs-deep); box-shadow: 0 0 0 4px var(--bs-deep), 0 10px 0 var(--bs-lip); }
+
+/* Стикер: без плитки, картинка с толстой белой обводкой прямо на фоне */
+.kit-row[data-variant="cardsticker"] .kit-card-art { background: none; border: 0; box-shadow: none; filter: none; outline: 0 !important; overflow: visible; }
+.kit-row[data-variant="cardsticker"] .kit-art { left: 6%; top: -4%; width: 88%; height: 108%; filter: drop-shadow(5px 0 0 var(--bs-card)) drop-shadow(-5px 0 0 var(--bs-card)) drop-shadow(0 5px 0 var(--bs-card)) drop-shadow(0 -5px 0 var(--bs-card)) drop-shadow(0 12px 0 color-mix(in srgb, var(--bs-glow) 22%, transparent)); }
+.kit-row[data-variant="cardsticker"] .kit-card[aria-checked="true"] .kit-art { filter: drop-shadow(6px 0 0 var(--bs-card)) drop-shadow(-6px 0 0 var(--bs-card)) drop-shadow(0 6px 0 var(--bs-card)) drop-shadow(0 -6px 0 var(--bs-card)) drop-shadow(0 14px 0 color-mix(in srgb, var(--bs-glow) 25%, transparent)); }
+.kit-row[data-variant="cardsticker"] .kit-card:not([aria-checked="true"]) .kit-art { opacity: .8; }
+
+/* Прозрачная: без заливки, только контур; модель стоит прямо на фоне */
+.kit-row[data-variant="cardclear"] .kit-card-art { background: color-mix(in srgb, var(--bs-card) 28%, transparent); box-shadow: none; filter: none; border-style: solid; }
+.kit-row[data-variant="cardclear"] .kit-card:not([aria-checked="true"]) .kit-card-art { border-style: dashed; background: transparent; }
+.kit-row[data-variant="cardclear"] .kit-card[aria-checked="true"] .kit-card-art { background: color-mix(in srgb, var(--bs-card) 45%, transparent); outline-offset: 0; }
+
+/* ===== 6–8. Список: названия столбиком слева ===== */
+.kit-row[data-variant^="list"] { flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; overflow-x: hidden; overflow-y: auto; scroll-snap-type: none; padding: 90px 0 90px max(130px, 11vw); }
+.kit-row[data-variant^="list"] .kit-card { flex-direction: row; align-items: baseline; gap: 14px; width: auto; padding: 6px 22px 6px 0; opacity: .5; }
+.kit-row[data-variant^="list"] .kit-card-art { display: none; }
+.kit-row[data-variant^="list"] .kit-card-name { display: block; font-size: clamp(34px, 6vw, 64px); line-height: 1.05; letter-spacing: -.02em; }
+.kit-row[data-variant^="list"] .kit-card-maker { display: block; margin: 0; }
+.kit-row[data-variant^="list"] .kit-card[aria-checked="true"] { opacity: 1; }
+.kit-row[data-variant^="list"] .kit-card[aria-checked="true"]::before { content: ""; align-self: center; border-left: 22px solid var(--bs-text); border-top: 14px solid transparent; border-bottom: 14px solid transparent; margin-right: 4px; }
+.kit-row[data-variant^="list"] .kit-card[aria-checked="true"] .kit-card-name { text-decoration: underline; text-decoration-thickness: 6px; text-underline-offset: 8px; }
+
+/* Превью справа от списка: 7 — квадратная карточка, 8 — модель без рамки */
+.kit-preview[data-variant^="list"] { position: fixed; z-index: 1; display: grid; place-items: center; right: max(150px, 14vw); top: 50%; transform: translateY(-50%); width: min(380px, 52vh, 34vw); aspect-ratio: 1; pointer-events: none; }
+.kit-preview[data-variant="list"] { display: none; }
+.kit-preview[data-variant="listcard"] { background: var(--bs-card); border: 3px solid var(--bs-glow); border-radius: 20px; box-shadow: 0 10px 0 var(--bs-lip); padding: 8%; box-sizing: border-box; }
+.kit-preview[data-variant="listfloat"] { width: min(460px, 62vh, 40vw); }
+.kit-preview[data-variant="listfloat"]::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: color-mix(in srgb, var(--bs-card) 45%, transparent); }
+.kit-preview[data-variant="listfloat"] .kit-art { position: relative; filter: drop-shadow(0 14px 0 color-mix(in srgb, var(--bs-glow) 18%, transparent)); }
+.kit-preview .kit-art { width: 100%; height: 100%; }
+.kit-preview-name { display: none; }
+.kit-preview[data-variant="listcard"] .kit-preview-name { display: block; position: absolute; bottom: -46px; left: 0; right: 0; text-align: center; font-size: 20px; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { .kit-card, .kit-card-art, .kit-art, html[data-kit] , html[data-kit] body { transition: none !important; } }
+html[data-lite] .kit-card, html[data-lite] .kit-card-art, html[data-lite] .kit-art, html[data-lite][data-kit], html[data-lite][data-kit] body { transition: none !important; }
+
+/* ===== Заглушка набора без уроков ===== */
+.kit-stub { min-height: 100dvh; display: grid; place-content: center; gap: 8px; text-align: center; padding: 24px; background: var(--bs-kit-bg); color: var(--bs-text); }
+.kit-stub h1 { margin: 0; font-size: clamp(24px, 4vw, 36px); font-weight: 700; }
+.kit-stub p { margin: 0; color: var(--bs-muted); }
+.kit-stub[data-kit="spike"] { --bs-kit-bg: var(--bs-kit-spike); }
+.kit-stub[data-kit="ev3"] { --bs-kit-bg: var(--bs-kit-ev3); }
+.kit-stub[data-kit="wedo"] { --bs-kit-bg: var(--bs-kit-wedo); }
+.kit-stub[data-kit="arduino"] { --bs-kit-bg: var(--bs-kit-arduino); }
+.kit-stub[data-kit="vex"] { --bs-kit-bg: var(--bs-kit-vex); }
+.kit-row[data-variant="cardsticker"] .kit-card[aria-checked="true"] .kit-card-art { box-shadow: none; outline: 0; }

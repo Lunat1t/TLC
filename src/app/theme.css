@@ -41,6 +41,12 @@
   --bs-berry: #ef4444;
   --bs-tint: #f0f0f0;        /* фон полей и неактивных кнопок */
   --bs-cover-muted: #4b4b4b;
+  /* фоны наборов на главном экране: у каждого конструктора свой цвет */
+  --bs-kit-spike: #ffe27a;
+  --bs-kit-ev3: #ffb38a;
+  --bs-kit-wedo: #b9e68f;
+  --bs-kit-arduino: #8fdde0;
+  --bs-kit-vex: #f5a3a3;
   --bs-dot: rgba(0, 0, 0, .08); /* сетка рабочей области редактора */
   --bs-glow: #000000;        /* рамка панелей */
   --bs-glow-soft: transparent;

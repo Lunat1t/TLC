@@ -25,11 +25,13 @@ export function InstructionsHudBar({ chips, kit, topics, topic, resetHref, q }: 
   if (!slot) return null
   return createPortal(
     <div className="instruction-toolbar instruction-hud-bar">
-      <nav className="instruction-chips" aria-label="Набор LEGO">
-        {chips.map((chip) => (
-          <Link key={chip.id || "all"} href={chip.href} className="instruction-chip" aria-current={kit === chip.id ? "page" : undefined}>{chip.label}</Link>
-        ))}
-      </nav>
+      {chips.length > 0 && (
+        <nav className="instruction-chips" aria-label="Набор">
+          {chips.map((chip) => (
+            <Link key={chip.id || "all"} href={chip.href} className="instruction-chip" aria-current={kit === chip.id ? "page" : undefined}>{chip.label}</Link>
+          ))}
+        </nav>
+      )}
       <TopicFilter topics={topics} active={topic} resetHref={resetHref} />
       <form action="/instructions" className="instruction-search" role="search">
         {kit && <input type="hidden" name="kit" value={kit} />}

@@ -26,6 +26,8 @@ import { useAccess } from "@/components/auth/access-provider"
 import { useRouteWarmup } from "@/components/auth/app-startup"
 import { useWorkspaceSettings } from "@/components/lab/workspace-settings"
 import { ModeSwitch } from "@/components/play/mode-switch"
+import { useKit } from "@/components/home/use-kit"
+import { kitInfo, kitLessonHref, type KitId } from "@/lib/kits"
 import { RankIcon } from "@/components/roadmap/rank-icon"
 import {
   getExtraNavPages,
@@ -67,9 +69,9 @@ const SHORT_LABELS: Record<string, string> = {
 }
 
 /** Куда ведёт главная кнопка: ученик начинает игру и получает колоду, учитель смотрит учеников онлайн. */
-function lessonTarget(role: string | null): { href: string; label: string; modes: boolean } | null {
+function lessonTarget(role: string | null, kit: KitId): { href: string; label: string; modes: boolean } | null {
   if (role === "teacher") return { href: "/teacher/students", label: "Ученики онлайн", modes: false }
-  if (role === "student") return { href: "/play", label: "Начать урок", modes: true }
+  if (role === "student") return { href: kitLessonHref(kit), label: "Начать урок", modes: kitInfo(kit).ready }
   return null
 }
 
@@ -80,6 +82,7 @@ export function GameHud(): ReactNode {
   const warm = useRouteWarmup()
   const { settings } = useWorkspaceSettings()
   const progress = useAccountProgress()
+  const kit = useKit()
   const classSummary = useClassSummary(access.role === "teacher" && Boolean(access.userId))
   const home = getTopbarBrandTarget({ userId: access.userId, role: access.role }).href
   const onHome = path === home
@@ -113,7 +116,7 @@ export function GameHud(): ReactNode {
     }
   }, [menuOpen])
   useEffect(() => setMenuOpen(false), [path])
-  const lesson = access.userId ? lessonTarget(access.role) : null
+  const lesson = access.userId ? lessonTarget(access.role, kit) : null
 
   const nickname = access.profile?.nickname || "Аккаунт"
   const roleLabel = getRoleLabel(access.role, access.isAdmin)
