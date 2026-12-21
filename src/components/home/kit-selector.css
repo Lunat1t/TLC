@@ -13,7 +13,7 @@
 .kit-frame:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 6px; }
 .kit-page { position: absolute; inset: 0; border-radius: 14px; background: var(--bs-kit-bg); animation: kit-page-in .25s ease-out; }
 @keyframes kit-page-in { from { opacity: 0; } to { opacity: 1; } }
-.kit-scene { display: block; width: 100%; height: 100%; }
+.kit-scene { display: block; width: calc(100% - 72px); height: 100%; }
 .kit-title { position: absolute; top: 14px; left: 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; max-width: calc(100% - 100px); }
 .kit-title h1 { margin: 0; font-size: clamp(22px, 3vw, 34px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
 .kit-title > span { color: var(--bs-muted); font-size: 15px; font-weight: 700; }
@@ -40,6 +40,7 @@
   .kit-frame { width: min(100%, calc((100dvh - var(--frame-room-y)) * 4 / 5)); aspect-ratio: 4 / 5; border-width: 12px; border-radius: 24px; }
   .kit-arrows { right: 10px; gap: 10px; }
   .kit-arrow { width: 46px; height: 46px; }
+  .kit-scene { width: calc(100% - 60px); }
 }
 /* Низкий экран (телефон лёжа) */
 @media (max-height: 480px), (max-width: 600px) and (orientation: landscape) {
