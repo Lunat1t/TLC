@@ -3,11 +3,11 @@
  * куда ведёт «Начать урок». `ready` — есть настоящие уроки; у остальных пока заглушки.
  */
 export const KITS = [
-  { id: "spike", label: "SPIKE Prime", maker: "LEGO", ready: true, tags: ["6 портов", "Блоки и Python"] },
-  { id: "ev3", label: "EV3", maker: "LEGO", ready: true, tags: ["4+4 порта", "Блоки и Python"] },
-  { id: "wedo", label: "WeDo 2.0", maker: "LEGO", ready: false, tags: ["2 порта", "Блоки"] },
-  { id: "arduino", label: "Arduino", maker: "Arduino", ready: false, tags: ["Платы", "C++"] },
-  { id: "vex", label: "VEX", maker: "VEX Robotics", ready: false, tags: ["V5", "21 порт"] },
+  { id: "spike", label: "SPIKE Prime", maker: "LEGO", ready: true },
+  { id: "ev3", label: "EV3", maker: "LEGO", ready: true },
+  { id: "wedo", label: "WeDo 2.0", maker: "LEGO", ready: false },
+  { id: "arduino", label: "Arduino", maker: "Arduino", ready: false },
+  { id: "vex", label: "VEX", maker: "VEX Robotics", ready: false },
 ] as const
 
 export type KitId = (typeof KITS)[number]["id"]
@@ -37,16 +37,3 @@ export function kitLessonHref(id: KitId): string {
   return kitInfo(id).ready ? "/play" : `/kit/${id}`
 }
 
-/** Временные варианты стиля слайдера на главном экране: владелец выбирает один. */
-export const KIT_STYLES = [
-  { id: "cards", label: "Карточка" },
-  { id: "cardname", label: "С подписью" },
-  { id: "cardwhite", label: "Белая" },
-  { id: "cardsticker", label: "Стикер" },
-  { id: "cardtilt", label: "Наклон" },
-  { id: "cardtall", label: "Высокая" },
-  { id: "cardghost", label: "Буква" },
-  { id: "cardinfo", label: "С метками" },
-  { id: "cardclear", label: "Прозрачная" },
-] as const
-export type KitStyle = (typeof KIT_STYLES)[number]["id"]

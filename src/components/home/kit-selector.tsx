@@ -1,15 +1,19 @@
 "use client"
 
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from "react"
-import { KITS, kitInfo, type KitId, type KitStyle } from "@/lib/kits"
-import { KitArt } from "./kit-art"
+import { useEffect } from "react"
+import { Carousel_001 } from "@/components/ui/skiper-ui/skiper47"
+import { KITS, type KitId } from "@/lib/kits"
+import { KitPoster } from "./kit-poster"
 import { saveKit, useKit } from "./use-kit"
 import "./kit-selector.css"
 
-/** Центр главного экрана: ряд наборов, как игры на консоли. Выбранный подсвечен, фон страницы берёт его цвет. */
-export function KitSelector({ variant = "cards" }: { variant?: KitStyle }) {
+/**
+ * Центр главного экрана: карусель постеров наборов (Skiper UI 47, coverflow). Выбранный набор стоит по центру
+ * и подсвечен, фон страницы берёт его оттенок. Выбор: свайп, клик по соседнему постеру, стрелки.
+ */
+export function KitSelector() {
   const kit = useKit()
-  const refs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const index = Math.max(0, KITS.findIndex((item) => item.id === kit))
 
   useEffect(() => {
     const root = document.documentElement
@@ -19,54 +23,33 @@ export function KitSelector({ variant = "cards" }: { variant?: KitStyle }) {
     return () => { cancelAnimationFrame(frame); delete root.dataset.kit; delete root.dataset.kitReady }
   }, [kit])
 
-  // Выбранный набор всегда виден в ряду, даже после перезагрузки.
-  useEffect(() => {
-    refs.current[kit]?.scrollIntoView({ inline: "center", block: "nearest" })
-  }, [kit])
-
-  function pick(id: KitId, focus = false) {
-    saveKit(id)
-    if (focus) refs.current[id]?.focus()
-  }
-
-  function onKeyDown(event: KeyboardEvent, index: number) {
-    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0
-    if (!step) return
-    event.preventDefault()
-    pick(KITS[(index + step + KITS.length) % KITS.length].id, true)
-  }
-
   return (
-    <>
-    <div className="kit-row" data-variant={variant} role="radiogroup" aria-label="Конструктор">
-      {KITS.map((item, index) => {
-        const selected = item.id === kit
-        return (
-          <button
-            key={item.id}
-            ref={(node) => { refs.current[item.id] = node }}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            tabIndex={selected ? 0 : -1}
-            className="kit-card"
-            data-kit={item.id}
-            onClick={() => pick(item.id)}
-            onKeyDown={(event) => onKeyDown(event, index)}
-            style={{ "--kit-accent": `var(--bs-kit-${item.id})` } as CSSProperties}
-          >
-            <span className="kit-card-art" data-initial={item.label.slice(0, 1)} aria-hidden="true"><KitArt kit={item.id} /></span>
-            <span className="kit-card-name">{item.label}</span>
-            <span className="kit-card-maker">{item.maker}</span>
-            <span className="kit-card-tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</span>
-          </button>
-        )
-      })}
+    <div className="kit-row" role="radiogroup" aria-label="Конструктор">
+      <Carousel_001
+        className="kit-carousel"
+        items={KITS.map((item) => {
+          const selected = item.id === kit
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              className="kit-card"
+              onClick={() => saveKit(item.id as KitId)}
+            >
+              <KitPoster kit={item.id} />
+              <span className="sr-only">{item.label}, {item.maker}</span>
+            </button>
+          )
+        })}
+        slidesPerView="auto"
+        slideClassName="kit-slide"
+        spaceBetween={36}
+        loop={false}
+        activeIndex={index}
+        onActiveIndexChange={(next) => saveKit(KITS[next].id)}
+      />
     </div>
-    <div className="kit-preview" data-variant={variant} aria-hidden="true">
-      <KitArt kit={kit} />
-      <span className="kit-preview-name">{kitInfo(kit).label}</span>
-    </div>
-    </>
   )
 }
