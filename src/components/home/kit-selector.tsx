@@ -129,7 +129,7 @@ export function KitSelector() {
                 {group.kits.map((item) => (
                   <button key={item.id} type="button" className="kit-library-item" onClick={() => pick(item.id)}>
                     <KitCover kit={item.id} className="kit-library-cover" />
-                    <span className="kit-library-name">{item.label}</span>
+                    <span className="sr-only">{item.label}</span>
                     {!item.ready && <span className="kit-soon">скоро</span>}
                   </button>
                 ))}
