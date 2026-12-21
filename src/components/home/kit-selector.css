@@ -47,7 +47,7 @@
 /* «Все наборы»: сетка по производителям */
 .kit-library { display: grid; gap: 22px; align-content: start; padding-inline: 6px; }
 .kit-library-group h2 { margin: 0 0 10px; color: var(--bs-muted); font-size: 16px; font-weight: 700; }
-.kit-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 14px; }
+.kit-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); align-items: start; gap: 14px; }
 .kit-library-item {
   display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 6px; padding: 8px; border: 2px solid var(--bs-glow); border-radius: 14px;
   background: var(--bs-card); color: var(--bs-text); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 3px 0 var(--bs-lip);
