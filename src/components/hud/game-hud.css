@@ -9,6 +9,8 @@
 }
 .hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
 .hud > *, .hud-col > * { pointer-events: auto; }
+/* Сама колонка во всю высоту экрана нажатия не ловит, иначе под ней не нажать содержимое страницы; ловят только кнопки. */
+.hud > .hud-col { pointer-events: none; }
 .hud-col {
   position: absolute; top: max(16px, env(safe-area-inset-top)); bottom: max(16px, env(safe-area-inset-bottom));
   display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
