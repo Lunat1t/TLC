@@ -1,7 +1,7 @@
 @AGENTS.md
 @STANDARD.md
 
-## Общение с владельцем (Claude Opus 5.6)
+## Общение с владельцем
 
 Требования STANDARD.md о коротких текстах и отсутствии лишнего (§2.8, §4) относятся к интерфейсу продукта, а не к твоим отчётам, ревью и спецификациям.
 
@@ -11,4 +11,4 @@ When you write a review, spec or report: do not set yourself a word, page or ite
 
 ## Визуальная работа
 
-Make visuals look better. Оставайся в пределах стиля из STANDARD.md §3.
+Когда задача меняет интерфейс или графику: make visuals look better. Оставайся в пределах стиля из STANDARD.md §3.
