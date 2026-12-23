@@ -89,8 +89,10 @@ const Carousel_001 = ({
   const swiperRef = React.useRef<SwiperType | null>(null);
   React.useEffect(() => {
     const swiper = swiperRef.current;
-    if (swiper && activeIndex !== undefined && swiper.realIndex !== activeIndex) swiper.slideTo(activeIndex);
-  }, [activeIndex]);
+    if (!swiper || activeIndex === undefined || swiper.realIndex === activeIndex) return;
+    if (loop) swiper.slideToLoop(activeIndex);
+    else swiper.slideTo(activeIndex);
+  }, [activeIndex, loop]);
   const css = `
   .Carousal_001 {
     padding-bottom: 50px !important;

@@ -2,13 +2,13 @@
 
 ## Overview
 
-Ряд карточек конструкторов в центре `/home`: SPIKE Prime, EV3, WeDo 2.0, Arduino, VEX. Это карусель постеров (coverflow): выбранный набор по центру в индиго, соседи уходят вглубь; фон страницы меняется на мягкий оттенок его цвета.
+Ряд карточек конструкторов в центре `/home`: SPIKE Prime, EV3, WeDo 2.0, Arduino, VEX. Это карусель постеров (coverflow): лента замкнута по кругу; выбранный набор по центру в индиго, соседи уходят вглубь; фон страницы меняется на мягкий оттенок его цвета.
 
 ## Interface
 
 - `KitSelector` — карусель на основе Skiper UI 47 ([skiper47.tsx](../ui/skiper-ui/skiper47.tsx), shadcn-реестр `@skiper-ui`, зависимость `swiper`; по лицензии нужна ссылка на Skiper UI, комментарий в файле оставлен). Выбор: свайп, клик по соседнему постеру, стрелки. [kit-selector.tsx](./kit-selector.tsx), стили [kit-selector.css](./kit-selector.css)
 - `useKit` / `saveKit` — выбранный набор хранится в cookie `bs-kit`, чтобы его видел и сервер. [use-kit.ts](./use-kit.ts)
-- `KitPoster` — постер набора (название, узор, хаб). Хабы SPIKE и EV3 берутся из [hub-illustrations](../lab/hub-illustrations.tsx), остальные нарисованы в [kit-illustrations.tsx](./kit-illustrations.tsx). [kit-poster.tsx](./kit-poster.tsx)
+- `KitPoster` — постер набора: название на цвете набора и фото настоящего робота. Фон у всех вырезан. Картинки лежат в [kit-posters](../../../public/kit-posters/CREDITS.md) (там авторы и лицензии; для CC BY-SA автор виден на постере). [kit-poster.tsx](./kit-poster.tsx)
 - `KitStub` — заглушка для наборов без уроков и инструкций. [kit-stub.tsx](./kit-stub.tsx)
 - Реестр наборов, цвета и ссылки урока — [kits.ts](../../lib/kits.ts); цвета фонов `--bs-kit-*` в [theme.css](../../app/theme.css).
 

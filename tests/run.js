@@ -66,3 +66,4 @@ import './teacher-quizzes.test.ts';
 import './season-road.test.ts';
 import './road-layout.test.ts';
 import './knowledge-bank.test.ts';
+import './kit-carousel.test.ts';
