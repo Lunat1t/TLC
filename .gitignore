@@ -11,6 +11,7 @@ __pycache__/
 *.log
 .vercel
 .env*
+!.env.example
 next-env.d.ts
 .DS_Store
 Thumbs.db

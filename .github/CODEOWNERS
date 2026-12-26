@@ -1,0 +1,17 @@
+# Автор ревью по умолчанию — владелец проекта.
+* @Lunat1t
+
+# Общее ядро: правки только с согласия владельца.
+/STANDARD.md @Lunat1t
+/public/block-registry.js @Lunat1t
+/public/block-modules.js @Lunat1t
+/src/lib/workspace.ts @Lunat1t
+/src/lib/control-workspace.ts @Lunat1t
+/supabase/ @Lunat1t
+/.github/ @Lunat1t
+
+# Направления. Когда коллеги получат доступ, добавьте их логины GitHub после @Lunat1t:
+# /src/lib/wedo-* @Lunat1t @логин-wedo
+# /src/components/wedo/ @Lunat1t @логин-wedo
+# /src/lib/arduino-* @Lunat1t @логин-arduino
+# /src/components/arduino/ @Lunat1t @логин-arduino
