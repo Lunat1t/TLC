@@ -384,11 +384,50 @@ html body .instruction-topic-name { color: inherit; }
 .instruction-topic-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
 .instruction-topic-tag { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: hsl(var(--h) 85% 91%); color: hsl(var(--h) 70% 24%); font-size: 13px; font-weight: 800; }
 
-/* Подвал: «Назад», шаг с полоской, крупное «Дальше». */
-.pdf-step-info { flex: 1 1 0; min-width: 0; display: grid; gap: 6px; justify-items: center; text-align: center; }
+/* Подвал: «Назад», шаг с ползунком перемотки, крупное «Дальше». */
+.pdf-step-info { flex: 1 1 0; min-width: 0; display: grid; gap: 0; justify-items: center; text-align: center; }
 .pdf-step-info strong { font-size: 16px; font-variant-numeric: tabular-nums; }
-.pdf-bar { width: min(100%, 260px); height: 8px; border-radius: 999px; background: var(--reader-border); overflow: hidden; }
-.pdf-bar i { display: block; height: 100%; border-radius: 999px; background: var(--reader-accent); transition: width 160ms ease-out; }
+.pdf-bar {
+  appearance: none;
+  -webkit-appearance: none;
+  width: min(100%, 260px);
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.pdf-bar::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--reader-accent) var(--pdf-progress, 0%), var(--reader-border) var(--pdf-progress, 0%));
+}
+.pdf-bar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--reader-control-bg);
+  background: var(--reader-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.pdf-bar::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--reader-accent) var(--pdf-progress, 0%), var(--reader-border) var(--pdf-progress, 0%));
+}
+.pdf-bar::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--reader-control-bg);
+  background: var(--reader-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.pdf-bar:focus-visible { outline: 2px solid var(--reader-accent); outline-offset: 2px; border-radius: 8px; }
+.pdf-bar:disabled { opacity: 0.5; cursor: default; }
 .pdf-resume { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 999px; font-weight: 700; }
 .pdf-resume button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--reader-accent); color: var(--reader-accent-ink); font: inherit; font-weight: 800; cursor: pointer; }
 .pdf-zoom-reset { position: sticky; top: 8px; z-index: 2; float: right; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--reader-border); background: var(--reader-control-bg); color: var(--reader-ink); font: inherit; font-weight: 800; cursor: pointer; }
@@ -397,7 +436,6 @@ html body .instruction-topic-name { color: inherit; }
   .pdf-step-prev .pdf-step-label { display: none; }
   .pdf-bar { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .pdf-bar i { transition: none; } }
 
 /* Название, поворот и «во весь экран» живут в HUD; в полном экране плавают в углу. */
 html body .pdf-hud-bar { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: nowrap; margin: 0; }

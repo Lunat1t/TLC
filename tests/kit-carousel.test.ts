@@ -21,3 +21,12 @@ test('фото постеров лежат на месте, авторы CC BY-S
     assert.ok(read('public/kit-posters/CREDITS.md').includes(author), author);
   }
 });
+
+test('карусель наборов позволяет тач-перетаскивание поверх кнопок карточек', () => {
+  const skiper = read('src/components/ui/skiper-ui/skiper47.tsx');
+  const css = read('src/components/home/kit-selector.css');
+  assert.match(skiper, /focusableElements="input, select, option, textarea, video, label"/);
+  assert.match(skiper, /touchStartPreventDefault=\{false\}/);
+  assert.match(skiper, /preventClicks=\{true\}/);
+  assert.match(css, /touch-action:\s*pan-y;/);
+});

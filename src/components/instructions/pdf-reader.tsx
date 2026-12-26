@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type TouchEvent } from "react"
 import Link from "next/link"
 import { createPortal } from "react-dom"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
@@ -539,7 +539,7 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
       return
     }
     // Листаем свайпом только при обычном масштабе: при увеличении жест двигает страницу.
-    if (zoom !== 1 || dt > 800 || Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.4) return
+    if (zoom !== 1 || Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.4) return
     if (dx < 0) {
       setPage((p) => Math.min(pdf.numPages, p + 1))
     } else {
@@ -736,7 +736,17 @@ export function PdfReader({ slug, title, instructionId, kit, initialUserId = "an
 
         <div className="pdf-step-info" aria-live="polite">
           <strong>{pdf ? `Шаг ${page} из ${pdf.numPages}` : "…"}</strong>
-          <span className="pdf-bar" aria-hidden="true"><i style={{ width: `${progressPct}%` }} /></span>
+          <input
+            type="range"
+            className="pdf-bar"
+            min={1}
+            max={pdf ? pdf.numPages : 1}
+            value={pdf ? page : 1}
+            disabled={!pdf || pdf.numPages <= 1}
+            onChange={(event) => setPage(Number(event.target.value))}
+            style={{ "--pdf-progress": `${progressPct}%` } as CSSProperties}
+            aria-label="Переход к шагу"
+          />
         </div>
 
         <button

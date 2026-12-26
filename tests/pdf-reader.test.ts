@@ -204,3 +204,11 @@ test("reader passes wasmUrl to every getDocument call and ships the JPEG 2000 de
   assert.equal(getDocumentCalls.length, 2)
   assert.equal(wasmOptions.length, getDocumentCalls.length)
 })
+
+test("reader uses interactive range slider for page scrubbing and allows slow swipes", () => {
+  const source = readFileSync(new URL("../src/components/instructions/pdf-reader.tsx", import.meta.url), "utf8")
+  const css = readFileSync(new URL("../src/app/instructions/instructions.css", import.meta.url), "utf8")
+  assert.match(source, /<input\s+type="range"\s+className="pdf-bar"/)
+  assert.doesNotMatch(source, /dt > 800/)
+  assert.match(css, /\.pdf-bar\s*\{[\s\S]*height:\s*44px;/)
+})

@@ -128,6 +128,11 @@ const Carousel_001 = ({
         initialSlide={activeIndex}
         slideToClickedSlide={items !== undefined}
         keyboard={items ? { enabled: true } : false}
+        focusableElements="input, select, option, textarea, video, label"
+        touchStartPreventDefault={false}
+        preventClicks={true}
+        preventClicksPropagation={true}
+        threshold={6}
         onSwiper={(swiper) => { swiperRef.current = swiper; }}
         onSlideChange={(swiper) => onActiveIndexChange?.(swiper.realIndex)}
         coverflowEffect={{

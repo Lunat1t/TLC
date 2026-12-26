@@ -13,6 +13,7 @@
 .kit-card {
   display: block; width: 100%; padding: 0; overflow: hidden; aspect-ratio: 3 / 4;
   background: var(--bs-card); color: var(--bs-text); font: inherit; cursor: pointer;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
   border: 2px solid var(--bs-glow); border-radius: 16px; box-shadow: 0 4px 0 var(--bs-lip);
   transition: box-shadow .18s ease, border-color .18s ease;
 }
