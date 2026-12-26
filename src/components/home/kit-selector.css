@@ -6,21 +6,21 @@
   /* без этого колонка растягивается по всем слайдам и карусель центрируется за краем экрана */
   grid-template-columns: minmax(0, 1fr);
 }
-.kit-carousel { width: 100%; }
+.kit-carousel { width: 100%; touch-action: none; }
 /* Постеры стоят в карусели Skiper UI 47: слайд по ширине постера (3:4), соседи отодвинуты вглубь */
-.kit-carousel .Carousal_001 { padding-bottom: 14px !important; padding-top: 14px; overflow: visible; }
+.kit-carousel .Carousal_001 { width: 100%; padding-bottom: 14px !important; padding-top: 14px; overflow: visible; touch-action: none; }
 .kit-carousel .kit-slide { width: var(--kit-w) !important; height: auto !important; }
 .kit-card {
   display: block; width: 100%; padding: 0; overflow: hidden; aspect-ratio: 3 / 4;
   background: var(--bs-card); color: var(--bs-text); font: inherit; cursor: pointer;
-  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  touch-action: none; user-select: none; -webkit-user-select: none;
   border: 2px solid var(--bs-glow); border-radius: 16px; box-shadow: 0 4px 0 var(--bs-lip);
   transition: box-shadow .18s ease, border-color .18s ease;
 }
 .kit-card:active { box-shadow: 0 1px 0 var(--bs-lip); }
 .kit-card[aria-checked="true"] { border-color: var(--bs-deep); box-shadow: 0 0 0 4px var(--bs-deep), 0 10px 0 var(--bs-lip); }
 .kit-card:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 6px; }
-.kit-poster { display: block; width: 100%; height: 100%; font-family: var(--font-nunito), Nunito, ui-sans-serif, system-ui, sans-serif; }
+.kit-poster { display: block; width: 100%; height: 100%; pointer-events: none; font-family: var(--font-nunito), Nunito, ui-sans-serif, system-ui, sans-serif; }
 .kit-card:not([aria-checked="true"]) .kit-poster { filter: saturate(.75); }
 
 /* Фон страницы берёт оттенок выбранного набора */

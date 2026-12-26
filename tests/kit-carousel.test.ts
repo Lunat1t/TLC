@@ -24,9 +24,13 @@ test('фото постеров лежат на месте, авторы CC BY-S
 
 test('карусель наборов позволяет тач-перетаскивание поверх кнопок карточек', () => {
   const skiper = read('src/components/ui/skiper-ui/skiper47.tsx');
+  const selector = read('src/components/home/kit-selector.tsx');
   const css = read('src/components/home/kit-selector.css');
   assert.match(skiper, /focusableElements="input, select, option, textarea, video, label"/);
-  assert.match(skiper, /touchStartPreventDefault=\{false\}/);
+  assert.match(skiper, /touchStartPreventDefault=\{true\}/);
+  assert.match(skiper, /longSwipesRatio=\{0\.15\}/);
   assert.match(skiper, /preventClicks=\{true\}/);
-  assert.match(css, /touch-action:\s*pan-y;/);
+  assert.match(selector, /event\.detail === 0/);
+  assert.match(css, /touch-action:\s*none;/);
+  assert.match(css, /pointer-events:\s*none;/);
 });

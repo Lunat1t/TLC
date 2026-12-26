@@ -49,7 +49,14 @@ export function KitSelector() {
               aria-hidden={copy || undefined}
               tabIndex={copy ? -1 : undefined}
               className="kit-card"
-              onClick={() => { setSlide(position); saveKit(item.id as KitId) }}
+              onClick={(event) => {
+                // Клики/тапы по слайдам ведёт Swiper (slideToClickedSlide), чтобы не дублировать slideToLoop;
+                // здесь обрабатываем только активацию с клавиатуры (Enter/Space, detail === 0).
+                if (event.detail === 0) {
+                  setSlide(position)
+                  saveKit(item.id as KitId)
+                }
+              }}
             >
               <KitPoster kit={item.id} />
               <span className="sr-only">{item.label}, {item.maker}</span>
