@@ -1,4 +1,4 @@
-/* Сетка 4 наборов в центре главного экрана (без слайдера).
+/* Двухуровневая сетка 5 наборов в центре главного экрана (без слайдера).
    Цвета наборов — переменные --bs-kit-* из theme.css; фон страницы — мягкий оттенок цвета выбранного. */
 .home-screen {
   width: 100%;
@@ -9,32 +9,21 @@
 .kit-row {
   width: 100%;
   display: grid;
-  place-items: center;
+  gap: 18px;
+  justify-items: center;
 }
-.kit-grid {
+.kit-primary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 220px));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, min(230px, 28dvh)));
+  gap: 18px;
   width: 100%;
   justify-content: center;
 }
-@media (max-width: 959px) {
-  .kit-grid {
-    grid-template-columns: repeat(2, minmax(0, 200px));
-    gap: 14px;
-  }
-}
-@media (max-width: 600px) {
-  .kit-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-}
-@media (max-height: 520px) and (min-width: 560px) {
-  .kit-grid {
-    grid-template-columns: repeat(4, minmax(0, 170px));
-    gap: 12px;
-  }
+.kit-secondary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 560px);
 }
 .kit-card {
   display: block; width: 100%; padding: 0; overflow: hidden; aspect-ratio: 3 / 4;
@@ -43,16 +32,90 @@
   border: 2px solid var(--bs-glow); border-radius: 16px; box-shadow: 0 4px 0 var(--bs-lip);
   transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
 }
+.kit-tile {
+  aspect-ratio: auto;
+  min-height: 76px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: color-mix(in srgb, var(--kit-tint, var(--bs-card)) 52%, var(--bs-card));
+}
+.kit-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex: none;
+  pointer-events: none;
+}
+.kit-tile-meta {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.kit-tile-title {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kit-soon-badge {
+  display: inline-block;
+  width: fit-content;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  opacity: 0.72;
+}
+@media (max-width: 600px) {
+  .kit-row { gap: 12px; }
+  .kit-primary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kit-secondary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .kit-tile {
+    min-height: 52px;
+    padding: 6px 10px;
+  }
+  .kit-thumb {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-height: 520px) and (min-width: 560px) {
+  .kit-row { gap: 10px; }
+  .kit-primary {
+    grid-template-columns: repeat(2, minmax(0, min(170px, 24dvh)));
+    gap: 12px;
+  }
+  .kit-tile {
+    min-height: 54px;
+    padding: 6px 10px;
+  }
+  .kit-thumb {
+    width: 34px;
+    height: 34px;
+  }
+}
 .kit-card:active { box-shadow: 0 1px 0 var(--bs-lip); }
 .kit-card[aria-checked="true"] { border-color: var(--bs-deep); box-shadow: 0 0 0 4px var(--bs-deep), 0 10px 0 var(--bs-lip); }
 .kit-card:focus-visible { outline: 3px solid var(--bs-deep); outline-offset: 6px; }
 .kit-poster { display: block; width: 100%; height: 100%; pointer-events: none; font-family: var(--font-nunito), Nunito, ui-sans-serif, system-ui, sans-serif; }
-.kit-card:not([aria-checked="true"]) .kit-poster { filter: saturate(.75); }
+.kit-card:not([aria-checked="true"]) .kit-poster,
+.kit-card:not([aria-checked="true"]) .kit-thumb { filter: saturate(.75); }
 
 /* Фон страницы берёт оттенок выбранного набора */
 html[data-kit][data-kit]:has(.kit-row), html[data-kit][data-kit]:has(.kit-row) body, html[data-kit][data-kit]:has(.kit-row) .tlc-os.is-app { background: var(--bs-kit-bg); }
 html[data-kit-ready][data-kit-ready]:has(.kit-row), html[data-kit-ready][data-kit-ready]:has(.kit-row) body, html[data-kit-ready][data-kit-ready]:has(.kit-row) .tlc-os.is-app { transition: background-color .3s ease; }
-:root[data-kit="spike-ev3"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-spike) 24%, color-mix(in srgb, var(--bs-kit-ev3) 24%, var(--bs-bg))); }
+:root[data-kit="spike"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-spike) 32%, var(--bs-bg)); }
+:root[data-kit="ev3"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-ev3) 32%, var(--bs-bg)); }
 :root[data-kit="wedo"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-wedo) 32%, var(--bs-bg)); }
 :root[data-kit="arduino"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-arduino) 32%, var(--bs-bg)); }
 :root[data-kit="vex"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-vex) 32%, var(--bs-bg)); }

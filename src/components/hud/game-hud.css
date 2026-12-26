@@ -8,7 +8,7 @@
   --bs-hud-ink: #222222; --bs-hud-go-hover: #333333; --bs-hud-lip-go: #000000; --bs-hud-star: #fcd34d; --bs-hud-r: 12px;
 }
 .hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
-.hud > *, .hud-col > * { pointer-events: auto; }
+.hud > *:not(.hud-col), .hud-col > *:not(.hud-side), .hud-side > * { pointer-events: auto; }
 .hud-col {
   position: absolute; top: max(16px, env(safe-area-inset-top)); bottom: max(16px, env(safe-area-inset-bottom));
   display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
