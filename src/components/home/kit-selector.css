@@ -1,21 +1,47 @@
-/* Ряд наборов в центре главного экрана: все пять карточек на виду, без прокрутки.
+/* Сетка 4 наборов в центре главного экрана (без слайдера).
    Цвета наборов — переменные --bs-kit-* из theme.css; фон страницы — мягкий оттенок цвета выбранного. */
-.kit-row {
-  --kit-w: min(380px, calc((100dvh - 230px) * 0.75));
-  position: fixed; inset: 0; display: grid; place-items: center; padding: 88px 0 104px;
-  /* без этого колонка растягивается по всем слайдам и карусель центрируется за краем экрана */
-  grid-template-columns: minmax(0, 1fr);
+.home-screen {
+  width: 100%;
+  min-height: 100%;
+  display: grid;
+  place-items: center;
 }
-.kit-carousel { width: 100%; touch-action: none; }
-/* Постеры стоят в карусели Skiper UI 47: слайд по ширине постера (3:4), соседи отодвинуты вглубь */
-.kit-carousel .Carousal_001 { width: 100%; padding-bottom: 14px !important; padding-top: 14px; overflow: visible; touch-action: none; }
-.kit-carousel .kit-slide { width: var(--kit-w) !important; height: auto !important; }
+.kit-row {
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+.kit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 220px));
+  gap: 20px;
+  width: 100%;
+  justify-content: center;
+}
+@media (max-width: 959px) {
+  .kit-grid {
+    grid-template-columns: repeat(2, minmax(0, 200px));
+    gap: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .kit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+@media (max-height: 520px) and (min-width: 560px) {
+  .kit-grid {
+    grid-template-columns: repeat(4, minmax(0, 170px));
+    gap: 12px;
+  }
+}
 .kit-card {
   display: block; width: 100%; padding: 0; overflow: hidden; aspect-ratio: 3 / 4;
   background: var(--bs-card); color: var(--bs-text); font: inherit; cursor: pointer;
-  touch-action: none; user-select: none; -webkit-user-select: none;
+  user-select: none; -webkit-user-select: none;
   border: 2px solid var(--bs-glow); border-radius: 16px; box-shadow: 0 4px 0 var(--bs-lip);
-  transition: box-shadow .18s ease, border-color .18s ease;
+  transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
 }
 .kit-card:active { box-shadow: 0 1px 0 var(--bs-lip); }
 .kit-card[aria-checked="true"] { border-color: var(--bs-deep); box-shadow: 0 0 0 4px var(--bs-deep), 0 10px 0 var(--bs-lip); }
@@ -26,8 +52,7 @@
 /* Фон страницы берёт оттенок выбранного набора */
 html[data-kit][data-kit]:has(.kit-row), html[data-kit][data-kit]:has(.kit-row) body, html[data-kit][data-kit]:has(.kit-row) .tlc-os.is-app { background: var(--bs-kit-bg); }
 html[data-kit-ready][data-kit-ready]:has(.kit-row), html[data-kit-ready][data-kit-ready]:has(.kit-row) body, html[data-kit-ready][data-kit-ready]:has(.kit-row) .tlc-os.is-app { transition: background-color .3s ease; }
-:root[data-kit="spike"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-spike) 32%, var(--bs-bg)); }
-:root[data-kit="ev3"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-ev3) 32%, var(--bs-bg)); }
+:root[data-kit="spike-ev3"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-spike) 24%, color-mix(in srgb, var(--bs-kit-ev3) 24%, var(--bs-bg))); }
 :root[data-kit="wedo"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-wedo) 32%, var(--bs-bg)); }
 :root[data-kit="arduino"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-arduino) 32%, var(--bs-bg)); }
 :root[data-kit="vex"] { --bs-kit-bg: color-mix(in srgb, var(--bs-kit-vex) 32%, var(--bs-bg)); }

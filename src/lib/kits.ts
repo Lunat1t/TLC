@@ -3,8 +3,7 @@
  * куда ведёт «Начать урок». `ready` — есть настоящие уроки; у остальных пока заглушки.
  */
 export const KITS = [
-  { id: "spike", label: "SPIKE Prime", maker: "LEGO", ready: true },
-  { id: "ev3", label: "EV3", maker: "LEGO", ready: true },
+  { id: "spike-ev3", label: "SPIKE & EV3", maker: "LEGO", ready: true },
   { id: "wedo", label: "WeDo 2.0", maker: "LEGO", ready: false },
   { id: "arduino", label: "Arduino", maker: "Arduino", ready: false },
   { id: "vex", label: "VEX", maker: "VEX Robotics", ready: false },
@@ -26,10 +25,16 @@ export function kitInfo(id: KitId): KitInfo {
   return KITS.find((kit) => kit.id === id) ?? KITS[0]
 }
 
+/** Приводит старые значения cookie (spike, ev3) к объединённой песочнице. */
+export function normalizeKitId(value: string | null | undefined): KitId {
+  if (value === "spike" || value === "ev3") return "spike-ev3"
+  return isKit(value) ? value : DEFAULT_KIT
+}
+
 /** Читает набор из строки cookie (в браузере) или из значения cookie (на сервере). */
 export function parseKit(value: string | null | undefined): KitId {
   const match = value?.match(new RegExp(`(?:^|;\\s*)${KIT_COOKIE}=([^;]+)`))?.[1] ?? value
-  return isKit(match) ? match : DEFAULT_KIT
+  return normalizeKitId(match)
 }
 
 /** Куда ведёт «Начать урок»: у готовых наборов — колода, у остальных — страница-заглушка. */
